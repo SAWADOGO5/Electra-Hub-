@@ -1,0 +1,75 @@
+import { ContactSection, LegalPage, LegalSection } from "@/components/legal/legal";
+
+export const metadata = { title: "Confidentialité" };
+
+// Ce texte décrit le fonctionnement réel : le mettre à jour avec toute nouvelle donnée ou tout nouveau service.
+export default function PrivacyPage() {
+  return (
+    <LegalPage title="Confidentialité" intro="Voici ce que VELORA conserve sur vous, pourquoi, et comment reprendre vos données. Nous ne vendons aucune donnée et n'affichons aucune publicité.">
+      <LegalSection title="Ce que nous conservons">
+        <ul>
+          <li>
+            <strong>Pour votre compte :</strong> adresse e-mail, mot de passe (sous une forme illisible, même pour nous) et date de naissance,
+            pour vérifier l&apos;âge minimum.
+          </li>
+          <li>
+            <strong>Pour votre profil :</strong> nom, nom d&apos;utilisateur, pays, langue, présentation et photos.
+          </li>
+          <li>
+            <strong>Votre activité :</strong> publications, commentaires, réactions, abonnements, blocages et signalements.
+          </li>
+          <li>
+            <strong>Pour la sécurité :</strong> décisions de modération vous concernant, compteurs contre les abus, et données techniques de
+            connexion comme l&apos;adresse IP et le type d&apos;appareil.
+          </li>
+        </ul>
+        <p>
+          Vos photos sont réduites dans votre téléphone avant l&apos;envoi, ce qui efface les informations cachées qu&apos;elles contiennent, dont
+          le lieu de prise de vue.
+        </p>
+      </LegalSection>
+      <LegalSection title="Qui peut voir quoi">
+        <ul>
+          <li>Votre adresse e-mail et votre date de naissance ne sont jamais montrées aux autres membres.</li>
+          <li>Votre profil est visible par les membres connectés, sauf ceux que vous bloquez.</li>
+          <li>Chaque publication est visible par les personnes que vous choisissez : tout le monde, vos abonnés, ou vous seul.</li>
+          <li>Votre photo de profil et votre couverture peuvent être ouvertes par toute personne qui possède leur adresse exacte.</li>
+          <li>
+            La page de modération montre seulement les contenus signalés. Elle n&apos;indique pas qui les a signalés.
+          </li>
+          <li>
+            La personne qui administre la base de données peut techniquement y accéder. Les contenus ne sont pas chiffrés de bout en bout.
+          </li>
+        </ul>
+      </LegalSection>
+      <LegalSection title="Où sont vos données">
+        <p>
+          Elles sont enregistrées chez Supabase, à Paris. Le site est hébergé par Vercel, et ses pages sont préparées à Paris. Ces deux
+          entreprises américaines traitent les données pour faire fonctionner VELORA.
+        </p>
+      </LegalSection>
+      <LegalSection title="Cookies">
+        <p>Deux cookies seulement : l&apos;un garde votre connexion, l&apos;autre retient votre thème. Aucun ne vous suit sur d&apos;autres sites.</p>
+      </LegalSection>
+      <LegalSection title="Combien de temps">
+        <p>
+          Nous gardons vos données tant que votre compte existe. Quand vous le supprimez, votre profil, vos contenus, vos fichiers et les
+          décisions de modération vous concernant sont effacés de notre base. Les journaux techniques de nos hébergeurs peuvent subsister
+          quelque temps, selon leurs propres règles.
+        </p>
+        <p>Une photo déjà vue peut rester jusqu&apos;à sept jours dans la mémoire du téléphone de la personne qui l&apos;a vue.</p>
+      </LegalSection>
+      <LegalSection title="Vos droits">
+        <p>Tout se trouve dans Paramètres :</p>
+        <ul>
+          <li>corriger votre profil ;</li>
+          <li>rendre votre compte privé ;</li>
+          <li>télécharger une copie de vos données ;</li>
+          <li>supprimer votre compte.</li>
+        </ul>
+        <p>Vous pouvez aussi saisir l&apos;autorité de protection des données de votre pays. Au Burkina Faso, c&apos;est la CIL.</p>
+      </LegalSection>
+      <ContactSection />
+    </LegalPage>
+  );
+}

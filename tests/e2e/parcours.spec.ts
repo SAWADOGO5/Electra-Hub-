@@ -253,3 +253,17 @@ test("signalement, retrait, suspension, puis retour", async ({ page }) => {
   await page.goto(`/u/${issa.username}`);
   await expect(page.getByText("Publication retirée par la modération")).toBeVisible();
 });
+
+test("textes légaux lisibles sans compte, depuis l'accueil et l'inscription", async ({ page }) => {
+  await page.goto("/");
+  const links = page.getByRole("navigation", { name: "Informations légales" });
+  for (const name of ["Conditions d'utilisation", "Confidentialité", "Règles de la communauté"]) {
+    await links.getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  }
+  await page.goto("/inscription");
+  await expect(page.getByRole("link", { name: "conditions d'utilisation" })).toHaveAttribute("href", "/conditions");
+  await signIn(page, await createMember("awa"));
+  await page.goto("/confidentialite");
+  await expect(page.getByRole("heading", { level: 1, name: "Confidentialité" })).toBeVisible();
+});

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { requestPasswordReset, signIn, signUp, updatePassword } from "@/actions/auth";
 import { completeProfile } from "@/actions/profile";
@@ -81,6 +82,22 @@ export function SignUpForm() {
       <Email error={state.fields?.email} />
       <Password isNew error={state.fields?.password} />
       {state.message && <Notice>{state.message}</Notice>}
+      {/* Nouvel onglet : la saisie en cours n'est pas perdue. */}
+      <p className="text-sm leading-relaxed text-muted">
+        En créant un compte, vous confirmez avoir au moins 13 ans et vous acceptez les{" "}
+        <Link href="/conditions" target="_blank" className="text-accent underline underline-offset-4">
+          conditions d&apos;utilisation
+        </Link>{" "}
+        et les{" "}
+        <Link href="/regles" target="_blank" className="text-accent underline underline-offset-4">
+          règles de la communauté
+        </Link>
+        . Vos données sont décrites dans la page{" "}
+        <Link href="/confidentialite" target="_blank" className="text-accent underline underline-offset-4">
+          Confidentialité
+        </Link>
+        .
+      </p>
       <SubmitButton className="w-full">Créer mon compte</SubmitButton>
     </form>
   );

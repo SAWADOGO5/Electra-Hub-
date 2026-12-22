@@ -76,7 +76,8 @@ Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supa
 | 2 | Comptes, profils, base, paramètres | Fait |
 | 3 | Publications, fil, commentaires, réactions, abonnements | Fait, sauf la liste ci-dessous |
 | 3 bis | Modération minimale (traiter les signalements, retirer, suspendre) | Fait |
-| 3 ter | Conditions d'utilisation, e-mails pour tous, notifications | **À faire ensuite** |
+| 3 ter | Conditions, confidentialité, règles de la communauté | En ligne, version provisoire : responsable et contact à indiquer, relecture par un juriste |
+| 3 quater | E-mails pour tous, notifications | **À faire ensuite** |
 | 4 | Moments, puis Shorts, puis Studio | Non commencé |
 | 5 | Messagerie, groupes | Non commencé |
 | 6 | Espace pro, IA, paiements, appels | Non commencé |

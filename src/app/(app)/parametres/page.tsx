@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { signOut } from "@/actions/auth";
+import { LegalLinks } from "@/components/legal/legal";
 import { PersonRow } from "@/components/profile/person-row";
 import { RelationButton } from "@/components/profile/relation-button";
 import { DeleteAccountForm, ImagePicker, Preferences, ProfileForm } from "@/components/profile/settings-forms";
@@ -64,6 +65,7 @@ export default async function SettingsPage() {
       <Section title="Supprimer le compte">
         <DeleteAccountForm />
       </Section>
+      <LegalLinks className="px-1" />
     </div>
   );
 }

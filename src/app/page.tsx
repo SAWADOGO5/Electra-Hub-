@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LegalLinks } from "@/components/legal/legal";
 import { Wordmark } from "@/components/ui/brand";
 import { buttonClass } from "@/components/ui/button-class";
 
@@ -88,7 +89,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           </ul>
         </div>
       </section>
-      <footer className="border-t border-line px-5 py-8 text-center text-sm text-muted">VELORA</footer>
+      <footer className="border-t border-line px-5 py-8 text-center text-sm text-muted">
+        <LegalLinks className="justify-center" />
+        <p className="mt-4">VELORA</p>
+      </footer>
     </main>
   );
 }

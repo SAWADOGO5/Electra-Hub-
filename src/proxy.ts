@@ -2,7 +2,16 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isConfigured, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/", "/connexion", "/inscription", "/mot-de-passe-oublie", "/auth/confirm"];
+const PUBLIC_PATHS = [
+  "/",
+  "/connexion",
+  "/inscription",
+  "/mot-de-passe-oublie",
+  "/auth/confirm",
+  "/conditions",
+  "/confidentialite",
+  "/regles",
+];
 const GUEST_ONLY = ["/", "/connexion", "/inscription"];
 
 /**

@@ -10,6 +10,7 @@
 - Toute action : `requireMember()`, validation Zod, puis Supabase au nom du membre. Erreurs affichées via `friendlyError()`.
 - Une redirection dont la condition change (ex. profil complété) exige `revalidatePath("/", "layout")` avant `redirect()`, sinon boucle dans le navigateur.
 - Une fonction appelée par un composant serveur ne doit pas vivre dans un fichier `"use client"` (voir `button-class.ts`).
+- Nouvelle donnée collectée ou nouveau prestataire : mettre à jour `/confidentialite` et la date dans `components/legal/legal.tsx`.
 - Couleurs : utiliser les jetons (`text-muted`, `bg-surface`…) ; la classe `.sheet` porte le thème ivoire.
 
 ## Base de données

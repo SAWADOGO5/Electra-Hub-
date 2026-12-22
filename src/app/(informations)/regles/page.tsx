@@ -1,0 +1,53 @@
+import { LegalPage, LegalSection } from "@/components/legal/legal";
+
+export const metadata = { title: "Règles de la communauté" };
+
+export default function RulesPage() {
+  return (
+    <LegalPage title="Règles de la communauté" intro="VELORA réunit des personnes de pays, de langues et de croyances différents. Ces règles valent pour tout le monde, partout sur le site.">
+      <LegalSection title="Ce qui est interdit">
+        <ul>
+          <li>
+            <strong>Harcèlement :</strong> menacer, humilier, faire chanter, ou publier les informations privées de quelqu&apos;un.
+          </li>
+          <li>
+            <strong>Haine :</strong> attaquer une personne pour son origine, son ethnie, sa religion, son sexe, son orientation sexuelle ou son
+            handicap.
+          </li>
+          <li>
+            <strong>Violence :</strong> appeler à la violence, soutenir le terrorisme, ou montrer des images choquantes pour les glorifier.
+          </li>
+          <li>
+            <strong>Nudité :</strong> publier des images sexuelles, ou des images intimes d&apos;une personne sans son accord.
+          </li>
+          <li>
+            <strong>Mise en danger d&apos;enfants :</strong> tout contenu sexuel ou abusif impliquant un mineur est retiré et le compte est suspendu
+            sans limite de durée.
+          </li>
+          <li>
+            <strong>Arnaque :</strong> faux investissements, faux concours, usurpation d&apos;identité, ou demande de code secret.
+          </li>
+          <li>
+            <strong>Spam :</strong> messages répétés, faux comptes, ou abonnements achetés.
+          </li>
+          <li>
+            <strong>Activité illégale :</strong> vendre ou promouvoir ce que la loi interdit.
+          </li>
+        </ul>
+      </LegalSection>
+      <LegalSection title="Signaler un contenu">
+        <p>
+          Touchez les trois points près d&apos;une publication, d&apos;un commentaire ou d&apos;un profil, puis choisissez un motif. La personne
+          signalée ne saura pas que c&apos;est vous. Vous pouvez aussi la bloquer depuis son profil.
+        </p>
+        <p>En cas de danger immédiat, appelez d&apos;abord la police ou les secours de votre pays. VELORA n&apos;est pas un service d&apos;urgence.</p>
+      </LegalSection>
+      <LegalSection title="Ce qui se passe ensuite">
+        <p>
+          Une personne examine le signalement. Selon la gravité, le contenu reste en ligne ou est retiré, et le compte peut être suspendu pour un
+          jour, une semaine, un mois ou sans limite. Une erreur peut être corrigée : un contenu retiré peut être rétabli.
+        </p>
+      </LegalSection>
+    </LegalPage>
+  );
+}
