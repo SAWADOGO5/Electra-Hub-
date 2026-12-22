@@ -6,7 +6,7 @@ import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/states";
 import { countries, countryName, formatCount } from "@/lib/locale";
 import { adStatusLabel, daysLabel, isOpenAd, priceLabel } from "@/lib/promotion";
-import { getAdPrices, getMyAds, getPaymentDetails, getPost } from "@/lib/queries";
+import { getAdPrices, getFreeDays, getMyAds, getPaymentDetails, getPost } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 export const metadata = { title: "Publicités" };
@@ -14,7 +14,7 @@ export const metadata = { title: "Publicités" };
 export default async function PromotePage({ searchParams }: { searchParams: Promise<{ publication?: string | string[] }> }) {
   const me = await requireMember();
   const id = z.uuid().safeParse((await searchParams).publication);
-  const [ads, prices, candidate] = await Promise.all([getMyAds(), getAdPrices(), id.success ? getPost(id.data) : null]);
+  const [ads, prices, freeDays, candidate] = await Promise.all([getMyAds(), getAdPrices(), getFreeDays(), id.success ? getPost(id.data) : null]);
   const inReview = new Set(ads.filter((ad) => ad.payments.some((p) => p.status === "submitted")).map((ad) => ad.id));
   const toPay = ads.filter((ad) => ad.status === "awaiting_payment" && !inReview.has(ad.id));
   const details = new Map(await Promise.all(toPay.map(async (ad) => [ad.id, await getPaymentDetails(ad.id)] as const)));
@@ -29,6 +29,11 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
           {" "}
           {prices ? "Vous payez après l'acceptation, par Mobile Money." : "C'est gratuit pendant la phase d'essai."}
         </p>
+        <p>
+          <Link href="/parrainage" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">
+            {freeDays > 0 ? `Jours offerts : ${freeDays}. En gagner d'autres` : "Invitez des amis et gagnez des jours de publicité"}
+          </Link>
+        </p>
       </div>
 
       {post && !running && (
@@ -38,7 +43,7 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
             {post.body || "Publication avec photo"}
           </p>
           {post.visibility === "public" && !me.is_private && !post.removed_at ? (
-            <SponsorForm postId={post.id} countries={countries()} prices={prices} />
+            <SponsorForm postId={post.id} countries={countries()} prices={prices} freeDays={freeDays} />
           ) : (
             <p>Seule une publication visible par tout le monde, sur un compte public, peut être sponsorisée.</p>
           )}

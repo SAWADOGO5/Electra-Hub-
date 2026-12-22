@@ -1,7 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { MESSAGES_PAGE } from "@/lib/validation";
 import type { Category } from "@/lib/promotion";
-import type { AdminRequests, Comment, Cursor, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post } from "@/lib/types";
+import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
@@ -239,9 +240,74 @@ export async function getAdminRequests(): Promise<AdminRequests> {
   return data as AdminRequests;
 }
 
-/** Le membre accepte-t-il que son pays serve à choisir ses publicités ? */
-export async function getAdsByCountry(me: string): Promise<boolean> {
+/** Mes conversations, la plus récente d'abord (100 au plus). */
+export async function getConversations(): Promise<Conversation[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("profile_private").select("ads_by_country").eq("user_id", me).maybeSingle();
-  return data?.ads_by_country === true;
+  const { data, error } = await supabase.rpc("my_conversations");
+  if (error) throw new Error("Messages indisponibles");
+  return data as Conversation[];
+}
+
+export async function countUnreadConversations(): Promise<number> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("unread_conversations");
+  return (data as number | null) ?? 0;
+}
+
+export async function getConversationWith(personId: string): Promise<ConversationState> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("conversation_with", { p_user: personId });
+  if (error) throw new Error("Conversation indisponible");
+  return data as ConversationState;
+}
+
+/** Du plus ancien au plus récent ; « before » charge la page précédente. */
+export async function getMessages(conversationId: string, before: Cursor | null = null): Promise<Message[]> {
+  const supabase = await createClient();
+  let query = supabase
+    .from("messages")
+    .select("id,author_id,body,media_path,media_width,media_height,created_at,updated_at,deleted_at,removed_at")
+    .eq("conversation_id", conversationId)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(MESSAGES_PAGE);
+  if (before) query = query.or(`created_at.lt."${before.at}",and(created_at.eq."${before.at}",id.lt.${before.id})`);
+  const { data, error } = await query;
+  if (error) throw new Error("Messages indisponibles");
+  return (data as Message[]).reverse();
+}
+
+/** Mes 100 derniers filleuls. */
+export async function getReferrals(me: string): Promise<Referral[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("referrals")
+    .select(`created_at,validated_at,person:profiles!referrals_referred_id_fkey(${PERSON})`)
+    .eq("referrer_id", me)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) throw new Error("Parrainages indisponibles");
+  return data as unknown as Referral[];
+}
+
+/** Jours de publicité offerts restants. */
+export async function getFreeDays(): Promise<number> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("free_ad_days");
+  if (error) throw new Error("Jours offerts indisponibles");
+  return data as number;
+}
+
+export async function getInviteCode(me: string): Promise<string> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("profile_private").select("invite_code").eq("user_id", me).single();
+  if (error) throw new Error("Lien indisponible");
+  return data.invite_code as string;
+}
+
+/** Le membre accepte-t-il que son pays serve à choisir ses publicités ? Et les messages d'inconnus ? */
+export async function getPrivateChoices(me: string): Promise<{ adsByCountry: boolean; messageRequests: boolean }> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("profile_private").select("ads_by_country,message_requests").eq("user_id", me).maybeSingle();
+  return { adsByCountry: data?.ads_by_country === true, messageRequests: data?.message_requests === true };
 }

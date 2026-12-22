@@ -1,11 +1,11 @@
-import { BadgeCheck, Bell, Bookmark, LifeBuoy, Megaphone, Search, Settings, ShieldCheck, SquarePen, UserRoundPlus, Users, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Bell, Bookmark, Gift, LifeBuoy, Megaphone, MessageCircle, Search, Settings, ShieldCheck, SquarePen, UserRoundPlus, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { SignOutForm } from "@/components/notifications/push";
 import { LegalLinks } from "@/components/legal/legal";
 import { Avatar, PersonName } from "@/components/profile/avatar";
 import { GEMS, type Gem } from "@/components/ui/gems";
 import { SubmitButton } from "@/components/ui/button";
-import { countFollowRequests, countNotifications, countReports, getFollowing } from "@/lib/queries";
+import { countFollowRequests, countNotifications, countReports, countUnreadConversations, getFollowing } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 export const metadata = { title: "Menu" };
@@ -14,14 +14,17 @@ type Card = { href: string; label: string; Icon: LucideIcon; gem: Gem; count?: n
 
 export default async function MenuPage() {
   const me = await requireMember();
-  const [following, requests, unread, reports] = await Promise.all([
+  const [following, requests, unread, messages, reports] = await Promise.all([
     getFollowing(me.id, 12),
     countFollowRequests(me.id),
     countNotifications(me.id),
+    countUnreadConversations(),
     me.role ? countReports() : 0,
   ]);
   // Uniquement des fonctions qui marchent : ajouter une carte quand la page existe.
   const cards: Card[] = [
+    { href: "/messages", label: "Messages", Icon: MessageCircle, gem: "emerald", count: messages },
+    { href: "/parrainage", label: "Inviter des amis", Icon: Gift, gem: "amber" },
     { href: "/fil?vue=abonnements", label: "Abonnements", Icon: Users, gem: "sapphire" },
     { href: "/recherche", label: "Trouver des personnes", Icon: Search, gem: "turquoise" },
     { href: "/enregistrements", label: "Enregistrements", Icon: Bookmark, gem: "amber" },
@@ -85,7 +88,7 @@ export default async function MenuPage() {
 
       <section className="space-y-1 px-1 text-sm text-muted">
         <h2 className="text-text">En préparation</h2>
-        <p>Stories, messages privés, groupes, vidéos et paiements. Ces fonctions ne sont pas encore ouvertes.</p>
+        <p>Stories, appels, groupes, vidéos et paiement automatique. Ces fonctions ne sont pas encore ouvertes.</p>
       </section>
 
       <SignOutForm>

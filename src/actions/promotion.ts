@@ -29,8 +29,8 @@ export async function requestSponsorship(_: ActionState, form: FormData): Promis
   await requireMember();
   const parsed = sponsorshipSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
-  const { post_id, country, days } = parsed.data;
-  return call("request_sponsorship", { p_post: post_id, p_country: country || null, p_days: days });
+  const { post_id, country, days, free } = parsed.data;
+  return call("request_sponsorship", { p_post: post_id, p_country: country || null, p_days: days, p_use_free: free === "on" });
 }
 
 export async function cancelSponsorship(id: string): Promise<ActionState> {

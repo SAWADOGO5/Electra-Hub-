@@ -5,15 +5,17 @@ import { SITE_URL } from "@/lib/env";
 import { friendlyError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
-import { emailSchema, fieldErrors, passwordSchema, safePath, signupSchema } from "@/lib/validation";
+import { emailSchema, fieldErrors, invitationSchema, passwordSchema, safePath, signupSchema } from "@/lib/validation";
 
 export async function signUp(_: ActionState, form: FormData): Promise<ActionState> {
   const parsed = signupSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
+  // Gardé avec le compte : le lien de l'e-mail peut s'ouvrir dans un autre navigateur.
+  const invitation = invitationSchema.safeParse(form.get("invitation"));
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     ...parsed.data,
-    options: { emailRedirectTo: `${SITE_URL}/auth/confirm?next=/bienvenue` },
+    options: { emailRedirectTo: `${SITE_URL}/auth/confirm?next=/bienvenue`, ...(invitation.success && { data: { invitation: invitation.data } }) },
   });
   if (error && error.code !== "user_already_exists") return { ok: false, message: friendlyError(error) };
   if (data.session) redirect("/bienvenue");

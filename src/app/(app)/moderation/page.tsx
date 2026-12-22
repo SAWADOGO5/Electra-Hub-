@@ -5,7 +5,7 @@ import { Ads, Verifications } from "@/components/moderation/requests";
 import { PersonRow } from "@/components/profile/person-row";
 import { EmptyState } from "@/components/ui/states";
 import { timeAgo } from "@/lib/locale";
-import { postImageUrl } from "@/lib/media";
+import { messageImageUrl, postImageUrl } from "@/lib/media";
 import { ACTION_LABELS, KIND_LABELS, REASONS, suspensionEnd, type Reason } from "@/lib/moderation";
 import { getAdminRequests, getModeration } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
@@ -112,7 +112,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
                     <div className="mt-2 grid gap-2">
                       {item.media.map((m) => (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img key={m.path} src={postImageUrl(m.path)} alt={m.alt || "Photo signalée"} width={m.width} height={m.height} loading="lazy" className="h-auto w-full rounded-xl bg-raised" />
+                        <img key={m.path} src={item.kind === "message" ? messageImageUrl(m.path) : postImageUrl(m.path)} alt={m.alt || "Photo signalée"} width={m.width} height={m.height} loading="lazy" className="h-auto w-full rounded-xl bg-raised" />
                       ))}
                     </div>
                   </details>

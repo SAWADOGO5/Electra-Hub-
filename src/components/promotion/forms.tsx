@@ -41,11 +41,12 @@ export function VerificationForm() {
   );
 }
 
-export function SponsorForm({ postId, countries, prices }: { postId: string; countries: Options; prices: Record<string, number> | null }) {
+export function SponsorForm({ postId, countries, prices, freeDays }: { postId: string; countries: Options; prices: Record<string, number> | null; freeDays: number }) {
   const [state, action] = useActionState(requestSponsorship, START);
   const bind = useValues({ country: "", days: "3" }, state);
+  const [free, setFree] = useState(false);
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} onReset={(e) => e.preventDefault()} className="space-y-4">
       <input type="hidden" name="post_id" value={postId} />
       <Select
         label="Pays"
@@ -60,6 +61,14 @@ export function SponsorForm({ postId, countries, prices }: { postId: string; cou
         hint={prices ? "Vous payez seulement si votre demande est acceptée." : undefined}
         {...bind("days")}
       />
+      {prices && freeDays > 0 && (
+        <label className="flex items-start gap-3 leading-relaxed">
+          <input type="checkbox" name="free" checked={free} onChange={(e) => setFree(e.target.checked)} className="mt-1 size-5 shrink-0 accent-[var(--gold)]" />
+          <span>
+            Utiliser mes jours offerts <span className="text-muted">(il vous en reste {freeDays})</span>
+          </span>
+        </label>
+      )}
       {state.message && <Notice>{state.message}</Notice>}
       <SubmitButton>Envoyer la demande</SubmitButton>
     </form>

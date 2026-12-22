@@ -1,25 +1,13 @@
 import Link from "next/link";
 import { PersonRow } from "@/components/profile/person-row";
 import { EmptyState } from "@/components/ui/states";
+import { WithLinks } from "@/components/ui/with-links";
 import { countryName, formatCount, timeAgo } from "@/lib/locale";
 import { postImageUrl } from "@/lib/media";
 import { buttonClass } from "@/components/ui/button-class";
 import { adStatusLabel, CATEGORIES, daysLabel, OPERATORS, priceLabel } from "@/lib/promotion";
 import type { AdminRequests } from "@/lib/types";
 import { RequestDecision, StopButton } from "./request-decision";
-
-/** Rend les adresses cliquables ; elles viennent d'un membre, d'où « noreferrer nofollow ». */
-function WithLinks({ text }: { text: string }) {
-  return text.split(/(https?:\/\/[^\s<>"]+)/g).map((part, i) =>
-    i % 2 ? (
-      <a key={i} href={part} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-accent underline underline-offset-4">
-        {part}
-      </a>
-    ) : (
-      part
-    ),
-  );
-}
 
 export function Verifications({ verifications, verified }: Pick<AdminRequests, "verifications" | "verified">) {
   return (

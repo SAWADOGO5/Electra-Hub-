@@ -6,21 +6,22 @@ import { PushSync } from "@/components/notifications/push";
 import { Avatar } from "@/components/profile/avatar";
 import { Wordmark } from "@/components/ui/brand";
 import { Toaster } from "@/components/ui/toast";
-import { countFollowRequests, countNotifications, countReports } from "@/lib/queries";
+import { countFollowRequests, countNotifications, countReports, countUnreadConversations } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 const icon = "flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full text-gold";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const me = await requireMember();
-  const [requests, unread, reports] = await Promise.all([
+  const [requests, unread, messages, reports] = await Promise.all([
     countFollowRequests(me.id),
     countNotifications(me.id),
+    countUnreadConversations(),
     me.role ? countReports() : null,
   ]);
   return (
     <div className="mx-auto max-w-5xl lg:flex lg:gap-10 lg:px-6">
-      <Navigation username={me.username} requests={requests} unread={unread} reports={reports} />
+      <Navigation username={me.username} requests={requests} unread={unread} messages={messages} reports={reports} />
       <div className="min-w-0 flex-1 pb-24 lg:max-w-2xl lg:pb-12">
         <header className="flex min-h-16 items-center gap-1 pl-4 pr-3 lg:hidden">
           <Link href="/fil" aria-label="VELORA, accueil" className="mr-auto">

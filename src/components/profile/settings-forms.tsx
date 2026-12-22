@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { deleteAccount, setAdsByCountry, setPrivacy, setProfileImage, setTheme, updateProfile } from "@/actions/profile";
+import { deleteAccount, setAdsByCountry, setMessageRequests, setPrivacy, setProfileImage, setTheme, updateProfile } from "@/actions/profile";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { Field, Notice, Select, TextArea } from "@/components/ui/field";
 import { playSound, setSounds, soundsOn, watchSounds } from "@/lib/sounds";
@@ -97,7 +97,7 @@ function Toggle({ label, hint, checked, onChange, disabled }: { label: string; h
   );
 }
 
-export function Preferences({ isPrivate, adsByCountry, theme }: { isPrivate: boolean; adsByCountry: boolean; theme: "nuit" | "ivoire" }) {
+export function Preferences({ isPrivate, adsByCountry, messageRequests, theme }: { isPrivate: boolean; adsByCountry: boolean; messageRequests: boolean; theme: "nuit" | "ivoire" }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const sounds = useSyncExternalStore(watchSounds, soundsOn, () => true);
@@ -111,6 +111,18 @@ export function Preferences({ isPrivate, adsByCountry, theme }: { isPrivate: boo
         onChange={(on) =>
           start(async () => {
             const result = await setPrivacy(on).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
+            setError(result.ok ? "" : (result.message ?? ""));
+          })
+        }
+      />
+      <Toggle
+        label="Demandes de message"
+        hint="Les personnes que vous ne suivez pas peuvent vous envoyer un premier texte. Avant 18 ans, seules celles que vous suivez peuvent vous écrire."
+        checked={messageRequests}
+        disabled={pending}
+        onChange={(on) =>
+          start(async () => {
+            const result = await setMessageRequests(on).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
             setError(result.ok ? "" : (result.message ?? ""));
           })
         }

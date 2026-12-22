@@ -7,12 +7,12 @@ import { friendlyError } from "@/lib/errors";
 import { getUserId, requireMember } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
-import { fieldErrors, onboardingSchema, profileSchema } from "@/lib/validation";
+import { fieldErrors, invitationSchema, onboardingSchema, profileSchema } from "@/lib/validation";
 
-async function saveAdsByCountry(allowed: boolean) {
+async function savePrivate(choice: { ads_by_country: boolean } | { message_requests: boolean }) {
   const id = await getUserId();
   const supabase = await createClient();
-  return supabase.from("profile_private").update({ ads_by_country: allowed }).eq("user_id", id ?? "");
+  return supabase.from("profile_private").update(choice).eq("user_id", id ?? "");
 }
 
 const usernameTaken = { ok: false, fields: { username: "Ce nom d'utilisateur est déjà pris." } };
@@ -33,7 +33,11 @@ export async function completeProfile(_: ActionState, form: FormData): Promise<A
   if (error?.code === "23505") return usernameTaken;
   if (error) return { ok: false, message: friendlyError(error) };
   // Case facultative : sans elle, ou en cas d'échec, l'accord reste « non ».
-  if (form.get("ads_by_country") === "on") await saveAdsByCountry(true);
+  if (form.get("ads_by_country") === "on") await savePrivate({ ads_by_country: true });
+  // Parrainage : un code inconnu ou refusé ne doit jamais bloquer l'inscription.
+  const { data: auth } = await supabase.auth.getUser();
+  const invitation = invitationSchema.safeParse(auth.user?.user_metadata.invitation);
+  if (invitation.success) await supabase.rpc("accept_invitation", { p_code: invitation.data });
   // Indispensable : le navigateur a mémorisé « /fil renvoie vers /bienvenue ».
   // Sans cette ligne, il tournerait en boucle entre les deux pages.
   revalidatePath("/", "layout");
@@ -79,7 +83,15 @@ export async function setPrivacy(isPrivate: boolean): Promise<ActionState> {
 
 export async function setAdsByCountry(allowed: boolean): Promise<ActionState> {
   await requireMember();
-  const { error } = await saveAdsByCountry(allowed === true);
+  const { error } = await savePrivate({ ads_by_country: allowed === true });
+  if (error) return { ok: false, message: friendlyError(error) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function setMessageRequests(allowed: boolean): Promise<ActionState> {
+  await requireMember();
+  const { error } = await savePrivate({ message_requests: allowed === true });
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/", "layout");
   return { ok: true };
@@ -108,7 +120,7 @@ export async function deleteAccount(_: ActionState, form: FormData): Promise<Act
   });
   if (check.error) return { ok: false, fields: { password: "Mot de passe incorrect." } };
 
-  for (const bucket of ["profile-images", "post-media"]) {
+  for (const bucket of ["profile-images", "post-media", "message-media"]) {
     for (;;) {
       const { data: files, error } = await supabase.storage.from(bucket).list(id, { limit: 100 });
       if (error) return { ok: false, message: friendlyError(error) };

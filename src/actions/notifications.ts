@@ -1,18 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { countFollowRequests, countNotifications } from "@/lib/queries";
+import { countFollowRequests, countNotifications, countUnreadConversations } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 import { friendlyError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
-import type { ActionState } from "@/lib/types";
+import type { ActionState, Badges } from "@/lib/types";
 import { pushSchema } from "@/lib/validation";
 
 /** Pastilles de la navigation, relues de temps en temps par le téléphone. */
-export async function getBadges(): Promise<{ requests: number; unread: number }> {
+export async function getBadges(): Promise<Badges> {
   const me = await requireMember();
-  const [requests, unread] = await Promise.all([countFollowRequests(me.id), countNotifications(me.id)]);
-  return { requests, unread };
+  const [requests, unread, messages] = await Promise.all([countFollowRequests(me.id), countNotifications(me.id), countUnreadConversations()]);
+  return { requests, unread, messages };
 }
 
 export async function markNotificationsRead(): Promise<void> {

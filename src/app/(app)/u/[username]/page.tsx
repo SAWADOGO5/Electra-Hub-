@@ -1,4 +1,4 @@
-import { Lock, Settings } from "lucide-react";
+import { Lock, MessageCircle, Settings } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PostList } from "@/components/posts/post-list";
@@ -68,6 +68,12 @@ export default async function ProfilePage({ params }: Props) {
                 <RelationButton action="unfollow" personId={person.id} label="Demande envoyée" />
               ) : (
                 <RelationButton action="follow" personId={person.id} label="S'abonner" variant="gold" />
+              )}
+              {!isMe && !blocked && (
+                <Link href={`/messages/${person.username}`} className={buttonClass("line")}>
+                  <MessageCircle className="size-4" aria-hidden />
+                  Message
+                </Link>
               )}
             </div>
           </div>

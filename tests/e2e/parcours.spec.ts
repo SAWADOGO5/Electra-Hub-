@@ -133,7 +133,8 @@ test("compte privé : demande puis acceptation", async ({ page }) => {
 
   await page.context().clearCookies();
   await signIn(page, awa);
-  await page.getByRole("link", { name: /Demandes/ }).click();
+  await page.getByRole("link", { name: /^Menu/ }).click();
+  await page.getByRole("main").getByRole("link", { name: /Demandes/ }).click();
   await page.getByRole("button", { name: "Accepter" }).click();
   await expect(page.getByText("Aucune demande en attente")).toBeVisible();
 });
@@ -421,6 +422,27 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await expect(paidAd.getByText(/En ligne jusqu'au/)).toBeVisible();
   await page.goto("/moderation/paiements");
   await expect(page.getByText("1\u00a0200\u00a0FCFA · Reçu").first()).toBeVisible();
+
+  // Troisième partie : un jour gagné par parrainage remplace le paiement.
+  await admin.from("ad_day_entries").insert({ user_id: awa.id, days: 1, reason: "referral" });
+  const freePost = await createPost(awa, `Promo offerte ${randomUUID()}`);
+  await page.context().clearCookies();
+  await signIn(page, awa);
+  await page.goto(`/promouvoir?publication=${freePost}`);
+  await page.getByLabel("Durée").selectOption("3");
+  await page.getByLabel(/Utiliser mes jours offerts/).check();
+  await page.getByRole("button", { name: "Envoyer la demande" }).click();
+  await expect(page.getByText("Vous n'avez pas assez de jours offerts")).toBeVisible();
+  await page.getByLabel("Durée").selectOption("1");
+  await expect(page.getByLabel(/Utiliser mes jours offerts/)).toBeChecked();
+  await page.getByRole("button", { name: "Envoyer la demande" }).click();
+  await expect(page.getByText(/En attente de validation · 1 jour/)).toBeVisible();
+  const free = await admin.from("sponsorships").select("amount,free_days").eq("post_id", freePost).single();
+  expect(free.data).toEqual({ amount: null, free_days: 1 });
+
+  await page.context().clearCookies();
+  await signIn(page, chef);
+  await page.goto("/moderation/paiements");
   await page.getByLabel("Rendre les publicités payantes").uncheck();
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Enregistré : les publicités sont gratuites.")).toBeVisible();

@@ -27,6 +27,10 @@ export default function TermsPage() {
           l&apos;arrivée de l&apos;argent. Si vous l&apos;arrêtez vous-même, elle n&apos;est pas remboursée automatiquement : écrivez-nous en cas
           de problème.
         </p>
+        <p>
+          Les jours de publicité gagnés en invitant des amis ne sont pas de l&apos;argent : ils ne se retirent pas, ne se vendent pas et ne se
+          transfèrent pas. Nous pouvons refuser une publicité obtenue avec de faux comptes. Cette offre peut évoluer.
+        </p>
       </LegalSection>
       <LegalSection title="Badge de vérification">
         <p>

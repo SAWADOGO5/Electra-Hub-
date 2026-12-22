@@ -21,22 +21,26 @@ export async function GET() {
     }
   }
 
-  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, notifications, verifications, sponsorships, adPayments, devices] = await Promise.all([
+  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, notifications, verifications, sponsorships, adPayments, devices, messages, invited, invitedBy, adDays] = await Promise.all([
     supabase.auth.getUser(),
-    all("profile_private", "birth_date,ads_by_country", "user_id", ["user_id"]),
+    all("profile_private", "birth_date,ads_by_country,message_requests,invite_code", "user_id", ["user_id"]),
     all("posts", "id,body,visibility,created_at,removed_at,media:post_media(path,alt)", "author_id", ["created_at", "id"]),
     all("comments", "id,post_id,parent_id,body,created_at,removed_at", "author_id", ["created_at", "id"]),
     all("reactions", "post_id,type,created_at", "user_id", ["post_id"]),
     all("follows", "following_id,status,created_at", "follower_id", ["following_id"]),
     all("follows", "follower_id,status,created_at", "following_id", ["follower_id"]),
     all("blocks", "blocked_id,created_at", "blocker_id", ["blocked_id"]),
-    all("reports", "post_id,comment_id,profile_id,reason,outcome,created_at", "reporter_id", ["created_at", "id"]),
+    all("reports", "post_id,comment_id,profile_id,message_id,reason,outcome,created_at", "reporter_id", ["created_at", "id"]),
     all("saves", "post_id,created_at", "user_id", ["post_id"]),
     all("notifications", "type,actor_id,post_id,comment_id,created_at,read_at", "user_id", ["created_at", "id"]),
     all("verification_requests", "category,evidence,status,note,created_at,decided_at", "user_id", ["created_at", "id"]),
-    all("sponsorships", "post_id,country,days,status,note,starts_at,ends_at,reach,amount,created_at", "user_id", ["created_at", "id"]),
+    all("sponsorships", "post_id,country,days,status,note,starts_at,ends_at,reach,amount,free_days,created_at", "user_id", ["created_at", "id"]),
     all("ad_payments", "amount,operator,reference,status,created_at,decided_at", "user_id", ["created_at", "id"]),
     all("push_subscriptions", "endpoint,created_at", "user_id", ["created_at"]),
+    all("messages", "id,conversation_id,body,media_path,created_at,deleted_at,removed_at", "author_id", ["created_at", "id"]),
+    all("referrals", "referred_id,created_at,validated_at", "referrer_id", ["created_at", "referred_id"]),
+    all("referrals", "referrer_id,created_at", "referred_id", ["referred_id"]),
+    all("ad_day_entries", "days,reason,created_at", "user_id", ["id"]),
   ]);
 
   const content = {
@@ -56,6 +60,10 @@ export async function GET() {
     sponsorships,
     ad_payments: adPayments,
     notification_devices: devices,
+    messages_sent: messages,
+    invited_members: invited,
+    invited_by: invitedBy[0] ?? null,
+    free_ad_days: adDays,
   };
   return new Response(JSON.stringify(content, null, 2), {
     headers: {

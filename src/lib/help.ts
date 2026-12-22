@@ -20,6 +20,21 @@ export const HELP: { question: string; answer: string }[] = [
       "Touchez « Publier » en bas de l'écran. Écrivez votre texte, ajoutez jusqu'à quatre photos si vous voulez, choisissez qui peut voir (tout le monde, abonnés uniquement, ou vous uniquement), puis touchez « Publier ».",
   },
   {
+    question: "Comment envoyer un message privé ?",
+    answer:
+      "Ouvrez le profil de la personne et touchez « Message ». Écrivez, ajoutez une photo si vous voulez, puis touchez la flèche. Si la personne ne vous suit pas, vous pouvez envoyer un seul texte : la suite est possible quand elle accepte. Vos conversations sont dans « Messages », en bas de l'écran. Les appels, les messages vocaux et les groupes n'existent pas encore.",
+  },
+  {
+    question: "Comment ne plus recevoir de messages d'inconnus ?",
+    answer:
+      "Ouvrez Menu, puis Paramètres, et désactivez « Demandes de message ». Seules les personnes que vous suivez pourront alors commencer une conversation. Avant 18 ans, c'est toujours le cas. Pour arrêter une personne précise, ouvrez son profil et touchez « Bloquer ».",
+  },
+  {
+    question: "Qu'est-ce que je gagne en invitant des amis ?",
+    answer:
+      "Ouvrez Menu, puis « Inviter des amis », et envoyez votre lien. Quand un ami s'inscrit avec ce lien et publie pour la première fois, vous gagnez 1 jour de publicité. Pour l'utiliser, touchez « Sponsoriser » sous votre publication et cochez « Utiliser mes jours offerts ». Ces jours ne sont pas de l'argent et ne se retirent pas. Maximum : 30 invitations récompensées en 30 jours.",
+  },
+  {
     question: "Comment supprimer une publication ?",
     answer:
       "Touchez les trois points sur votre publication, puis « Supprimer ». C'est définitif. Une publication ne peut pas encore être modifiée : il faut la supprimer et la refaire.",

@@ -44,8 +44,8 @@ Deno.serve(async (request) => {
   const secret = request.headers.get("x-velora-hook") ?? "";
   if (request.method !== "POST" || !/^[0-9a-f]{64}$/.test(secret)) return new Response("Interdit", { status: 403 });
   try {
-    const { notification = null, welcome = null } = await request.json();
-    const ask = () => rpc("push_job", { p_secret: secret, p_notification: notification, p_welcome: welcome });
+    const { notification = null, welcome = null, message: privateMessage = null } = await request.json();
+    const ask = () => rpc("push_job", { p_secret: secret, p_notification: notification, p_welcome: welcome, p_message: privateMessage });
     let job = await ask();
     if (!job.public_key) {
       const keys = webpush.generateVAPIDKeys();

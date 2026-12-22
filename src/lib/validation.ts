@@ -2,7 +2,10 @@ import { z } from "zod";
 import { REASONS, type Reason } from "@/lib/moderation";
 import { COUNTRY_CODES, LANGUAGES } from "@/lib/locale";
 
-export const LIMITS = { post: 5000, comment: 2000, bio: 300, name: 60, images: 4, password: 10 } as const;
+export const LIMITS = { post: 5000, comment: 2000, message: 2000, bio: 300, name: 60, images: 4, password: 10 } as const;
+
+/** Nombre de messages chargés à la fois dans une conversation. */
+export const MESSAGES_PAGE = 40;
 
 export const emailSchema = z.string().trim().toLowerCase().pipe(z.email("Adresse e-mail invalide."));
 export const passwordSchema = z
@@ -69,15 +72,24 @@ export const commentSchema = z.object({
   parent_id: z.uuid().nullable(),
   body: z.string().trim().min(1, "Écrivez votre commentaire.").max(LIMITS.comment, "2 000 caractères maximum."),
 });
+export const messageSchema = z
+  .object({
+    to: z.uuid(),
+    body: z.string().trim().max(LIMITS.message, "2 000 caractères maximum."),
+    media: z.object({ path: z.string().max(200), width: z.int().min(1).max(10000), height: z.int().min(1).max(10000) }).nullable(),
+  })
+  .refine((m) => m.body || m.media, "Écrivez un message ou ajoutez une photo.");
+/** Code du lien de parrainage ; tout autre texte est ignoré. */
+export const invitationSchema = z.string().regex(/^[0-9a-f]{10}$/);
 export const reactionSchema = z.enum(["like", "love", "care", "fire", "bravo", "party", "laugh", "wow", "thanks", "support", "sad", "angry"]);
 const reasonSchema = z.enum(Object.keys(REASONS) as [Reason, ...Reason[]]);
 export const reportSchema = z.object({
-  target: z.enum(["post_id", "comment_id", "profile_id"]),
+  target: z.enum(["post_id", "comment_id", "profile_id", "message_id"]),
   id: z.uuid(),
   reason: reasonSchema,
 });
 export const moderationSchema = z.object({
-  kind: z.enum(["post", "comment", "profile"]),
+  kind: z.enum(["post", "comment", "profile", "message"]),
   id: z.uuid(),
   action: z.enum(["dismiss", "remove", "restore", "suspend", "unsuspend"]),
   reason: reasonSchema.nullable(),
@@ -92,6 +104,7 @@ export const sponsorshipSchema = z.object({
   post_id: z.uuid(),
   country: z.union([z.literal(""), country]),
   days: z.coerce.number().int().min(1).max(30),
+  free: z.literal("on").optional(),
 });
 export const adPaymentSchema = z.object({
   id: z.uuid(),

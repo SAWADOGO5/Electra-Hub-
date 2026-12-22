@@ -74,11 +74,12 @@ function CheckInbox({ email, children }: { email: string; children: string }) {
   );
 }
 
-export function SignUpForm() {
+export function SignUpForm({ invitation }: { invitation?: string | undefined }) {
   const [state, action] = useActionState(signUp, START);
   if (state.ok) return <CheckInbox email={state.message ?? ""}>Ouvrez le lien de confirmation envoyé à</CheckInbox>;
   return (
     <form action={action} className="space-y-4">
+      {invitation && <input type="hidden" name="invitation" value={invitation} />}
       <Email error={state.fields?.email} />
       <Password isNew error={state.fields?.password} />
       {state.message && <Notice>{state.message}</Notice>}

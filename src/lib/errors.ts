@@ -14,6 +14,11 @@ const MESSAGES: Record<string, string> = {
   payment_in_review: "Votre paiement est en cours de vérification.",
   reference_used: "Ce numéro de transaction a déjà été utilisé.",
   assistant_busy: "L'assistant a reçu trop de questions aujourd'hui. Réessayez demain, ou contactez-nous ci-dessous.",
+  not_enough_days: "Vous n'avez pas assez de jours offerts pour cette durée.",
+  cannot_write: "Vous ne pouvez pas écrire à ce membre.",
+  no_requests: "Ce membre reçoit seulement les messages des personnes qu'il suit.",
+  request_waiting: "Attendez que ce membre accepte votre demande pour lui écrire de nouveau.",
+  request_text_only: "Un premier message ne peut contenir que du texte.",
   content_gone: "Ce contenu n'existe plus.",
   protected_member: "Ce membre fait partie de l'équipe : vous ne pouvez pas le sanctionner.",
   // Codes de Supabase Auth

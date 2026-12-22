@@ -44,6 +44,8 @@ Plus tard : service vidéo · service d'appels · modèle d'IA · prestataire de
 | `private.ad_payment_settings`, `private.ad_prices` | Numéros, titulaire et prix ; paiement désactivé par défaut |
 | `push_subscriptions` | Appareils inscrits aux notifications du téléphone |
 | `private.assistant_days` | Nombre de questions à l'assistant par jour, sans leur texte |
+| `conversations`, `messages` | Messages privés à deux ; écrits uniquement par des fonctions, relus toutes les 4 secondes quand la conversation est à l'écran. Le navigateur lit directement Supabase (`sync_conversation`) |
+| `referrals`, `ad_day_entries` | Parrainages ; registre des jours de publicité gagnés, dépensés et rendus |
 | `reports` | Signalements et suite donnée |
 | `suspensions` | Comptes suspendus : motif et date de fin |
 | `private.moderation_log` | Journal des décisions, invisible depuis l'API |
@@ -87,6 +89,7 @@ Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supa
 | 3 ter | Conditions, confidentialité, règles de la communauté | En ligne, version provisoire : responsable à indiquer, relecture par un juriste |
 | 3 quater | Accueil et menu en cartes, enregistrements, notifications dans l'application | Fait |
 | 3 quinquies | Badge de vérification, publications sponsorisées (gratuites, activées par l'administrateur) | Fait |
+| 3 septies | Messages privés à deux, parrainage | Fait |
 | 3 sexies | E-mails pour tous, puis stories photo | **À faire ensuite** |
 | 4 | Moments, puis Shorts, puis Studio | Non commencé |
 | 5 | Messagerie, groupes | Non commencé |

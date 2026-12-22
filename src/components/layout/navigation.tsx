@@ -1,14 +1,18 @@
 "use client";
 
-import { Bell, Bookmark, House, LayoutGrid, LifeBuoy, Plus, Search, Settings, ShieldCheck, UserRound, UserRoundPlus } from "lucide-react";
+import { Bell, Bookmark, Gift, House, LayoutGrid, LifeBuoy, MessageCircle, Plus, Search, Settings, ShieldCheck, UserRound, UserRoundPlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getBadges } from "@/actions/notifications";
 import { Wordmark } from "@/components/ui/brand";
-import { playSound, unlockSounds } from "@/lib/sounds";
+import { playSound, unlockSounds, type Sound } from "@/lib/sounds";
+import type { Badges } from "@/lib/types";
 
-type Props = { username: string; requests: number; unread: number; reports: number | null };
+type Props = Badges & { username: string; reports: number | null };
+
+/** À émettre après une lecture : les pastilles se mettent à jour aussitôt. */
+export const REFRESH_BADGES = "velora-pastilles";
 
 const REFRESH_EVERY = 60_000;
 
@@ -16,10 +20,11 @@ const REFRESH_EVERY = 60_000;
  * Relit les pastilles au plus une fois par minute, tant que l'application est
  * à l'écran : aucune donnée mobile n'est consommée en veille.
  */
-function useBadges(requests: number, unread: number) {
+function useBadges(server: Badges): Badges {
+  const { requests, unread, messages } = server;
   const pathname = usePathname();
-  const base = `${requests}/${unread}`;
-  const [live, setLive] = useState({ base, requests, unread });
+  const base = `${requests}/${unread}/${messages}`;
+  const [live, setLive] = useState({ base, requests, unread, messages });
   const last = useRef(0);
   useEffect(() => {
     last.current ||= Date.now();
@@ -36,24 +41,29 @@ function useBadges(requests: number, unread: number) {
     const received = () => refresh(true);
     document.addEventListener("visibilitychange", check);
     navigator.serviceWorker?.addEventListener("message", received);
+    window.addEventListener(REFRESH_BADGES, received);
     const timer = setInterval(check, 10_000);
     return () => {
       clearInterval(timer);
+      window.removeEventListener(REFRESH_BADGES, received);
       document.removeEventListener("visibilitychange", check);
       navigator.serviceWorker?.removeEventListener("message", received);
     };
   }, [pathname, base]);
   // Une valeur plus récente envoyée par le serveur l'emporte.
-  return live.base === base ? live : { requests, unread };
+  return live.base === base ? live : { requests, unread, messages };
 }
 
-/** Un son quand une notification arrive pendant que l'application est ouverte. */
-function useNotificationSound(unread: number) {
+/** Un son quand une nouveauté arrive pendant que l'application est ouverte. */
+function useArrivalSound(unread: number, sound: Sound) {
   const before = useRef(unread);
   useEffect(() => {
-    if (unread > before.current) void playSound("notification");
+    if (unread > before.current) void playSound(sound);
     before.current = unread;
-  }, [unread]);
+  }, [unread, sound]);
+}
+
+function useUnlockedSounds() {
   useEffect(() => {
     const unlock = () => void unlockSounds();
     document.addEventListener("click", unlock, true);
@@ -68,18 +78,22 @@ function useNotificationSound(unread: number) {
 /** Barre inférieure sur téléphone, colonne latérale sur ordinateur. */
 export function Navigation({ username, reports, ...counts }: Props) {
   const pathname = usePathname();
-  const { requests, unread } = useBadges(counts.requests, counts.unread);
-  useNotificationSound(unread);
+  const { requests, unread, messages } = useBadges(counts);
+  useArrivalSound(unread, "notification");
+  useArrivalSound(messages, "message");
+  useUnlockedSounds();
   const items = [
     { href: "/fil", label: "Accueil", Icon: House },
-    { href: "/demandes", label: "Demandes", Icon: UserRoundPlus, badge: requests },
+    { href: "/messages", label: "Messages", Icon: MessageCircle, badge: messages },
     { href: "/publier", label: "Publier", Icon: Plus, main: true },
     { href: "/notifications", label: "Notifications", Icon: Bell, badge: unread },
-    { href: "/menu", label: "Menu", Icon: LayoutGrid },
+    { href: "/menu", label: "Menu", Icon: LayoutGrid, badge: requests },
   ];
   // Sur téléphone, ces pages s'ouvrent depuis l'en-tête ou le menu.
   const secondary = [
     { href: "/recherche", label: "Recherche", Icon: Search },
+    { href: "/demandes", label: requests ? `Demandes (${requests})` : "Demandes", Icon: UserRoundPlus },
+    { href: "/parrainage", label: "Inviter des amis", Icon: Gift },
     { href: `/u/${username}`, label: "Profil", Icon: UserRound },
     { href: "/enregistrements", label: "Enregistrements", Icon: Bookmark },
     ...(reports === null ? [] : [{ href: "/moderation", label: reports ? `Modération (${reports})` : "Modération", Icon: ShieldCheck }]),
@@ -96,7 +110,7 @@ export function Navigation({ username, reports, ...counts }: Props) {
       </Link>
       <ul className="mx-auto flex max-w-xl lg:flex-col lg:gap-1">
         {items.map(({ href, label, Icon, badge, main }) => {
-          const active = pathname === href;
+          const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <li key={href} className="min-w-0 flex-1">
               <Link

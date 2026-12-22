@@ -77,7 +77,8 @@ export type Notification = {
     | "sponsor_to_pay"
     | "payment_missing"
     | "admin_ad"
-    | "admin_payment";
+    | "admin_payment"
+    | "referral";
   created_at: string;
   read_at: string | null;
   post_id: string | null;
@@ -150,6 +151,32 @@ export type AdminRequests = {
   verified: Person[];
   ads: (Ad & { person: Person; body: string; allowed: boolean; payment: { id: string; operator: Operator; reference: string; created_at: string } | null; media: Omit<Media, "position">[] })[];
 };
+
+export type Message = {
+  id: string;
+  author_id: string;
+  body: string;
+  media_path: string | null;
+  media_width: number | null;
+  media_height: number | null;
+  created_at: string;
+  updated_at: string;
+  /** Supprimé par son auteur : le contenu est effacé. */
+  deleted_at: string | null;
+  /** Retiré par la modération : seul l'auteur le voit encore. */
+  removed_at: string | null;
+};
+export type Conversation = {
+  id: string;
+  person: Person;
+  /** Demande reçue d'un inconnu, à accepter ou refuser. */
+  request: boolean;
+  last: { body: string; photo: boolean; deleted: boolean; mine: boolean; created_at: string };
+  unread: boolean;
+};
+export type ConversationState = { id: string | null; request: boolean; write: "yes" | "request" | "waiting" | "no" };
+export type Badges = { requests: number; unread: number; messages: number };
+export type Referral = { created_at: string; validated_at: string | null; person: Person | null };
 
 /** Position dans une liste, pour charger la suite. */
 export type Cursor = { at: string; id: string };

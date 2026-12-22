@@ -32,7 +32,7 @@ export async function compressImage(file: File, maxSide: number): Promise<{ blob
 }
 
 /** Compresse puis envoie dans le dossier personnel du membre. Renvoie le chemin du fichier. */
-export async function uploadImage(bucket: "profile-images" | "post-media", userId: string, file: File, maxSide: number) {
+export async function uploadImage(bucket: "profile-images" | "post-media" | "message-media", userId: string, file: File, maxSide: number) {
   const { blob, width, height } = await compressImage(file, maxSide);
   const path = `${userId}/${crypto.randomUUID()}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
   const { error } = await createClient()

@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Votre activité :</strong> publications, commentaires, réactions, abonnements,
-            enregistrements, notifications, blocages et signalements.
+            enregistrements, notifications, messages privés, blocages, signalements et invitations.
           </li>
           <li>
             <strong>Pour la sécurité :</strong> décisions de modération vous concernant, compteurs contre les abus, et données techniques de
@@ -44,12 +44,31 @@ export default function PrivacyPage() {
           </li>
         </ul>
       </LegalSection>
+      <LegalSection title="Messages privés">
+        <ul>
+          <li>Les autres membres ne peuvent pas lire vos conversations. Seule la personne à qui vous écrivez voit vos messages et vos photos.</li>
+          <li>
+            Ils ne sont pas chiffrés de bout en bout : la personne qui administre la base de données peut techniquement y accéder. N&apos;écrivez
+            pas de mot de passe ni de code secret.
+          </li>
+          <li>Si une personne signale votre message, l&apos;équipe de modération voit ce message, et non le reste de la conversation.</li>
+          <li>Votre correspondant voit la mention « Lu » quand vous avez ouvert son message. Une demande que vous n&apos;avez pas acceptée ne la montre pas.</li>
+          <li>Supprimer un message l&apos;efface pour vous deux. Votre correspondant a pu le lire ou en garder une copie avant.</li>
+          <li>Si vous supprimez votre compte, vos conversations sont effacées pour les deux personnes.</li>
+        </ul>
+      </LegalSection>
+      <LegalSection title="Invitations">
+        <p>
+          Si vous créez votre compte avec le lien d&apos;un membre, nous retenons qui vous a invité. Cette personne voit votre profil dans sa
+          liste d&apos;invités, la date de votre inscription, et si vous avez déjà publié. Le lien de chaque membre contient un code, pas son nom.
+        </p>
+      </LegalSection>
       <LegalSection title="Notifications du téléphone">
         <p>
           Elles sont coupées tant que vous ne les activez pas. Si vous les activez, nous conservons l&apos;adresse technique que votre navigateur
           donne à cet appareil. Le message passe par le service de votre navigateur : Google pour Chrome, Mozilla pour Firefox, Apple pour Safari,
           Microsoft pour Edge. Il est chiffré : ce service ne peut pas le lire. Il contient le nom de la personne et son action, jamais le texte
-          du commentaire. Se déconnecter ou les désactiver efface cette adresse.
+          du commentaire ou du message. Se déconnecter ou les désactiver efface cette adresse.
         </p>
       </LegalSection>
       <LegalSection title="Assistant et contact">

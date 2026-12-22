@@ -6,6 +6,9 @@ export const NOTIFICATION_TEXT = {
   reaction: "a réagi à votre publication.",
   comment: "a commenté votre publication.",
   reply: "a répondu à votre commentaire.",
+  referral: "a publié grâce à votre invitation : vous gagnez 1 jour de publicité.",
+  message: "vous a envoyé un message.",
+  message_request: "souhaite vous écrire.",
   admin_ad: "demande une publicité. À valider.",
   admin_payment: "dit avoir payé sa publicité. À vérifier.",
   verified: "Votre compte est vérifié. Le badge apparaît à côté de votre nom.",
@@ -24,13 +27,15 @@ export const isAdNotification = (type: NotificationType) => type.startsWith("spo
 export function notificationUrl(type: NotificationType, username: string | null | undefined, postId: string | null): string {
   if (type.startsWith("admin_")) return "/moderation?vue=publicites";
   if (!username) return isAdNotification(type) ? "/promouvoir" : "/verification";
+  if (type === "message" || type === "message_request") return `/messages/${username}`;
+  if (type === "referral") return "/parrainage";
   if (postId) return `/publication/${postId}`;
   return type === "follow_request" ? "/demandes" : `/u/${username}`;
 }
 
 export type PushMessage = { title: string; body: string; url: string; tag: string; always?: boolean };
 
-/** Ni le texte d'un commentaire ni celui d'une publication : l'écran verrouillé est visible par d'autres. */
+/** Ni le texte d'un commentaire, d'une publication ou d'un message : l'écran verrouillé est visible par d'autres. */
 export function pushMessage(n: {
   type: NotificationType;
   post_id: string | null;
