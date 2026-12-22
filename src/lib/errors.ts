@@ -1,0 +1,30 @@
+/** Traduit les erreurs techniques en phrases claires, sans rien révéler d'interne. */
+const MESSAGES: Record<string, string> = {
+  rate_limited: "Vous allez un peu vite. Patientez quelques minutes avant de recommencer.",
+  username_reserved: "Ce nom d'utilisateur est réservé. Choisissez-en un autre.",
+  too_young: "Il faut avoir au moins 13 ans pour rejoindre VELORA.",
+  profile_incomplete: "Terminez d'abord votre profil.",
+  empty_post: "Écrivez quelque chose ou ajoutez une photo.",
+  invalid_media: "Une photo n'a pas pu être vérifiée. Retirez-la puis ajoutez-la de nouveau.",
+  invalid_parent: "Le commentaire auquel vous répondez n'existe plus.",
+  // Codes de Supabase Auth
+  invalid_credentials: "Adresse e-mail ou mot de passe incorrect.",
+  email_not_confirmed: "Confirmez d'abord votre adresse e-mail grâce au lien que nous vous avons envoyé.",
+  over_email_send_rate_limit: "Trop d'e-mails envoyés. Réessayez dans une heure.",
+  over_request_rate_limit: "Trop de tentatives. Patientez quelques minutes.",
+  weak_password: "Ce mot de passe est trop simple. Allongez-le ou mélangez lettres, chiffres et symboles.",
+  same_password: "Choisissez un mot de passe différent de l'ancien.",
+  email_address_invalid: "Cette adresse e-mail n'est pas acceptée.",
+  // Codes PostgreSQL
+  "23505": "C'est déjà pris.",
+  "23514": "Une information n'a pas le bon format.",
+  "42501": "Vous n'avez pas l'autorisation de faire cela.",
+};
+
+export function friendlyError(error: { message?: string; code?: string | undefined } | null | undefined): string {
+  return (
+    MESSAGES[error?.message ?? ""] ??
+    MESSAGES[error?.code ?? ""] ??
+    "Une erreur est survenue. Vérifiez votre connexion et réessayez."
+  );
+}

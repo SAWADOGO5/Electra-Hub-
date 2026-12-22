@@ -1,0 +1,23 @@
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { Comments } from "@/components/posts/comments";
+import { SinglePost } from "@/components/posts/single-post";
+import { getComments, getPost } from "@/lib/queries";
+import { requireMember } from "@/lib/session";
+
+export const metadata = { title: "Publication" };
+
+export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!z.uuid().safeParse(id).success) notFound();
+  const me = await requireMember();
+  const [post, comments] = await Promise.all([getPost(id), getComments(id)]);
+  if (!post) notFound();
+  return (
+    <div className="space-y-4">
+      <h1 className="sr-only">Publication de {post.author.display_name}</h1>
+      <SinglePost post={post} me={me.id} />
+      <Comments postId={post.id} postAuthorId={post.author.id} me={me.id} comments={comments} />
+    </div>
+  );
+}

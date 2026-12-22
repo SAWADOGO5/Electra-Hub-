@@ -1,0 +1,207 @@
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { createMember, PASSWORD, type Member } from "../helpers";
+
+const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
+const png = readFileSync("public/icons/icon-192.png");
+
+/** Récupère le lien du dernier e-mail reçu (boîte de test locale). */
+async function emailLink(to: string): Promise<string> {
+  let link = "";
+  await expect(async () => {
+    const { messages } = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`)).json();
+    const mail = await (await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`)).json();
+    link = /href="([^"]+)"/.exec(mail.HTML)![1]!.replaceAll("&amp;", "&");
+  }).toPass({ timeout: 15_000 });
+  return link;
+}
+
+async function signIn(page: Page, member: Pick<Member, "email">, password = PASSWORD) {
+  await page.goto("/connexion");
+  await page.getByLabel("Adresse e-mail").fill(member.email);
+  await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page).toHaveURL(/\/fil/);
+}
+
+async function publish(page: Page, text: string, visibility = "Tout le monde") {
+  await page.goto("/publier");
+  await page.getByLabel("Votre publication").fill(text);
+  await page.getByLabel("Qui peut voir ?").selectOption(visibility);
+  await page.getByRole("button", { name: "Publier" }).click();
+  await expect(page).toHaveURL(/\/fil/);
+}
+
+test("inscription, e-mail de confirmation, profil, première publication", async ({ page }) => {
+  const id = randomUUID().slice(0, 8);
+  const email = `fatou.${id}@velora.test`;
+  await page.goto("/");
+  await page.getByRole("link", { name: "Créer mon compte" }).click();
+  await page.getByLabel("Adresse e-mail").fill(email);
+  await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.getByText("Consultez vos e-mails")).toBeVisible();
+
+  await page.goto(await emailLink(email));
+  await expect(page).toHaveURL(/\/bienvenue/);
+  // Impossible d'entrer sans profil.
+  await page.goto("/fil");
+  await expect(page).toHaveURL(/\/bienvenue/);
+
+  await page.getByLabel("Votre nom").fill("Fatou Traoré");
+  await page.getByLabel("Nom d'utilisateur").fill("admin");
+  await page.getByLabel("Date de naissance").fill("1998-03-14");
+  await page.getByLabel("Pays").selectOption("BF");
+  await page.getByRole("button", { name: "Entrer dans VELORA" }).click();
+  await expect(page.getByText("Ce nom d'utilisateur est réservé")).toBeVisible();
+  await page.getByLabel("Nom d'utilisateur").fill(`fatou_${id}`);
+  await page.getByRole("button", { name: "Entrer dans VELORA" }).click();
+  await expect(page).toHaveURL(/\/fil/);
+
+  await page.getByRole("link", { name: "Publier", exact: true }).click();
+  await page.getByLabel("Votre publication").fill(`Bonjour le monde ${id}`);
+  await page.getByLabel("Ajouter des photos").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: png });
+  await page.getByLabel("Description de la photo 1").fill("Carré doré");
+  await page.getByRole("button", { name: "Publier" }).click();
+  await expect(page).toHaveURL(/\/fil/);
+  const post = page.getByRole("article").filter({ hasText: `Bonjour le monde ${id}` });
+  await expect(post).toBeVisible();
+  // La photo est réellement affichée, pas seulement présente dans la page.
+  await expect.poll(() => post.getByAltText("Carré doré").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});
+
+test("recherche, abonnement, réaction, commentaire, réponse", async ({ page }) => {
+  const [awa, issa] = await Promise.all([createMember("awa"), createMember("issa")]);
+  await signIn(page, awa);
+  const text = `Pour mes abonnés ${randomUUID()}`;
+  await publish(page, text, "Mes abonnés");
+
+  await page.context().clearCookies();
+  await signIn(page, issa);
+  await page.getByRole("link", { name: "Recherche", exact: true }).click();
+  await page.getByLabel("Nom ou nom d'utilisateur").fill(awa.username.toUpperCase());
+  await page.getByRole("button", { name: "Rechercher" }).click();
+  await page.getByRole("link", { name: new RegExp(awa.username) }).click();
+  await expect(page.getByText("Aucune publication visible")).toBeVisible();
+  await page.getByRole("button", { name: "S'abonner" }).click();
+  await expect(page.getByRole("button", { name: "Abonné" })).toBeVisible();
+
+  const post = page.getByRole("article").filter({ hasText: text });
+  await post.getByRole("button", { name: "J'adore" }).click();
+  await expect(post.getByTestId("reactions-count")).toHaveText("1");
+  await post.getByRole("button", { name: "Choisir une réaction" }).click();
+  await post.getByRole("button", { name: "Bravo" }).click();
+  await expect(post.getByRole("button", { name: "Retirer ma réaction : Bravo" })).toBeEnabled();
+  await post.getByRole("link", { name: /Commentaires/ }).click();
+  await page.getByLabel("Votre commentaire").fill("Magnifique !");
+  await page.getByRole("button", { name: "Envoyer" }).click();
+  await expect(page.getByText("Magnifique !")).toBeVisible();
+  await expect(page.getByLabel("Votre commentaire")).toHaveValue("");
+  await page.getByRole("button", { name: "Répondre" }).click();
+  await page.getByLabel("Votre réponse").fill("Vraiment.");
+  await page.getByRole("button", { name: "Envoyer" }).last().click();
+  await expect(page.getByText("Vraiment.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Retirer ma réaction : Bravo" })).toBeVisible();
+  await expect(page.getByTestId("reactions-count")).toHaveText("1");
+  await expect(page.getByRole("link", { name: "Commentaires : 2" })).toBeVisible();
+});
+
+test("compte privé : demande puis acceptation", async ({ page }) => {
+  const [awa, issa] = await Promise.all([createMember("awa"), createMember("issa")]);
+  await signIn(page, awa);
+  await page.goto("/parametres");
+  await page.getByRole("switch", { name: /Compte privé/ }).click();
+  await expect(page.getByRole("switch", { name: /Compte privé/ })).toBeChecked();
+  await expect(page.getByRole("switch", { name: /Compte privé/ })).toBeEnabled();
+
+  await page.context().clearCookies();
+  await signIn(page, issa);
+  await page.goto(`/u/${awa.username}`);
+  await expect(page.getByText("Ce compte est privé")).toBeVisible();
+  await page.getByRole("button", { name: "S'abonner" }).click();
+  await expect(page.getByRole("button", { name: "Demande envoyée" })).toBeVisible();
+
+  await page.context().clearCookies();
+  await signIn(page, awa);
+  await page.getByRole("link", { name: /Demandes/ }).click();
+  await page.getByRole("button", { name: "Accepter" }).click();
+  await expect(page.getByText("Aucune demande en attente")).toBeVisible();
+});
+
+test("profil, photo, thème, suppression d'une publication", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept());
+  const awa = await createMember("awa");
+  await signIn(page, awa);
+  await page.goto("/parametres");
+  await page.getByLabel("Changer la photo de profil").first().setInputFiles({ name: "moi.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByText("Photo mise à jour.")).toBeVisible();
+  await page.getByLabel("Biographie").fill("Photographe à Ouagadougou");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Profil enregistré.")).toBeVisible();
+  await page.getByRole("switch", { name: /Lecture ivoire/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "ivoire");
+
+  await publish(page, "À supprimer");
+  await page.goto(`/u/${awa.username}`);
+  await expect(page.getByText("Photographe à Ouagadougou")).toBeVisible();
+  const post = page.getByRole("article").filter({ hasText: "À supprimer" });
+  await post.getByRole("button", { name: "Options" }).click();
+  await post.getByRole("button", { name: "Supprimer" }).click();
+  await expect(page.getByText("Vous n'avez encore rien publié")).toBeVisible();
+});
+
+test("mot de passe oublié", async ({ page }) => {
+  const awa = await createMember("awa");
+  await page.goto("/mot-de-passe-oublie");
+  await page.getByLabel("Adresse e-mail").fill(awa.email);
+  await page.getByRole("button", { name: "Recevoir le lien" }).click();
+  await expect(page.getByText("Consultez vos e-mails")).toBeVisible();
+  await page.goto(await emailLink(awa.email));
+  await expect(page).toHaveURL(/nouveau-mot-de-passe/);
+  await page.getByLabel("Nouveau mot de passe").fill("Nouvelle-phrase-2026");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page).toHaveURL(/\/fil/);
+  await page.context().clearCookies();
+  await signIn(page, awa, "Nouvelle-phrase-2026");
+});
+
+test("export des données puis suppression du compte", async ({ page }) => {
+  const awa = await createMember("awa");
+  await signIn(page, awa);
+  await publish(page, "Ma dernière publication");
+  const data = await (await page.request.get("/export")).json();
+  expect(data.email).toBe(awa.email);
+  expect(data.profile.birth_date).toBe("1995-05-20");
+  expect(data.posts).toHaveLength(1);
+
+  await page.goto("/parametres");
+  await page.getByRole("button", { name: "Supprimer mon compte" }).click();
+  await page.getByLabel(/Votre mot de passe/).fill("mauvais");
+  await page.getByRole("button", { name: "Supprimer définitivement" }).click();
+  await expect(page.getByText("Mot de passe incorrect.")).toBeVisible();
+  await page.getByLabel(/Votre mot de passe/).fill(PASSWORD);
+  await page.getByRole("button", { name: "Supprimer définitivement" }).click();
+  await expect(page.getByText("Votre compte et vos données ont été supprimés.")).toBeVisible();
+  await page.goto("/fil");
+  await expect(page).toHaveURL(/connexion/);
+});
+
+test("portes fermées : visiteur, photo privée, redirection piégée", async ({ page }) => {
+  for (const path of ["/fil", "/parametres", "/export", "/publier"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/connexion\?suite=/);
+  }
+  const awa = await createMember("awa");
+  await page.goto("/connexion?suite=//evil.example");
+  await page.getByLabel("Adresse e-mail").fill(awa.email);
+  await page.getByLabel("Mot de passe", { exact: true }).fill("faux-mot-de-passe");
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page.getByText("Adresse e-mail ou mot de passe incorrect.")).toBeVisible();
+  await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page).toHaveURL("http://localhost:3000/fil");
+  const missing = await page.request.get(`/media/${randomUUID()}/${randomUUID()}.webp`);
+  expect(missing.status()).toBe(404);
+});

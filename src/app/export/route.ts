@@ -1,0 +1,55 @@
+import { requireMember } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
+
+type Row = Record<string, unknown>;
+
+/** Export des données personnelles au format JSON. */
+export async function GET() {
+  const me = await requireMember();
+  const supabase = await createClient();
+
+  // Lit tout, par pages de 1 000 lignes (limite de l'API), dans un ordre stable.
+  async function all(table: string, columns: string, owner: string, order: string[]): Promise<Row[]> {
+    const rows: Row[] = [];
+    for (let from = 0; ; from += 1000) {
+      let query = supabase.from(table).select(columns).eq(owner, me.id);
+      for (const column of order) query = query.order(column);
+      const { data, error } = await query.range(from, from + 999);
+      if (error) throw new Error(`Export impossible : ${table}`);
+      rows.push(...(data as unknown as Row[]));
+      if (data.length < 1000) return rows;
+    }
+  }
+
+  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports] = await Promise.all([
+    supabase.auth.getUser(),
+    all("profile_private", "birth_date", "user_id", ["user_id"]),
+    all("posts", "id,body,visibility,created_at,media:post_media(path,alt)", "author_id", ["created_at", "id"]),
+    all("comments", "id,post_id,parent_id,body,created_at", "author_id", ["created_at", "id"]),
+    all("reactions", "post_id,type,created_at", "user_id", ["post_id"]),
+    all("follows", "following_id,status,created_at", "follower_id", ["following_id"]),
+    all("follows", "follower_id,status,created_at", "following_id", ["follower_id"]),
+    all("blocks", "blocked_id,created_at", "blocker_id", ["blocked_id"]),
+    all("reports", "post_id,comment_id,profile_id,reason,created_at", "reporter_id", ["created_at", "id"]),
+  ]);
+
+  const content = {
+    exported_at: new Date().toISOString(),
+    email: user.data.user?.email,
+    profile: { ...me, ...privateInfo[0] },
+    posts,
+    comments,
+    reactions,
+    following,
+    followers,
+    blocks,
+    reports,
+  };
+  return new Response(JSON.stringify(content, null, 2), {
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Disposition": `attachment; filename="velora-${me.username}.json"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}

@@ -1,0 +1,94 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { friendlyError } from "@/lib/errors";
+import { getPosts, type FeedSource, type Page } from "@/lib/queries";
+import { requireMember } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
+import type { ActionState, Cursor, Post, ReactionType } from "@/lib/types";
+import { commentSchema, postSchema, reactionSchema } from "@/lib/validation";
+
+export async function createPost(input: unknown): Promise<ActionState> {
+  await requireMember();
+  const parsed = postSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]!.message };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_post", {
+    p_body: parsed.data.body,
+    p_visibility: parsed.data.visibility,
+    p_media: parsed.data.media,
+  });
+  if (error) return { ok: false, message: friendlyError(error) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function deletePost(id: string): Promise<ActionState> {
+  const me = await requireMember();
+  if (!z.uuid().safeParse(id).success) return { ok: false, message: friendlyError(null) };
+  const supabase = await createClient();
+  const { data: media } = await supabase.from("post_media").select("path").eq("post_id", id);
+  const { data, error } = await supabase.from("posts").delete().eq("id", id).eq("author_id", me.id).select("id");
+  if (error || !data.length) return { ok: false, message: friendlyError(error) };
+  if (media?.length) await supabase.storage.from("post-media").remove(media.map((m) => m.path as string));
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** « null » retire la réaction. */
+export async function react(postId: string, type: ReactionType | null): Promise<ActionState> {
+  const me = await requireMember();
+  if (!z.uuid().safeParse(postId).success) return { ok: false, message: friendlyError(null) };
+  const supabase = await createClient();
+  const mine = { post_id: postId, user_id: me.id };
+  if (type === null) {
+    const { error } = await supabase.from("reactions").delete().match(mine);
+    return error ? { ok: false, message: friendlyError(error) } : { ok: true };
+  }
+  const parsed = reactionSchema.safeParse(type);
+  if (!parsed.success) return { ok: false, message: friendlyError(null) };
+  // Changer une réaction existante, sinon en créer une.
+  const updated = await supabase.from("reactions").update({ type: parsed.data }).match(mine).select("type");
+  if (updated.error) return { ok: false, message: friendlyError(updated.error) };
+  if (updated.data.length) return { ok: true };
+  const { error } = await supabase.from("reactions").insert({ ...mine, type: parsed.data });
+  return error ? { ok: false, message: friendlyError(error) } : { ok: true };
+}
+
+export async function addComment(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireMember();
+  const parsed = commentSchema.safeParse({
+    post_id: form.get("post_id"),
+    parent_id: form.get("parent_id") || null,
+    body: form.get("body"),
+  });
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]!.message };
+  const supabase = await createClient();
+  const { error } = await supabase.from("comments").insert({ ...parsed.data, author_id: me.id });
+  if (error) return { ok: false, message: friendlyError(error) };
+  revalidatePath(`/publication/${parsed.data.post_id}`);
+  return { ok: true };
+}
+
+export async function deleteComment(id: string, postId: string): Promise<ActionState> {
+  await requireMember();
+  if (!z.uuid().safeParse(id).success) return { ok: false, message: friendlyError(null) };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("comments").delete().eq("id", id).select("id");
+  if (error || !data.length) return { ok: false, message: friendlyError(error) };
+  revalidatePath(`/publication/${postId}`);
+  return { ok: true };
+}
+
+const sourceSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("discover") }),
+  z.object({ kind: z.literal("following") }),
+  z.object({ kind: z.literal("author"), authorId: z.uuid() }),
+]);
+const cursorSchema = z.object({ at: z.iso.datetime({ offset: true }), id: z.uuid() });
+
+export async function loadMorePosts(source: FeedSource, cursor: Cursor): Promise<Page<Post>> {
+  await requireMember();
+  return getPosts(sourceSchema.parse(source), cursorSchema.parse(cursor));
+}

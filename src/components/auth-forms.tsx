@@ -1,0 +1,144 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { requestPasswordReset, signIn, signUp, updatePassword } from "@/actions/auth";
+import { completeProfile } from "@/actions/profile";
+import { SubmitButton } from "@/components/ui/button";
+import { Field, Notice, Select } from "@/components/ui/field";
+import type { ActionState } from "@/lib/types";
+
+const START: ActionState = { ok: false };
+
+function Email({ error }: { error?: string | undefined }) {
+  // Mémorisée pour ne pas devoir la retaper après une erreur.
+  const [value, setValue] = useState("");
+  return (
+    <Field
+      label="Adresse e-mail"
+      name="email"
+      type="email"
+      autoComplete="email"
+      inputMode="email"
+      required
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      error={error}
+    />
+  );
+}
+
+function Password({ label = "Mot de passe", isNew = false, error }: { label?: string; isNew?: boolean; error?: string | undefined }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div>
+      <Field
+        label={label}
+        name="password"
+        type={visible ? "text" : "password"}
+        autoComplete={isNew ? "new-password" : "current-password"}
+        required
+        minLength={isNew ? 10 : undefined}
+        hint={isNew ? "Au moins 10 caractères. Une courte phrase est plus sûre qu'un mot compliqué." : ""}
+        error={error}
+      />
+      <button type="button" onClick={() => setVisible(!visible)} className="min-h-11 text-sm text-muted underline underline-offset-4">
+        {visible ? "Masquer" : "Afficher"} le mot de passe
+      </button>
+    </div>
+  );
+}
+
+export function SignInForm({ next }: { next: string }) {
+  const [state, action] = useActionState(signIn, START);
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="suite" value={next} />
+      <Email />
+      <Password />
+      {state.message && <Notice>{state.message}</Notice>}
+      <SubmitButton className="w-full">Se connecter</SubmitButton>
+    </form>
+  );
+}
+
+function CheckInbox({ email, children }: { email: string; children: string }) {
+  return (
+    <div role="status" className="sheet space-y-3 p-5">
+      <p className="font-display text-xl">Consultez vos e-mails</p>
+      <p className="text-muted">
+        {children} <strong className="break-all text-text">{email}</strong>
+      </p>
+      <p className="text-sm text-muted">Rien reçu après quelques minutes ? Regardez dans les courriers indésirables.</p>
+    </div>
+  );
+}
+
+export function SignUpForm() {
+  const [state, action] = useActionState(signUp, START);
+  if (state.ok) return <CheckInbox email={state.message ?? ""}>Ouvrez le lien de confirmation envoyé à</CheckInbox>;
+  return (
+    <form action={action} className="space-y-4">
+      <Email error={state.fields?.email} />
+      <Password isNew error={state.fields?.password} />
+      {state.message && <Notice>{state.message}</Notice>}
+      <SubmitButton className="w-full">Créer mon compte</SubmitButton>
+    </form>
+  );
+}
+
+export function ForgotForm() {
+  const [state, action] = useActionState(requestPasswordReset, START);
+  if (state.ok) return <CheckInbox email={state.message ?? ""}>Si un compte existe, un lien a été envoyé à</CheckInbox>;
+  return (
+    <form action={action} className="space-y-4">
+      <Email error={state.fields?.email} />
+      {state.message && <Notice>{state.message}</Notice>}
+      <SubmitButton className="w-full">Recevoir le lien</SubmitButton>
+    </form>
+  );
+}
+
+export function NewPasswordForm() {
+  const [state, action] = useActionState(updatePassword, START);
+  return (
+    <form action={action} className="space-y-4">
+      <Password label="Nouveau mot de passe" isNew error={state.fields?.password} />
+      {state.message && <Notice>{state.message}</Notice>}
+      <SubmitButton className="w-full">Enregistrer</SubmitButton>
+    </form>
+  );
+}
+
+type Options = { code: string; label: string }[];
+
+export function OnboardingForm({ countries, languages }: { countries: Options; languages: Options }) {
+  // Les saisies sont mémorisées pour ne pas les perdre si le nom est déjà pris.
+  const [values, setValues] = useState<Record<string, string>>({ language: "fr" });
+  const [state, action] = useActionState(completeProfile, START);
+  const bind = (name: string) => ({
+    name,
+    value: values[name] ?? "",
+    error: state.fields?.[name],
+    required: true,
+    onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [name]: e.target.value })),
+  });
+  return (
+    <form action={action} className="space-y-4">
+      <Field label="Votre nom" autoComplete="name" maxLength={60} {...bind("display_name")} />
+      <Field
+        label="Nom d'utilisateur"
+        autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        maxLength={30}
+        hint="Unique sur VELORA. Lettres sans accent, chiffres, point ou tiret bas."
+        {...bind("username")}
+      />
+      <Field label="Date de naissance" type="date" autoComplete="bday" hint="Jamais affichée aux autres membres." {...bind("birth_date")} />
+      <Select label="Pays" placeholder="Choisir…" options={countries} {...bind("country")} />
+      <Select label="Langue principale" options={languages} {...bind("language")} />
+      {state.message && <Notice>{state.message}</Notice>}
+      <SubmitButton className="w-full">Entrer dans VELORA</SubmitButton>
+    </form>
+  );
+}

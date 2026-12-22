@@ -1,0 +1,21 @@
+# VELORA : règles du projet
+
+- Le propriétaire débute et travaille sur un téléphone Android : lui répondre en français simple, avec des étapes précises.
+- Ne jamais présenter comme disponible une fonction qui ne l'est pas ; pas de fausses données ni de faux membres.
+- Ne jamais demander ni écrire de clé secrète. L'application n'utilise que la clé *publishable* de Supabase.
+
+## Code
+- Next.js 16 (App Router), React 19, TypeScript strict, Tailwind 4, Supabase. Interface en français.
+- `src/app` pages · `src/actions` modifications (Server Actions) · `src/lib/queries.ts` lectures · `src/components` interface.
+- Toute action : `requireMember()`, validation Zod, puis Supabase au nom du membre. Erreurs affichées via `friendlyError()`.
+- Une redirection dont la condition change (ex. profil complété) exige `revalidatePath("/", "layout")` avant `redirect()`, sinon boucle dans le navigateur.
+- Une fonction appelée par un composant serveur ne doit pas vivre dans un fichier `"use client"` (voir `button-class.ts`).
+- Couleurs : utiliser les jetons (`text-muted`, `bg-surface`…) ; la classe `.sheet` porte le thème ivoire.
+
+## Base de données
+- La sécurité est dans PostgreSQL (`supabase/migrations`), pas dans l'écran. Toute table : RLS + droits explicites + test dans `tests/integration`.
+- Ne jamais modifier une migration déjà appliquée en ligne : en créer une nouvelle.
+- `private.can_view()` est l'unique règle de visibilité d'une publication.
+
+## Vérifier avant d'envoyer
+`npm run lint && npm run typecheck && npm test`, puis `npm run test:integration` et `npm run test:e2e` (Supabase local requis).
