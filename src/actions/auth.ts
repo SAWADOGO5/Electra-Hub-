@@ -54,7 +54,8 @@ export async function updatePassword(_: ActionState, form: FormData): Promise<Ac
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: parsed.data });
   if (error) return { ok: false, message: friendlyError(error) };
-  // Ferme les sessions ouvertes sur les autres appareils.
+  // Ferme les autres sessions et coupe leurs notifications ; cet appareil se réinscrit en ouvrant /fil.
+  await supabase.rpc("remove_push_subscription");
   await supabase.auth.signOut({ scope: "others" });
   redirect("/fil");
 }

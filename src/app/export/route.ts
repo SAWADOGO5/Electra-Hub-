@@ -21,7 +21,7 @@ export async function GET() {
     }
   }
 
-  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, notifications, verifications, sponsorships, adPayments] = await Promise.all([
+  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, notifications, verifications, sponsorships, adPayments, devices] = await Promise.all([
     supabase.auth.getUser(),
     all("profile_private", "birth_date,ads_by_country", "user_id", ["user_id"]),
     all("posts", "id,body,visibility,created_at,removed_at,media:post_media(path,alt)", "author_id", ["created_at", "id"]),
@@ -36,6 +36,7 @@ export async function GET() {
     all("verification_requests", "category,evidence,status,note,created_at,decided_at", "user_id", ["created_at", "id"]),
     all("sponsorships", "post_id,country,days,status,note,starts_at,ends_at,reach,amount,created_at", "user_id", ["created_at", "id"]),
     all("ad_payments", "amount,operator,reference,status,created_at,decided_at", "user_id", ["created_at", "id"]),
+    all("push_subscriptions", "endpoint,created_at", "user_id", ["created_at"]),
   ]);
 
   const content = {
@@ -54,6 +55,7 @@ export async function GET() {
     verification_requests: verifications,
     sponsorships,
     ad_payments: adPayments,
+    notification_devices: devices,
   };
   return new Response(JSON.stringify(content, null, 2), {
     headers: {

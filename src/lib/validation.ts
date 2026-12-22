@@ -131,6 +131,12 @@ export const paymentSettingsSchema = z
     if (!v.orange && !v.moov) need("orange", "Indiquez au moins un numéro.");
     for (const key of ["price_1", "price_3", "price_7", "price_14", "price_30"] as const) if (!v[key]) need(key, "Indiquez un prix.");
   });
+export const pushSchema = z.object({
+  endpoint: z.url({ protocol: /^https$/ }).max(1000),
+  p256dh: z.string().transform((v) => v.replace(/=+$/, "")),
+  auth: z.string().transform((v) => v.replace(/=+$/, "")),
+  welcome: z.boolean(),
+});
 export const requestDecisionSchema = z.object({
   target: z.enum(["verification", "ad", "badge", "payment"]),
   id: z.uuid(),

@@ -44,6 +44,14 @@ export default function PrivacyPage() {
           </li>
         </ul>
       </LegalSection>
+      <LegalSection title="Notifications du téléphone">
+        <p>
+          Elles sont coupées tant que vous ne les activez pas. Si vous les activez, nous conservons l&apos;adresse technique que votre navigateur
+          donne à cet appareil. Le message passe par le service de votre navigateur : Google pour Chrome, Mozilla pour Firefox, Apple pour Safari,
+          Microsoft pour Edge. Il est chiffré : ce service ne peut pas le lire. Il contient le nom de la personne et son action, jamais le texte
+          du commentaire. Se déconnecter ou les désactiver efface cette adresse.
+        </p>
+      </LegalSection>
       <LegalSection title="Publicités et badge">
         <ul>
           <li>Les publicités sont des publications de membres, avec la mention « Sponsorisé ». Aucune régie publicitaire extérieure n&apos;est utilisée.</li>

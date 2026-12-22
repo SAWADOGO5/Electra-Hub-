@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { signOut } from "@/actions/auth";
+import { SignOutForm } from "@/components/notifications/push";
 import { DeleteAccountForm } from "@/components/profile/settings-forms";
 import { SubmitButton } from "@/components/ui/button";
 import { buttonClass } from "@/components/ui/button-class";
@@ -26,9 +26,9 @@ export default async function SuspendedPage() {
         <a href="/export" download className={buttonClass("line")}>
           Télécharger mes données
         </a>
-        <form action={signOut}>
+        <SignOutForm>
           <SubmitButton variant="line">Se déconnecter</SubmitButton>
-        </form>
+        </SignOutForm>
       </div>
       <DeleteAccountForm />
     </>

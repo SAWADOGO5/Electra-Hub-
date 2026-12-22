@@ -8,23 +8,7 @@ import { Avatar, VerifiedBadge } from "@/components/profile/avatar";
 import { GEMS, type Gem } from "@/components/ui/gems";
 import { timeAgo } from "@/lib/locale";
 import type { Notification } from "@/lib/types";
-
-const TEXT: Record<Notification["type"], string> = {
-  follow: "s'est abonné à vous.",
-  follow_request: "demande à s'abonner à vous.",
-  follow_accepted: "a accepté votre demande d'abonnement.",
-  reaction: "a réagi à votre publication.",
-  comment: "a commenté votre publication.",
-  reply: "a répondu à votre commentaire.",
-  verified: "Votre compte est vérifié. Le badge apparaît à côté de votre nom.",
-  verification_refused: "Votre demande de badge a été refusée.",
-  unverified: "Votre badge de vérification a été retiré.",
-  sponsor_to_pay: "Votre publicité est acceptée. Il reste à la payer.",
-  payment_missing: "Votre paiement n'a pas été retrouvé. Vérifiez le numéro de transaction.",
-  sponsor_active: "Votre publicité est en ligne.",
-  sponsor_refused: "Votre demande de publicité a été refusée.",
-  sponsor_stopped: "Votre publicité a été arrêtée.",
-};
+import { isAdNotification, NOTIFICATION_TEXT, notificationUrl } from "../../../supabase/functions/push/message";
 
 const MARK: Partial<Record<Notification["type"], [LucideIcon, Gem]>> = {
   follow: [UserRoundPlus, "sapphire"],
@@ -47,9 +31,8 @@ function Mark({ type }: { type: Notification["type"] }) {
   );
 }
 
-const isAd = (n: Notification) => n.type.startsWith("sponsor") || n.type === "payment_missing";
-const target = (n: Notification) =>
-  !n.actor ? (isAd(n) ? "/promouvoir" : "/verification") : n.post_id ? `/publication/${n.post_id}` : n.type === "follow_request" ? "/demandes" : `/u/${n.actor.username}`;
+const isAd = (n: Notification) => isAdNotification(n.type);
+const target = (n: Notification) => notificationUrl(n.type, n.actor?.username, n.post_id);
 
 export function NotificationList({ items }: { items: Notification[] }) {
   // Retenues à l'ouverture : les nouveautés restent repérables une fois marquées comme lues.
@@ -78,7 +61,7 @@ export function NotificationList({ items }: { items: Notification[] }) {
               )}
               <span className="min-w-0 flex-1">
                 <span className="block break-words">
-                  {n.actor && <strong>{n.actor.display_name}</strong>} {TEXT[n.type]}
+                  {n.actor && <strong>{n.actor.display_name}</strong>} {NOTIFICATION_TEXT[n.type]}
                 </span>
                 {excerpt && (
                   <span dir="auto" className="block truncate text-sm text-muted">

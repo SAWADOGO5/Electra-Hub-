@@ -3,6 +3,7 @@ import { friendlyError } from "@/lib/errors";
 import { countries, timeAgo } from "@/lib/locale";
 import { REACTIONS, topReactions, withMine } from "@/components/posts/reactions";
 import { phoneLabel, priceLabel } from "@/lib/promotion";
+import { NOTIFICATION_TEXT, pushMessage, type NotificationType } from "../../supabase/functions/push/message";
 import { adPaymentSchema, ageOn, paymentSettingsSchema, onboardingSchema, postSchema, reactionSchema, safePath, usernameSchema } from "@/lib/validation";
 
 describe("validation", () => {
@@ -70,5 +71,17 @@ describe("paiement manuel", () => {
   it("affiche montants et numéros lisiblement", () => {
     expect([priceLabel(500), priceLabel(1200000)]).toEqual(["500\u00a0FCFA", "1\u00a0200\u00a0000\u00a0FCFA"]);
     expect(phoneLabel("70123456")).toBe("70 12 34 56");
+  });
+});
+
+describe("notifications du téléphone", () => {
+  it("a un texte et un lien interne pour chaque type, sans contenu privé", () => {
+    for (const type of Object.keys(NOTIFICATION_TEXT) as NotificationType[]) {
+      const actor = type.startsWith("follow") || ["reaction", "comment", "reply"].includes(type) ? { username: "awa", display_name: "Awa" } : null;
+      const m = pushMessage({ type, actor, post_id: null });
+      expect(m.url).toMatch(/^\/[a-z]/);
+      expect(m.body).toBe(`${actor ? "Awa " : ""}${NOTIFICATION_TEXT[type]}`);
+    }
+    expect(pushMessage({ type: "comment", actor: { username: "awa", display_name: "Awa" }, post_id: "p1" }).url).toBe("/publication/p1");
   });
 });

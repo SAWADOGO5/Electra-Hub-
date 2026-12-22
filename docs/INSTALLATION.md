@@ -69,3 +69,12 @@ Sans cette étape, les liens reçus par e-mail mènent au mauvais endroit.
 | « Une erreur est survenue » partout | Le SQL de l'étape 1 n'a pas été exécuté, ou le projet Supabase est en pause (**Restore**) |
 | Aucun e-mail reçu | Regardez les indésirables, puis l'étape 4, point 1 |
 | Le lien de l'e-mail mène à `localhost` | `NEXT_PUBLIC_SITE_URL` et l'étape 2 |
+
+## Notifications du téléphone
+
+Déjà en place pour le projet « velora ». Pour un nouveau projet Supabase :
+
+1. Déployer la fonction `supabase/functions/push`, avec la vérification JWT désactivée : elle contrôle elle-même le code partagé avec la base.
+2. Dans l'éditeur SQL : `update private.push_config set function_url = 'https://<projet>.supabase.co/functions/v1/push'; select private.push_call('{}');`
+
+La fonction crée ses clés au premier appel. Il n'y a aucune clé à copier.

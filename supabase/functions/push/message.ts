@@ -1,0 +1,52 @@
+/** Textes et liens des notifications : les mêmes dans l'application et sur le téléphone. */
+export const NOTIFICATION_TEXT = {
+  follow: "s'est abonné à vous.",
+  follow_request: "demande à s'abonner à vous.",
+  follow_accepted: "a accepté votre demande d'abonnement.",
+  reaction: "a réagi à votre publication.",
+  comment: "a commenté votre publication.",
+  reply: "a répondu à votre commentaire.",
+  verified: "Votre compte est vérifié. Le badge apparaît à côté de votre nom.",
+  verification_refused: "Votre demande de badge a été refusée.",
+  unverified: "Votre badge de vérification a été retiré.",
+  sponsor_to_pay: "Votre publicité est acceptée. Il reste à la payer.",
+  payment_missing: "Votre paiement n'a pas été retrouvé. Vérifiez le numéro de transaction.",
+  sponsor_active: "Votre publicité est en ligne.",
+  sponsor_refused: "Votre demande de publicité a été refusée.",
+  sponsor_stopped: "Votre publicité a été arrêtée.",
+};
+export type NotificationType = keyof typeof NOTIFICATION_TEXT;
+
+export const isAdNotification = (type: NotificationType) => type.startsWith("sponsor") || type === "payment_missing";
+
+export function notificationUrl(type: NotificationType, username: string | null | undefined, postId: string | null): string {
+  if (!username) return isAdNotification(type) ? "/promouvoir" : "/verification";
+  if (postId) return `/publication/${postId}`;
+  return type === "follow_request" ? "/demandes" : `/u/${username}`;
+}
+
+export type PushMessage = { title: string; body: string; url: string; tag: string; always?: boolean };
+
+/** Ni le texte d'un commentaire ni celui d'une publication : l'écran verrouillé est visible par d'autres. */
+export function pushMessage(n: {
+  type: NotificationType;
+  post_id: string | null;
+  actor: { username: string; display_name: string } | null;
+}): PushMessage {
+  const url = notificationUrl(n.type, n.actor?.username, n.post_id);
+  return {
+    title: "VELORA",
+    body: `${n.actor ? `${n.actor.display_name} ` : ""}${NOTIFICATION_TEXT[n.type]}`,
+    url,
+    // Même étiquette : la nouvelle remplace l'ancienne au lieu de remplir l'écran.
+    tag: `${n.type}:${n.actor?.username ?? ""}:${n.post_id ?? ""}`,
+  };
+}
+
+export const WELCOME: PushMessage = {
+  title: "VELORA",
+  body: "C'est activé. Vous serez prévenu ici, même quand VELORA est fermé.",
+  url: "/notifications",
+  tag: "welcome",
+  always: true,
+};

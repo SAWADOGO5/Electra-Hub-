@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { signOut } from "@/actions/auth";
+import { SignOutForm } from "@/components/notifications/push";
 import { OnboardingForm } from "@/components/auth-forms";
 import { countries, LANGUAGES } from "@/lib/locale";
 import { getUserId } from "@/lib/session";
@@ -20,9 +20,9 @@ export default async function WelcomePage() {
         <p className="text-muted">Présentez-vous pour ouvrir votre espace.</p>
       </div>
       <OnboardingForm countries={countries()} languages={LANGUAGES} />
-      <form action={signOut}>
+      <SignOutForm>
         <button className="min-h-11 text-sm text-muted underline underline-offset-4">Se déconnecter</button>
-      </form>
+      </SignOutForm>
     </>
   );
 }

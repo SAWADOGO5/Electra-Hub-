@@ -23,19 +23,24 @@ function useBadges(requests: number, unread: number) {
   const last = useRef(0);
   useEffect(() => {
     last.current ||= Date.now();
-    const refresh = () => {
-      if (document.visibilityState !== "visible" || Date.now() - last.current < REFRESH_EVERY) return;
+    const refresh = (now = false) => {
+      if (document.visibilityState !== "visible" || (!now && Date.now() - last.current < REFRESH_EVERY)) return;
       last.current = Date.now();
       getBadges()
         .then((badges) => badges && setLive({ base, ...badges }))
         .catch(() => {});
     };
     refresh();
-    document.addEventListener("visibilitychange", refresh);
-    const timer = setInterval(refresh, 10_000);
+    const check = () => refresh();
+    // Le téléphone vient de recevoir une notification alors que VELORA est à l'écran.
+    const received = () => refresh(true);
+    document.addEventListener("visibilitychange", check);
+    navigator.serviceWorker?.addEventListener("message", received);
+    const timer = setInterval(check, 10_000);
     return () => {
       clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
+      document.removeEventListener("visibilitychange", check);
+      navigator.serviceWorker?.removeEventListener("message", received);
     };
   }, [pathname, base]);
   // Une valeur plus récente envoyée par le serveur l'emporte.

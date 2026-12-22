@@ -2,6 +2,7 @@ import { Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Navigation } from "@/components/layout/navigation";
+import { PushSync } from "@/components/notifications/push";
 import { Avatar } from "@/components/profile/avatar";
 import { Wordmark } from "@/components/ui/brand";
 import { Toaster } from "@/components/ui/toast";
@@ -40,6 +41,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </header>
         <main className="px-3 sm:px-4 lg:pt-8">{children}</main>
       </div>
+      <PushSync me={me.id} />
       <Toaster />
     </div>
   );

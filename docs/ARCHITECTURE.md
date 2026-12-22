@@ -42,6 +42,7 @@ Plus tard : service vidéo · service d'appels · modèle d'IA · prestataire de
 | `sponsorships` | Publications sponsorisées : pays, durée, état, nombre de personnes |
 | `ad_payments` | Paiements manuels des publicités ; la trace reste sans nom après suppression |
 | `private.ad_payment_settings`, `private.ad_prices` | Numéros, titulaire et prix ; paiement désactivé par défaut |
+| `push_subscriptions` | Appareils inscrits aux notifications du téléphone |
 | `reports` | Signalements et suite donnée |
 | `suspensions` | Comptes suspendus : motif et date de fin |
 | `private.moderation_log` | Journal des décisions, invisible depuis l'API |
@@ -117,7 +118,9 @@ navigateur. La clé secrète du prestataire reste dans Vercel. Hébergement Verc
 
 ### Limites techniques connues
 
-- Les notifications s'affichent dans l'application : pas encore d'alerte quand elle est fermée. La page montre les 50 plus récentes.
+- La page des notifications montre les 50 plus récentes. Alertes du téléphone : trigger `notifications_push` → `pg_net` → fonction Supabase
+  `push` (code partagé dans `private.push_config`, clés VAPID créées au premier appel) → service du navigateur → `public/sw.js`.
+  Textes communs dans `supabase/functions/push/message.ts` ; redéployer la fonction après toute modification.
 - Le modérateur ne voit que les contenus signalés. Un contenu retiré est masqué, pas effacé, et peut être rétabli.
 - Les rôles s'attribuent seulement dans Supabase (table `user_roles`). Le compte administrateur n'a pas encore de double vérification.
 - Une photo de profil appartient à un espace public : la suspension masque le profil, pas l'adresse directe de l'image.

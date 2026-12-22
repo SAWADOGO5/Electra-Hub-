@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
-import { signOut } from "@/actions/auth";
+import { PushSettings, SignOutForm } from "@/components/notifications/push";
 import { LegalLinks } from "@/components/legal/legal";
 import { PersonRow } from "@/components/profile/person-row";
 import { RelationButton } from "@/components/profile/relation-button";
@@ -38,6 +38,9 @@ export default async function SettingsPage() {
       <Section title="Confidentialité et affichage">
         <Preferences isPrivate={me.is_private} adsByCountry={adsByCountry} theme={store.get("velora-theme")?.value === "ivoire" ? "ivoire" : "nuit"} />
       </Section>
+      <Section title="Notifications">
+        <PushSettings me={me.id} />
+      </Section>
       <Section title="Membres bloqués">
         {blocked.length ? (
           <ul className="-mx-4 divide-y divide-line">
@@ -58,9 +61,9 @@ export default async function SettingsPage() {
         </a>
       </Section>
       <Section title="Session">
-        <form action={signOut}>
+        <SignOutForm>
           <SubmitButton variant="line">Se déconnecter</SubmitButton>
-        </form>
+        </SignOutForm>
       </Section>
       <Section title="Supprimer le compte">
         <DeleteAccountForm />

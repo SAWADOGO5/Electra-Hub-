@@ -12,7 +12,7 @@ const canSee = async (m: Member, post: string) =>
   ((await m.db.from("posts").select("id").eq("id", post)).data ?? []).length === 1;
 
 describe("visiteur non connecté", () => {
-  it.each(["profiles", "posts", "comments", "reactions", "follows", "blocks", "reports", "profile_private", "user_roles", "post_media", "suspensions", "saves", "notifications", "verification_requests", "sponsorships", "ad_payments"])(
+  it.each(["profiles", "posts", "comments", "reactions", "follows", "blocks", "reports", "profile_private", "user_roles", "post_media", "suspensions", "saves", "notifications", "verification_requests", "sponsorships", "ad_payments", "push_subscriptions"])(
     "ne peut pas lire %s",
     async (table) => {
       const { data, error } = await visitor().from(table).select("*").limit(1);

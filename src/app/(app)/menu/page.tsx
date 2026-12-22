@@ -1,6 +1,6 @@
 import { BadgeCheck, Bell, Bookmark, Megaphone, Search, Settings, ShieldCheck, SquarePen, UserRoundPlus, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { signOut } from "@/actions/auth";
+import { SignOutForm } from "@/components/notifications/push";
 import { LegalLinks } from "@/components/legal/legal";
 import { Avatar, PersonName } from "@/components/profile/avatar";
 import { GEMS, type Gem } from "@/components/ui/gems";
@@ -87,11 +87,11 @@ export default async function MenuPage() {
         <p>Stories, messages privés, groupes, vidéos et paiements. Ces fonctions ne sont pas encore ouvertes.</p>
       </section>
 
-      <form action={signOut}>
+      <SignOutForm>
         <SubmitButton variant="line" className="w-full">
           Se déconnecter
         </SubmitButton>
-      </form>
+      </SignOutForm>
       <LegalLinks className="px-1" />
     </div>
   );
