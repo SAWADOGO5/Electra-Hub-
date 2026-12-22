@@ -36,6 +36,8 @@ Plus tard : service vidéo · service d'appels · modèle d'IA · prestataire de
 | `follows`, `blocks` | Abonnements (avec demande pour les comptes privés), blocages |
 | `posts`, `post_media` | Publications et photos |
 | `reactions`, `comments` | Interactions, réponses sur un niveau |
+| `saves` | Publications enregistrées, visibles de leur seul propriétaire |
+| `notifications` | Créées par la base (triggers), jamais par l'application |
 | `reports` | Signalements et suite donnée |
 | `suspensions` | Comptes suspendus : motif et date de fin |
 | `private.moderation_log` | Journal des décisions, invisible depuis l'API |
@@ -77,13 +79,14 @@ Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supa
 | 3 | Publications, fil, commentaires, réactions, abonnements | Fait, sauf la liste ci-dessous |
 | 3 bis | Modération minimale (traiter les signalements, retirer, suspendre) | Fait |
 | 3 ter | Conditions, confidentialité, règles de la communauté | En ligne, version provisoire : responsable et contact à indiquer, relecture par un juriste |
-| 3 quater | E-mails pour tous, notifications | **À faire ensuite** |
+| 3 quater | Accueil et menu en cartes, enregistrements, notifications dans l'application | Fait |
+| 3 quinquies | E-mails pour tous, puis stories photo | **À faire ensuite** |
 | 4 | Moments, puis Shorts, puis Studio | Non commencé |
 | 5 | Messagerie, groupes | Non commencé |
 | 6 | Espace pro, IA, paiements, appels | Non commencé |
 | 7 | Administration complète, audit de sécurité externe, montée en charge | Non commencé |
 
-Reste de la phase 3 : partages, enregistrements, mentions, hashtags, vidéos dans les publications, modification d'une
+Reste de la phase 3 : partages, mentions, hashtags, vidéos dans les publications, modification d'une
 publication, recherche de publications, classement personnalisé (le fil est chronologique) et interface en d'autres langues.
 
 ## 5. Risques
@@ -100,6 +103,7 @@ publication, recherche de publications, classement personnalisé (le fil est chr
 
 ### Limites techniques connues
 
+- Les notifications s'affichent dans l'application : pas encore d'alerte quand elle est fermée. La page montre les 50 plus récentes.
 - Le modérateur ne voit que les contenus signalés. Un contenu retiré est masqué, pas effacé, et peut être rétabli.
 - Les rôles s'attribuent seulement dans Supabase (table `user_roles`). Le compte administrateur n'a pas encore de double vérification.
 - Une photo de profil appartient à un espace public : la suspension masque le profil, pas l'adresse directe de l'image.

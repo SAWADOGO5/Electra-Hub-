@@ -16,7 +16,8 @@ export default function PrivacyPage() {
             <strong>Pour votre profil :</strong> nom, nom d&apos;utilisateur, pays, langue, présentation et photos.
           </li>
           <li>
-            <strong>Votre activité :</strong> publications, commentaires, réactions, abonnements, blocages et signalements.
+            <strong>Votre activité :</strong> publications, commentaires, réactions, abonnements,
+            enregistrements, notifications, blocages et signalements.
           </li>
           <li>
             <strong>Pour la sécurité :</strong> décisions de modération vous concernant, compteurs contre les abus, et données techniques de
@@ -34,6 +35,7 @@ export default function PrivacyPage() {
           <li>Votre profil est visible par les membres connectés, sauf ceux que vous bloquez.</li>
           <li>Chaque publication est visible par les personnes que vous choisissez : tout le monde, vos abonnés, ou vous seul.</li>
           <li>Votre photo de profil et votre couverture peuvent être ouvertes par toute personne qui possède leur adresse exacte.</li>
+          <li>Vous seul voyez vos enregistrements et vos notifications.</li>
           <li>
             La page de modération montre seulement les contenus signalés. Elle n&apos;indique pas qui les a signalés.
           </li>

@@ -56,6 +56,16 @@ export async function react(postId: string, type: ReactionType | null): Promise<
   return error ? { ok: false, message: friendlyError(error) } : { ok: true };
 }
 
+export async function savePost(postId: string, saved: boolean): Promise<ActionState> {
+  const me = await requireMember();
+  if (!z.uuid().safeParse(postId).success) return { ok: false, message: friendlyError(null) };
+  const supabase = await createClient();
+  const mine = { user_id: me.id, post_id: postId };
+  const { error } = saved ? await supabase.from("saves").insert(mine) : await supabase.from("saves").delete().match(mine);
+  // 23505 : déjà enregistrée (double appui), le résultat voulu est atteint.
+  return error && error.code !== "23505" ? { ok: false, message: friendlyError(error) } : { ok: true };
+}
+
 export async function addComment(_: ActionState, form: FormData): Promise<ActionState> {
   const me = await requireMember();
   const parsed = commentSchema.safeParse({
@@ -84,6 +94,7 @@ export async function deleteComment(id: string, postId: string): Promise<ActionS
 const sourceSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("discover") }),
   z.object({ kind: z.literal("following") }),
+  z.object({ kind: z.literal("saved") }),
   z.object({ kind: z.literal("author"), authorId: z.uuid() }),
 ]);
 const cursorSchema = z.object({ at: z.iso.datetime({ offset: true }), id: z.uuid() });

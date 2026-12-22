@@ -1,11 +1,13 @@
+import { ImagePlus } from "lucide-react";
 import Link from "next/link";
 import { PostList } from "@/components/posts/post-list";
+import { Avatar } from "@/components/profile/avatar";
 import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/states";
 import { getPosts } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
-export const metadata = { title: "Fil" };
+export const metadata = { title: "Accueil" };
 
 export default async function FeedPage({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
   const me = await requireMember();
@@ -19,6 +21,15 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-4">
       <h1 className="sr-only">Fil d&apos;actualité</h1>
+      <div className="sheet flex items-center gap-3 p-3">
+        <Avatar person={me} />
+        <Link href="/publier" className="flex min-h-11 min-w-0 flex-1 items-center rounded-full border border-line bg-raised px-4 text-muted">
+          Quoi de neuf ?
+        </Link>
+        <Link href="/publier" aria-label="Publier une photo" className="grid size-11 shrink-0 place-items-center rounded-full text-accent hover:bg-raised">
+          <ImagePlus className="size-6" strokeWidth={1.6} aria-hidden />
+        </Link>
+      </div>
       <nav aria-label="Choix du fil" className="flex gap-6 px-1">
         {tabs.map((tab) => (
           <Link

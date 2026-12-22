@@ -1,0 +1,91 @@
+import { Bell, Bookmark, Search, Settings, ShieldCheck, SquarePen, UserRoundPlus, Users } from "lucide-react";
+import Link from "next/link";
+import { signOut } from "@/actions/auth";
+import { LegalLinks } from "@/components/legal/legal";
+import { Avatar, PersonName } from "@/components/profile/avatar";
+import { SubmitButton } from "@/components/ui/button";
+import { countFollowRequests, countNotifications, countReports, getFollowing } from "@/lib/queries";
+import { requireMember } from "@/lib/session";
+
+export const metadata = { title: "Menu" };
+
+export default async function MenuPage() {
+  const me = await requireMember();
+  const [following, requests, unread, reports] = await Promise.all([
+    getFollowing(me.id, 12),
+    countFollowRequests(me.id),
+    countNotifications(me.id),
+    me.role ? countReports() : 0,
+  ]);
+  // Uniquement des fonctions qui marchent : ajouter une carte quand la page existe.
+  const cards = [
+    { href: "/fil?vue=abonnements", label: "Abonnements", Icon: Users },
+    { href: "/recherche", label: "Trouver des personnes", Icon: Search },
+    { href: "/enregistrements", label: "Enregistrements", Icon: Bookmark },
+    { href: "/notifications", label: "Notifications", Icon: Bell, count: unread },
+    { href: "/demandes", label: "Demandes", Icon: UserRoundPlus, count: requests },
+    { href: "/publier", label: "Nouvelle publication", Icon: SquarePen },
+    ...(me.role ? [{ href: "/moderation", label: "Modération", Icon: ShieldCheck, count: reports }] : []),
+    { href: "/parametres", label: "Paramètres", Icon: Settings },
+  ];
+  return (
+    <div className="space-y-6">
+      <h1 className="sr-only">Menu</h1>
+      <Link href={`/u/${me.username}`} className="sheet flex items-center gap-3 p-4">
+        <Avatar person={me} />
+        <span className="min-w-0">
+          <PersonName person={me} />
+          <span className="block text-sm text-muted">Voir mon profil</span>
+        </span>
+      </Link>
+
+      {following.length > 0 && (
+        <section aria-labelledby="shortcuts" className="space-y-3">
+          <h2 id="shortcuts" className="px-1 text-muted">
+            Vos raccourcis
+          </h2>
+          <ul className="-mx-3 flex gap-1 overflow-x-auto px-3 pb-1 sm:-mx-4 sm:px-4">
+            {following.map((person) => (
+              <li key={person.id} className="shrink-0">
+                <Link href={`/u/${person.username}`} className="flex w-20 flex-col items-center gap-2 py-1 text-center text-sm">
+                  <Avatar person={person} size="shortcut" />
+                  <span className="w-full truncate">{person.display_name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <nav aria-label="Toutes les fonctions">
+        <ul className="grid grid-cols-2 gap-3">
+          {cards.map(({ href, label, Icon, count }) => (
+            <li key={href}>
+              <Link href={href} className="sheet flex h-full min-h-28 flex-col justify-between gap-3 p-4 transition-colors hover:border-accent">
+                <span className="flex items-center justify-between">
+                  <Icon className="size-6 text-accent" strokeWidth={1.5} aria-hidden />
+                  {count ? (
+                    <span className="grid min-w-6 place-items-center rounded-full bg-gold px-1.5 text-sm font-semibold text-night">{count}</span>
+                  ) : null}
+                </span>
+                <span className="leading-tight">{label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <section className="space-y-1 px-1 text-sm text-muted">
+        <h2 className="text-text">En préparation</h2>
+        <p>Stories, messages privés, groupes, vidéos et espace pro. Ces fonctions ne sont pas encore ouvertes.</p>
+      </section>
+
+      <form action={signOut}>
+        <SubmitButton variant="line" className="w-full">
+          Se déconnecter
+        </SubmitButton>
+      </form>
+      <LegalLinks className="px-1" />
+    </div>
+  );
+}

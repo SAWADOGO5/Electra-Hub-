@@ -1,14 +1,14 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { Comment, Cursor, Moderation, Person, Post } from "@/lib/types";
+import type { Comment, Cursor, Moderation, Notification, Person, Post } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
-const POST = `id,body,visibility,reactions_count,comments_count,created_at,removed_at,author:profiles!posts_author_id_fkey(${PERSON}),media:post_media(path,width,height,alt,position),my_reaction`;
+const POST = `id,body,visibility,reactions_count,comments_count,created_at,removed_at,author:profiles!posts_author_id_fkey(${PERSON}),media:post_media(path,width,height,alt,position),my_reaction,is_saved`;
 
 const toPost = (row: Post): Post => ({ ...row, media: [...row.media].sort((a, b) => a.position - b.position) });
 
-export type FeedSource = { kind: "discover" } | { kind: "following" } | { kind: "author"; authorId: string };
+export type FeedSource = { kind: "discover" } | { kind: "following" } | { kind: "saved" } | { kind: "author"; authorId: string };
 export type Page<T> = { items: T[]; next: Cursor | null };
 
 function toPage(rows: Post[]): Page<Post> {
@@ -34,6 +34,25 @@ export async function getPosts(source: FeedSource, cursor: Cursor | null = null)
     const { data, error } = await query;
     if (error) throw new Error("Publications indisponibles");
     return toPage(data as unknown as Post[]);
+  }
+  if (source.kind === "saved") {
+    // Classées par date d'enregistrement, et non de publication.
+    let query = supabase
+      .from("saves")
+      .select(`created_at,post_id,post:posts(${POST})`)
+      .order("created_at", { ascending: false })
+      .order("post_id", { ascending: false })
+      .limit(PAGE_SIZE);
+    if (cursor) query = query.or(`created_at.lt."${cursor.at}",and(created_at.eq."${cursor.at}",post_id.lt.${cursor.id})`);
+    const { data, error } = await query;
+    if (error) throw new Error("Enregistrements indisponibles");
+    const rows = data as unknown as { created_at: string; post_id: string; post: Post | null }[];
+    const last = rows.at(-1);
+    return {
+      // Une publication devenue invisible (supprimée, retirée, privée) est ignorée.
+      items: rows.flatMap(({ post }) => (post?.author ? [toPost(post)] : [])),
+      next: rows.length === PAGE_SIZE && last ? { at: last.created_at, id: last.post_id } : null,
+    };
   }
   const { data, error } = await supabase
     .rpc("feed", { p_mode: source.kind, p_before: cursor?.at ?? null, p_before_id: cursor?.id ?? null, p_limit: PAGE_SIZE })
@@ -116,4 +135,42 @@ export async function getModeration(): Promise<Moderation> {
   const { data, error } = await supabase.rpc("moderation_overview");
   if (error) throw new Error("Modération indisponible");
   return data as Moderation;
+}
+
+/** Les membres suivis le plus récemment, pour les raccourcis du menu. */
+export async function getFollowing(me: string, limit: number): Promise<Person[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("follows")
+    .select(`person:profiles!follows_following_id_fkey(${PERSON})`)
+    .eq("follower_id", me)
+    .eq("status", "accepted")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error("Abonnements indisponibles");
+  return (data as unknown as { person: Person | null }[]).flatMap((r) => (r.person ? [r.person] : []));
+}
+
+/** Les 50 plus récentes. */
+export async function getNotifications(me: string): Promise<Notification[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("notifications")
+    .select(`id,type,created_at,read_at,post_id,actor:profiles!notifications_actor_id_fkey(${PERSON}),post:posts(body),comment:comments(body)`)
+    .eq("user_id", me)
+    .order("created_at", { ascending: false })
+    .order("id")
+    .limit(50);
+  if (error) throw new Error("Notifications indisponibles");
+  return (data as unknown as Notification[]).filter((n) => n.actor);
+}
+
+export async function countNotifications(me: string): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", me)
+    .is("read_at", null);
+  return count ?? 0;
 }

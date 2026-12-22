@@ -1,17 +1,18 @@
 "use client";
 
-import { MessageCircle, Plus } from "lucide-react";
+import { Bookmark, MessageCircle, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { react } from "@/actions/posts";
+import { react, savePost } from "@/actions/posts";
 import { formatCount } from "@/lib/locale";
 import type { Post, ReactionType } from "@/lib/types";
 import { REACTIONS } from "./reactions";
 
 const pill = "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm transition-colors hover:bg-raised";
 
-export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count" | "comments_count" | "my_reaction"> }) {
+export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count" | "comments_count" | "my_reaction" | "is_saved"> }) {
   const [mine, setMine] = useState(post.my_reaction);
+  const [saved, setSaved] = useState(post.is_saved);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -30,6 +31,18 @@ export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count
     setBusy(false);
     if (!result.ok) {
       setMine(before);
+      setError(result.message ?? "");
+    }
+  }
+
+  async function toggleSaved() {
+    setError("");
+    setSaved(!saved);
+    setBusy(true);
+    const result = await savePost(post.id, !saved).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
+    setBusy(false);
+    if (!result.ok) {
+      setSaved(saved);
       setError(result.message ?? "");
     }
   }
@@ -61,6 +74,16 @@ export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count
           <MessageCircle className="size-5" aria-hidden />
           <span>{formatCount(post.comments_count)}</span>
         </Link>
+        <button
+          type="button"
+          disabled={busy}
+          aria-pressed={saved}
+          aria-label="Enregistrer"
+          onClick={toggleSaved}
+          className={`${pill} ml-auto ${saved ? "text-accent" : "text-muted"}`}
+        >
+          <Bookmark className="size-5" fill={saved ? "currentColor" : "none"} aria-hidden />
+        </button>
       </div>
       {open && (
         <div className="animate-rise flex flex-wrap gap-1 pt-1">

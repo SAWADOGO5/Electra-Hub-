@@ -2,7 +2,7 @@ import { BadgeCheck } from "lucide-react";
 import { profileImageUrl } from "@/lib/media";
 import type { Person } from "@/lib/types";
 
-const SIZES = { sm: "size-9 text-sm", md: "size-11 text-base", lg: "size-24 text-3xl" } as const;
+const SIZES = { sm: "size-9 text-sm", md: "size-11 text-base", shortcut: "size-16 text-2xl", lg: "size-24 text-3xl" } as const;
 
 /* Les images sont déjà compressées à l'envoi : next/image n'apporterait qu'un coût serveur. */
 export function Avatar({ person, size = "md" }: { person: Pick<Person, "display_name" | "avatar_path">; size?: keyof typeof SIZES }) {

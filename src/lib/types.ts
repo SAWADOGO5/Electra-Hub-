@@ -42,6 +42,18 @@ export type Post = {
   author: Person;
   media: Media[];
   my_reaction: ReactionType | null;
+  is_saved: boolean;
+};
+
+export type Notification = {
+  id: string;
+  type: "follow" | "follow_request" | "follow_accepted" | "reaction" | "comment" | "reply";
+  created_at: string;
+  read_at: string | null;
+  post_id: string | null;
+  actor: Person;
+  post: { body: string } | null;
+  comment: { body: string } | null;
 };
 
 export type Comment = {

@@ -223,7 +223,8 @@ test("signalement, retrait, suspension, puis retour", async ({ page }) => {
 
   await page.context().clearCookies();
   await signIn(page, chef);
-  await page.getByRole("link", { name: /Modération/ }).first().click();
+  await page.getByRole("link", { name: "Menu", exact: true }).click();
+  await page.getByRole("navigation", { name: "Toutes les fonctions" }).getByRole("link", { name: /Modération/ }).click();
   const item = page.getByRole("listitem").filter({ hasText: text }).filter({ has: page.getByLabel("Motif") });
   await expect(item.getByLabel("Motif")).toHaveValue("scam");
   await item.getByRole("button", { name: "Retirer et suspendre" }).click();
@@ -266,4 +267,41 @@ test("textes légaux lisibles sans compte, depuis l'accueil et l'inscription", a
   await signIn(page, await createMember("awa"));
   await page.goto("/confidentialite");
   await expect(page.getByRole("heading", { level: 1, name: "Confidentialité" })).toBeVisible();
+});
+
+test("accueil, menu en cartes, enregistrement et notifications", async ({ page }) => {
+  const [awa, issa] = await Promise.all([createMember("awa"), createMember("issa")]);
+  const text = `Bon plan ${randomUUID()}`;
+  const id = await createPost(awa, text);
+  await issa.db.from("follows").insert({ follower_id: issa.id, following_id: awa.id });
+
+  await signIn(page, issa);
+  await page.goto("/fil?vue=abonnements");
+  const post = page.getByRole("article").filter({ hasText: text });
+  await post.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(post.getByRole("button", { name: "Enregistrer", pressed: true })).toBeEnabled();
+  await post.getByRole("button", { name: "J'adore" }).click();
+  await expect(post.getByRole("button", { name: /Retirer ma réaction/ })).toBeEnabled();
+  await page.getByRole("link", { name: "Menu", exact: true }).click();
+  await expect(page.getByRole("link", { name: "awa Test" })).toBeVisible();
+  // Chaque carte mène à une page qui existe.
+  const cards = page.getByRole("navigation", { name: "Toutes les fonctions" }).getByRole("link");
+  for (const href of await cards.evaluateAll((links) => links.map((a) => a.getAttribute("href")!))) {
+    expect((await page.request.get(href)).status(), href).toBe(200);
+  }
+  await cards.filter({ hasText: "Enregistrements" }).click();
+  await expect(page.getByRole("article").filter({ hasText: text })).toBeVisible();
+
+  await page.context().clearCookies();
+  await signIn(page, awa);
+  await page.getByRole("link", { name: "Notifications (2 en attente)" }).click();
+  await expect(page.getByText("issa Test s'est abonné à vous.")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Nouveau" })).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "Notifications", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /a réagi à votre publication/ }).click();
+  await expect(page).toHaveURL(new RegExp(id));
+
+  await page.goto("/fil");
+  await page.getByRole("link", { name: "Quoi de neuf ?" }).click();
+  await expect(page.getByLabel("Votre publication")).toBeVisible();
 });
