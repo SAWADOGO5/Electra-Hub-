@@ -212,3 +212,43 @@ describe("paiement manuel des publicités", () => {
     expect((await settle(chef, payment.id, true)).error?.message).toBe("content_gone");
   });
 });
+
+describe("alertes de l'administrateur", () => {
+  const alerts = async (m: Member) =>
+    (await m.db.from("notifications").select("type,actor_id").like("type", "admin_%")).data!.map((n) => [n.type, n.actor_id]);
+
+  it("prévient l'administrateur seul, puis s'efface quand c'est traité", async () => {
+    await setPayments(chef, true);
+    const post = await createPost(awa, "Boutique");
+    await ask(awa, post);
+    expect(await alerts(chef)).toEqual([["admin_ad", awa.id]]);
+    expect([await alerts(awa), await alerts(issa)]).toEqual([[], []]);
+    const { id } = await adOf(post);
+    await decide(chef, id, "approve");
+    expect(await alerts(chef)).toEqual([]);
+
+    const declare = () => awa.db.rpc("submit_ad_payment", { p_id: id, p_operator: "orange", p_reference: `AL${Date.now()}.${Math.floor(Math.random() * 1e6)}` });
+    const settle = async (p_received: boolean) => {
+      const { data } = await admin.from("ad_payments").select("id").eq("sponsorship_id", id).eq("status", "submitted").single();
+      return chef.db.rpc("decide_ad_payment", { p_payment: data!.id, p_received });
+    };
+    expect((await declare()).error).toBeNull();
+    expect(await alerts(chef)).toEqual([["admin_payment", awa.id]]);
+    expect((await settle(false)).error).toBeNull();
+    expect(await alerts(chef)).toEqual([]);
+    // Une nouvelle déclaration prévient de nouveau.
+    await declare();
+    expect(await alerts(chef)).toEqual([["admin_payment", awa.id]]);
+    expect((await settle(true)).error).toBeNull();
+    expect(await alerts(chef)).toEqual([]);
+  });
+
+  it("s'efface si le membre annule, et ignore ses propres demandes", async () => {
+    const post = await createPost(awa, "Boutique");
+    await ask(awa, post);
+    await awa.db.rpc("cancel_sponsorship", { p_id: (await adOf(post)).id });
+    expect(await alerts(chef)).toEqual([]);
+    await ask(chef, await createPost(chef, "Le mien"));
+    expect(await alerts(chef)).toEqual([]);
+  });
+});

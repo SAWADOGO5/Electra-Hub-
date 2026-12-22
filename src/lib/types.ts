@@ -75,7 +75,9 @@ export type Notification = {
     | "sponsor_refused"
     | "sponsor_stopped"
     | "sponsor_to_pay"
-    | "payment_missing";
+    | "payment_missing"
+    | "admin_ad"
+    | "admin_payment";
   created_at: string;
   read_at: string | null;
   post_id: string | null;

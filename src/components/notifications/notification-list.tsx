@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Megaphone, MessageCircle, UserRoundCheck, UserRoundPlus, type LucideIcon } from "lucide-react";
+import { Heart, Megaphone, MessageCircle, UserRoundCheck, UserRoundPlus, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { markNotificationsRead } from "@/actions/notifications";
@@ -17,6 +17,8 @@ const MARK: Partial<Record<Notification["type"], [LucideIcon, Gem]>> = {
   reaction: [Heart, "ruby"],
   comment: [MessageCircle, "turquoise"],
   reply: [MessageCircle, "amber"],
+  admin_ad: [Megaphone, "amber"],
+  admin_payment: [Wallet, "emerald"],
 };
 function Mark({ type }: { type: Notification["type"] }) {
   const mark = MARK[type];

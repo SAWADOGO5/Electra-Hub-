@@ -6,6 +6,8 @@ export const NOTIFICATION_TEXT = {
   reaction: "a réagi à votre publication.",
   comment: "a commenté votre publication.",
   reply: "a répondu à votre commentaire.",
+  admin_ad: "demande une publicité. À valider.",
+  admin_payment: "dit avoir payé sa publicité. À vérifier.",
   verified: "Votre compte est vérifié. Le badge apparaît à côté de votre nom.",
   verification_refused: "Votre demande de badge a été refusée.",
   unverified: "Votre badge de vérification a été retiré.",
@@ -20,6 +22,7 @@ export type NotificationType = keyof typeof NOTIFICATION_TEXT;
 export const isAdNotification = (type: NotificationType) => type.startsWith("sponsor") || type === "payment_missing";
 
 export function notificationUrl(type: NotificationType, username: string | null | undefined, postId: string | null): string {
+  if (type.startsWith("admin_")) return "/moderation?vue=publicites";
   if (!username) return isAdNotification(type) ? "/promouvoir" : "/verification";
   if (postId) return `/publication/${postId}`;
   return type === "follow_request" ? "/demandes" : `/u/${username}`;

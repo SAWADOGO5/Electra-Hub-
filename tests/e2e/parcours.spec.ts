@@ -413,7 +413,9 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
 
   await page.context().clearCookies();
   await signIn(page, chef);
-  await page.goto("/moderation?vue=publicites");
+  await page.goto("/notifications");
+  await page.getByRole("link", { name: /awa Test dit avoir payé sa publicité/ }).click();
+  await expect(page).toHaveURL(/moderation\?vue=publicites/);
   await expect(paidAd.getByText(reference.toUpperCase())).toBeVisible();
   await paidAd.getByRole("button", { name: "Paiement reçu" }).click();
   await expect(paidAd.getByText(/En ligne jusqu'au/)).toBeVisible();

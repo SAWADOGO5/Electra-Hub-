@@ -111,6 +111,7 @@ publication, recherche de publications, classement personnalisé (le fil est chr
 
 Manuel (Orange Money, Moov Money) : demande → acceptation → `awaiting_payment` → le membre donne le numéro de transaction →
 l'administrateur vérifie sur son téléphone → publicité en ligne. Réglages dans `/moderation/paiements`.
+Les administrateurs reçoivent une notification à la demande et à la déclaration du paiement (`private.alert_admins`).
 
 Automatique, à faire avec un prestataire agréé (RCCM et IFU nécessaires) : une table des paiements, un état « à payer » entre la demande et la
 validation, et une adresse appelée par le prestataire qui vérifie sa signature. Seule cette adresse confirme un paiement, jamais le

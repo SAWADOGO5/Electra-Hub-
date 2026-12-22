@@ -77,7 +77,7 @@ describe("paiement manuel", () => {
 describe("notifications du téléphone", () => {
   it("a un texte et un lien interne pour chaque type, sans contenu privé", () => {
     for (const type of Object.keys(NOTIFICATION_TEXT) as NotificationType[]) {
-      const actor = type.startsWith("follow") || ["reaction", "comment", "reply"].includes(type) ? { username: "awa", display_name: "Awa" } : null;
+      const actor = type.startsWith("follow") || type.startsWith("admin_") || ["reaction", "comment", "reply"].includes(type) ? { username: "awa", display_name: "Awa" } : null;
       const m = pushMessage({ type, actor, post_id: null });
       expect(m.url).toMatch(/^\/[a-z]/);
       expect(m.body).toBe(`${actor ? "Awa " : ""}${NOTIFICATION_TEXT[type]}`);
