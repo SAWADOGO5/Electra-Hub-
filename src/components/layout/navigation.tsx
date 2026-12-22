@@ -110,7 +110,7 @@ export function Navigation({ username, reports, ...counts }: Props) {
       </Link>
       <ul className="mx-auto flex max-w-xl lg:flex-col lg:gap-1">
         {items.map(({ href, label, Icon, badge, main }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
+          const active = pathname === href || pathname.startsWith(`${href}/`) || (href === "/messages" && pathname.startsWith("/groupes/"));
           return (
             <li key={href} className="min-w-0 flex-1">
               <Link

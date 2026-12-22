@@ -45,6 +45,8 @@ Plus tard : service vidéo · service d'appels · modèle d'IA · prestataire de
 | `push_subscriptions` | Appareils inscrits aux notifications du téléphone |
 | `private.assistant_days` | Nombre de questions à l'assistant par jour, sans leur texte |
 | `conversations`, `messages` | Messages privés à deux ; écrits uniquement par des fonctions, relus toutes les 4 secondes quand la conversation est à l'écran. Le navigateur lit directement Supabase (`sync_conversation`) |
+| `groups`, `group_members` | Groupes de 100 membres au plus. Leurs messages sont dans `messages` (`group_id`), relus par `sync_group` |
+| `profile_private.phone` | Numéro facultatif, non vérifié, cherché en entier par `find_by_phone` ; 40 recherches par jour |
 | `referrals`, `ad_day_entries` | Parrainages ; registre des jours de publicité gagnés, dépensés et rendus |
 | `reports` | Signalements et suite donnée |
 | `suspensions` | Comptes suspendus : motif et date de fin |
@@ -64,7 +66,7 @@ tests/              unitaires · intégration (sécurité) · e2e (parcours navi
 ### Dépendances
 
 Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supabase/ssr`, `zod` (validation),
-`lucide-react` (icônes), `@anthropic-ai/sdk` et `@vercel/oidc` (assistant) et Tailwind CSS. Tests : `vitest` et `playwright`.
+`lucide-react` (icônes), `libphonenumber-js` (numéros, côté serveur), `@anthropic-ai/sdk` et `@vercel/oidc` (assistant) et Tailwind CSS. Tests : `vitest` et `playwright`.
 
 ## 3. Services externes
 
@@ -92,7 +94,7 @@ Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supa
 | 3 septies | Messages privés à deux, parrainage | Fait |
 | 3 sexies | E-mails pour tous, puis stories photo | **À faire ensuite** |
 | 4 | Moments, puis Shorts, puis Studio | Non commencé |
-| 5 | Messagerie, groupes | Non commencé |
+| 5 | Messagerie, groupes | Fait (sans appels) |
 | 6 | Espace pro, IA, paiements, appels | Non commencé |
 | 7 | Administration complète, audit de sécurité externe, montée en charge | Non commencé |
 

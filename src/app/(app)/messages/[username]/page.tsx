@@ -38,7 +38,7 @@ export default async function ConversationPage({ params }: Props) {
           </h1>
         </Link>
       </div>
-      <Thread key={person.id} me={me.id} person={person} state={state} first={messages} hasOlder={messages.length === MESSAGES_PAGE} />
+      <Thread key={person.id} me={me.id} chat={{ kind: "person", person, state }} first={messages} hasOlder={messages.length === MESSAGES_PAGE} />
     </div>
   );
 }

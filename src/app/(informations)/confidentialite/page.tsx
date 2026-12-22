@@ -58,6 +58,22 @@ export default function PrivacyPage() {
           <li>Si vous supprimez votre compte, vos conversations sont effacées pour les deux personnes.</li>
         </ul>
       </LegalSection>
+      <LegalSection title="Groupes de discussion">
+        <ul>
+          <li>Tous les membres d&apos;un groupe voient votre nom, votre photo et ce que vous y envoyez. Vous voyez les messages envoyés après votre arrivée.</li>
+          <li>Seules les personnes que vous suivez, ou avec qui vous discutez déjà, peuvent vous ajouter. Vous pouvez quitter un groupe à tout moment.</li>
+          <li>Le nom, la photo et la description d&apos;un groupe sont visibles par toute personne qui reçoit son lien.</li>
+          <li>Quand vous quittez un groupe, vos messages y restent. Supprimer votre compte les efface.</li>
+        </ul>
+      </LegalSection>
+      <LegalSection title="Numéro de téléphone">
+        <ul>
+          <li>Il est facultatif et réservé aux adultes. Il sert seulement à vous faire trouver par un membre qui le connaît déjà en entier.</li>
+          <li>Il ne s&apos;affiche nulle part, et vous pouvez le retirer quand vous voulez.</li>
+          <li>Il n&apos;est pas vérifié par SMS : un autre membre pourrait écrire un numéro qui n&apos;est pas le sien.</li>
+          <li>Un numéro que vous cherchez n&apos;est pas conservé. Si vous ouvrez vos contacts, VELORA reçoit seulement celui que vous choisissez.</li>
+        </ul>
+      </LegalSection>
       <LegalSection title="Invitations">
         <p>
           Si vous créez votre compte avec le lien d&apos;un membre, nous retenons qui vous a invité. Cette personne voit votre profil dans sa

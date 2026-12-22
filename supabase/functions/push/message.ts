@@ -9,6 +9,8 @@ export const NOTIFICATION_TEXT = {
   referral: "a publié grâce à votre invitation : vous gagnez 1 jour de publicité.",
   message: "vous a envoyé un message.",
   message_request: "souhaite vous écrire.",
+  group_message: "a écrit dans votre groupe.",
+  group_added: "vous a ajouté à un groupe.",
   admin_ad: "demande une publicité. À valider.",
   admin_payment: "dit avoir payé sa publicité. À vérifier.",
   verified: "Votre compte est vérifié. Le badge apparaît à côté de votre nom.",
@@ -26,6 +28,7 @@ export const isAdNotification = (type: NotificationType) => type.startsWith("spo
 
 export function notificationUrl(type: NotificationType, username: string | null | undefined, postId: string | null): string {
   if (type.startsWith("admin_")) return "/moderation?vue=publicites";
+  if (type.startsWith("group_")) return "/messages";
   if (!username) return isAdNotification(type) ? "/promouvoir" : "/verification";
   if (type === "message" || type === "message_request") return `/messages/${username}`;
   if (type === "referral") return "/parrainage";
@@ -40,7 +43,17 @@ export function pushMessage(n: {
   type: NotificationType;
   post_id: string | null;
   actor: { username: string; display_name: string } | null;
+  group?: { id: string; name: string } | null;
 }): PushMessage {
+  if (n.group) {
+    const who = n.actor?.display_name ?? "Un membre";
+    return {
+      title: "VELORA",
+      body: n.type === "group_added" ? `${who} vous a ajouté au groupe « ${n.group.name} ».` : `${who} a écrit dans « ${n.group.name} ».`,
+      url: `/groupes/${n.group.id}`,
+      tag: `group:${n.group.id}`,
+    };
+  }
   const url = notificationUrl(n.type, n.actor?.username, n.post_id);
   return {
     title: "VELORA",

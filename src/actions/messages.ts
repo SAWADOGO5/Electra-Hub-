@@ -7,18 +7,20 @@ import { getMessages } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState, Cursor, Message } from "@/lib/types";
-import { messageSchema } from "@/lib/validation";
+import { cursorSchema, messageSchema } from "@/lib/validation";
 
-type Sent = ActionState & { sent?: Message & { conversation_id: string } };
+type Sent = ActionState & { sent?: Message & { conversation_id: string | null } };
 
-/** La base vérifie que le membre a le droit d'écrire à cette personne. */
+/** La base vérifie que le membre a le droit d'écrire à cette personne ou dans ce groupe. */
 export async function sendMessage(input: unknown): Promise<Sent> {
   await requireMember();
   const parsed = messageSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]!.message };
-  const { to, body, media } = parsed.data;
+  const { to, group, body, media } = parsed.data;
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("send_message", { p_to: to, p_body: body, p_media: media });
+  const { data, error } = group
+    ? await supabase.rpc("send_group_message", { p_group: to, p_body: body, p_media: media })
+    : await supabase.rpc("send_message", { p_to: to, p_body: body, p_media: media });
   if (error) return { ok: false, message: friendlyError(error) };
   return { ok: true, sent: data };
 }
@@ -43,7 +45,6 @@ export async function deleteMessage(id: string): Promise<ActionState> {
   return { ok: true };
 }
 
-const cursorSchema = z.object({ at: z.iso.datetime({ offset: true }), id: z.uuid() });
 export async function loadOlderMessages(conversationId: string, before: Cursor): Promise<Message[]> {
   await requireMember();
   return getMessages(z.uuid().parse(conversationId), cursorSchema.parse(before));

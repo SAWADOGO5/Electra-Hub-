@@ -19,6 +19,13 @@ const MESSAGES: Record<string, string> = {
   no_requests: "Ce membre reçoit seulement les messages des personnes qu'il suit.",
   request_waiting: "Attendez que ce membre accepte votre demande pour lui écrire de nouveau.",
   request_text_only: "Un premier message ne peut contenir que du texte.",
+  cannot_add: "Une de ces personnes ne peut pas être ajoutée. Envoyez-lui plutôt le lien du groupe.",
+  group_admin_only: "Seul un administrateur du groupe peut faire cela.",
+  group_read_only: "Seuls les administrateurs du groupe peuvent écrire.",
+  group_full: "Ce groupe est complet : 100 membres au maximum.",
+  last_admin: "Nommez d'abord un autre administrateur.",
+  link_off: "Ce lien ne marche plus. Demandez-en un nouveau.",
+  adults_only: "Cette fonction est réservée aux personnes de 18 ans ou plus.",
   content_gone: "Ce contenu n'existe plus.",
   protected_member: "Ce membre fait partie de l'équipe : vous ne pouvez pas le sanctionner.",
   // Codes de Supabase Auth

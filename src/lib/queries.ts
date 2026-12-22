@@ -1,8 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { MESSAGES_PAGE } from "@/lib/validation";
+import { groupCodeSchema, MESSAGES_PAGE } from "@/lib/validation";
 import type { Category } from "@/lib/promotion";
-import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral } from "@/lib/types";
+import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Group, GroupDetails, GroupPreview, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
@@ -261,20 +261,66 @@ export async function getConversationWith(personId: string): Promise<Conversatio
   return data as ConversationState;
 }
 
+const MESSAGE = "id,author_id,body,media_path,media_width,media_height,media_seconds,created_at,updated_at,deleted_at,removed_at";
+
 /** Du plus ancien au plus récent ; « before » charge la page précédente. */
-export async function getMessages(conversationId: string, before: Cursor | null = null): Promise<Message[]> {
+export const getMessages = (conversationId: string, before: Cursor | null = null) => messagesOf("conversation_id", conversationId, MESSAGE, before);
+export const getGroupMessages = (groupId: string, before: Cursor | null = null) =>
+  messagesOf("group_id", groupId, `${MESSAGE},event,author:profiles!messages_author_id_fkey(${PERSON})`, before);
+
+async function messagesOf(place: "conversation_id" | "group_id", id: string, columns: string, before: Cursor | null): Promise<Message[]> {
   const supabase = await createClient();
   let query = supabase
     .from("messages")
-    .select("id,author_id,body,media_path,media_width,media_height,media_seconds,created_at,updated_at,deleted_at,removed_at")
-    .eq("conversation_id", conversationId)
+    .select(columns)
+    .eq(place, id)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(MESSAGES_PAGE);
   if (before) query = query.or(`created_at.lt."${before.at}",and(created_at.eq."${before.at}",id.lt.${before.id})`);
   const { data, error } = await query;
   if (error) throw new Error("Messages indisponibles");
-  return (data as Message[]).reverse();
+  return (data as unknown as Message[]).reverse();
+}
+
+export async function getGroups(): Promise<Group[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_groups");
+  if (error) throw new Error("Groupes indisponibles");
+  return data as Group[];
+}
+
+/** Vide si je n'en suis pas membre. */
+export async function getGroup(id: string): Promise<GroupDetails | null> {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("group_details", { p_id: id });
+  if (error) throw new Error("Groupe indisponible");
+  return data as GroupDetails | null;
+}
+
+/** Les personnes que je peux ajouter à ce groupe, ou à un nouveau. */
+export async function getGroupCandidates(groupId: string | null = null): Promise<Person[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("group_candidates", { p_id: groupId });
+  if (error) throw new Error("Liste indisponible");
+  return data as Person[];
+}
+
+export async function getGroupByLink(code: string): Promise<GroupPreview | null> {
+  if (!groupCodeSchema.safeParse(code).success) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("group_by_link", { p_code: code });
+  if (error) throw new Error("Groupe indisponible");
+  return data as GroupPreview | null;
+}
+
+/** Mon numéro, au format international ; vide si je ne l'ai pas donné. */
+export async function getMyPhone(me: string): Promise<string> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("profile_private").select("phone").eq("user_id", me).single();
+  if (error) throw new Error("Numéro indisponible");
+  return (data.phone as string | null) ?? "";
 }
 
 /** Mes 100 derniers filleuls. */

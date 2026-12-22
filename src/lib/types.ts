@@ -152,6 +152,8 @@ export type AdminRequests = {
   ads: (Ad & { person: Person; body: string; allowed: boolean; payment: { id: string; operator: Operator; reference: string; created_at: string } | null; media: Omit<Media, "position">[] })[];
 };
 
+/** Annonce dans un groupe ; l'auteur est la personne concernée. */
+export type GroupEvent = "created" | "joined" | "left" | "removed";
 export type Message = {
   id: string;
   author_id: string;
@@ -167,13 +169,40 @@ export type Message = {
   deleted_at: string | null;
   /** Retiré par la modération : seul l'auteur le voit encore. */
   removed_at: string | null;
+  /** Dans un groupe seulement. */
+  author?: Person;
+  event?: GroupEvent | null;
 };
+type LastMessage = { body: string; photo: boolean; voice: boolean; deleted: boolean; mine: boolean; created_at: string };
+export type Group = {
+  id: string;
+  name: string;
+  photo_path: string | null;
+  unread: boolean;
+  muted: boolean;
+  at: string;
+  last: (LastMessage & { author: string; event: GroupEvent | null }) | null;
+};
+export type GroupDetails = {
+  id: string;
+  name: string;
+  description: string;
+  photo_path: string | null;
+  admins_only: boolean;
+  /** Suis-je administrateur ? */
+  admin: boolean;
+  muted: boolean;
+  /** Réservé aux administrateurs ; vide = lien désactivé. */
+  invite_code: string | null;
+  members: { person: Person; admin: boolean }[];
+};
+export type GroupPreview = { id: string; name: string; description: string; photo_path: string | null; members: number; member: boolean };
 export type Conversation = {
   id: string;
   person: Person;
   /** Demande reçue d'un inconnu, à accepter ou refuser. */
   request: boolean;
-  last: { body: string; photo: boolean; voice: boolean; deleted: boolean; mine: boolean; created_at: string };
+  last: LastMessage;
   unread: boolean;
 };
 export type ConversationState = { id: string | null; request: boolean; write: "yes" | "request" | "waiting" | "no" };

@@ -4,6 +4,7 @@ import { countries, timeAgo } from "@/lib/locale";
 import { REACTIONS, topReactions, withMine } from "@/components/posts/reactions";
 import { phoneLabel, priceLabel } from "@/lib/promotion";
 import { NOTIFICATION_TEXT, pushMessage, type NotificationType } from "../../supabase/functions/push/message";
+import { toInternational } from "@/lib/phone";
 import { adPaymentSchema, ageOn, paymentSettingsSchema, onboardingSchema, postSchema, reactionSchema, safePath, usernameSchema } from "@/lib/validation";
 
 describe("validation", () => {
@@ -74,6 +75,14 @@ describe("paiement manuel", () => {
   });
 });
 
+describe("numéros de téléphone", () => {
+  it("comprend l'écriture locale et internationale", () => {
+    for (const v of ["70 12 34 56", "+226 70123456", "0022670123456", "+226-70-12-34-56"]) expect(toInternational(v, "BF")).toBe("+22670123456");
+    expect(toInternational("06 12 34 56 78", "FR")).toBe("+33612345678");
+    for (const v of ["", "123", "bonjour", "+999 1234567"]) expect(toInternational(v, "BF")).toBeNull();
+  });
+});
+
 describe("notifications du téléphone", () => {
   it("a un texte et un lien interne pour chaque type, sans contenu privé", () => {
     for (const type of Object.keys(NOTIFICATION_TEXT) as NotificationType[]) {
@@ -82,6 +91,10 @@ describe("notifications du téléphone", () => {
       expect(m.url).toMatch(/^\/[a-z]/);
       expect(m.body).toBe(`${actor ? "Awa " : ""}${NOTIFICATION_TEXT[type]}`);
     }
+    expect(pushMessage({ type: "group_message", actor: { username: "awa", display_name: "Awa" }, post_id: null, group: { id: "g1", name: "Famille" } })).toMatchObject({
+      body: "Awa a écrit dans « Famille ».",
+      url: "/groupes/g1",
+    });
     expect(pushMessage({ type: "comment", actor: { username: "awa", display_name: "Awa" }, post_id: "p1" }).url).toBe("/publication/p1");
   });
 });

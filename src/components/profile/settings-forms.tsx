@@ -4,6 +4,7 @@ import { useActionState, useRef, useState, useSyncExternalStore, useTransition }
 import { deleteAccount, setAdsByCountry, setMessageRequests, setPrivacy, setProfileImage, setTheme, updateProfile } from "@/actions/profile";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { Field, Notice, Select, TextArea } from "@/components/ui/field";
+import { Toggle } from "@/components/ui/toggle";
 import { playSound, setSounds, soundsOn, watchSounds } from "@/lib/sounds";
 import type { ActionState, Profile } from "@/lib/types";
 import { uploadImage } from "@/lib/upload";
@@ -75,25 +76,6 @@ export function ImagePicker({ me, kind, label }: { me: string; kind: "avatar" | 
       </Button>
       {state.message && <Notice tone={state.ok ? "success" : "error"}>{state.message}</Notice>}
     </div>
-  );
-}
-
-function Toggle({ label, hint, checked, onChange, disabled }: { label: string; hint: string; checked: boolean; onChange: (on: boolean) => void; disabled: boolean }) {
-  return (
-    <label className="flex items-center justify-between gap-4">
-      <span>
-        <span className="block font-semibold">{label}</span>
-        <span className="block text-sm text-muted">{hint}</span>
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        checked={checked}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.checked)}
-        className="relative h-7 w-12 shrink-0 appearance-none rounded-full border border-line bg-raised transition-colors before:absolute before:left-1 before:top-1 before:size-[1.125rem] before:rounded-full before:bg-muted before:transition-transform checked:border-accent checked:before:translate-x-5 checked:before:bg-accent"
-      />
-    </label>
   );
 }
 

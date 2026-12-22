@@ -1,8 +1,10 @@
 "use client";
 
 import { ImagePlus, Mic, SendHorizontal, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { loadOlderGroupMessages } from "@/actions/groups";
 import { answerMessageRequest, deleteMessage, loadOlderMessages, sendMessage } from "@/actions/messages";
 import { REFRESH_BADGES } from "@/components/layout/navigation";
 import { clock, VoicePlayer } from "@/components/messages/voice-player";
@@ -13,6 +15,7 @@ import { WithLinks } from "@/components/ui/with-links";
 import { messageMediaUrl } from "@/lib/media";
 import { playSound } from "@/lib/sounds";
 import { createClient } from "@/lib/supabase/client";
+import { eventText } from "@/lib/group-events";
 import type { ConversationState, Message, Person } from "@/lib/types";
 import { uploadImage } from "@/lib/upload";
 import { LIMITS, MESSAGES_PAGE } from "@/lib/validation";
@@ -36,14 +39,22 @@ const useOnDevice = () =>
     () => false,
   );
 
-type Props = { me: string; person: Person; state: ConversationState; first: Message[]; hasOlder: boolean };
+type SyncGroup = { can_write: boolean; messages: Message[] };
 
-export function Thread({ me, person, state, first, hasOlder }: Props) {
+/** Une conversation à deux, ou un groupe : mêmes messages, mêmes outils. */
+type Chat = { kind: "person"; person: Person; state: ConversationState } | { kind: "group"; id: string; canWrite: boolean };
+type Props = { me: string; chat: Chat; first: Message[]; hasOlder: boolean };
+
+export function Thread({ me, chat, first, hasOlder }: Props) {
+  const group = chat.kind === "group";
+  const person = group ? null : chat.person;
+  const target = group ? chat.id : chat.person.id;
   const router = useRouter();
   const [messages, setMessages] = useState(first);
-  const [id, setId] = useState(state.id);
-  const [write, setWrite] = useState(state.write);
-  const [request, setRequest] = useState(state.request);
+  const [id, setId] = useState(group ? chat.id : chat.state.id);
+  const [write, setWrite] = useState<ConversationState["write"]>(group ? (chat.canWrite ? "yes" : "no") : chat.state.write);
+  const [request, setRequest] = useState(!group && chat.state.request);
+  const [left, setLeft] = useState(false);
   const [readAt, setReadAt] = useState<string | null>(null);
   const [older, setOlder] = useState(hasOlder);
   const [busy, setBusy] = useState<"" | "older" | "send" | "answer">("");
@@ -75,18 +86,26 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
   const sync = useCallback(async (): Promise<boolean> => {
     if (!id) return false;
     const since = known.current.reduce((last, m) => (time(m.updated_at) > time(last) ? m.updated_at : last), new Date(0).toISOString());
-    const { data, error: failed } = await supabase.rpc("sync_conversation", { p_id: id, p_since: since });
-    if (failed) return false;
-    const news = data as Sync;
-    setReadAt(news.read_at);
-    if (news.accepted) setWrite((w) => (w === "waiting" ? "yes" : w));
+    const { data, error: failed } = await supabase.rpc(group ? "sync_group" : "sync_conversation", { p_id: id, p_since: since });
+    if (failed) {
+      if (group && failed.message === "content_gone") setLeft(true);
+      return false;
+    }
+    const news = data as Sync | SyncGroup;
+    if ("can_write" in news) {
+      setLeft(false);
+      setWrite(news.can_write ? "yes" : "no");
+    } else {
+      setReadAt(news.read_at);
+      if (news.accepted) setWrite((w) => (w === "waiting" ? "yes" : w));
+    }
     const before = new Map(known.current.map((m) => [m.id, m.updated_at]));
     const changed = news.messages.filter((m) => before.get(m.id) !== m.updated_at);
     if (!changed.length) return false;
-    if (changed.some((m) => m.author_id !== me && !before.has(m.id)) && !isRecording.current) void playSound("message");
+    if (changed.some((m) => m.author_id !== me && !m.event && !before.has(m.id)) && !isRecording.current) void playSound("message");
     setMessages((current) => merge(current, changed));
     return true;
-  }, [id, me, supabase]);
+  }, [id, group, me, supabase]);
 
   useEffect(() => {
     if (!id) return;
@@ -137,7 +156,7 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
     const page = document.documentElement;
     const height = page.scrollHeight;
     try {
-      const more = await loadOlderMessages(id, { at: oldest.created_at, id: oldest.id });
+      const more = await (group ? loadOlderGroupMessages : loadOlderMessages)(id, { at: oldest.created_at, id: oldest.id });
       setOlder(more.length === MESSAGES_PAGE);
       setMessages((current) => merge(more, current));
       // Garde sous les yeux le message que l'on lisait.
@@ -172,11 +191,11 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
     setError("");
     try {
       const media = spoken ? await uploadVoice(me, spoken) : photo ? await uploadImage("message-media", me, photo.file, 1600) : null;
-      const result = await sendMessage({ to: person.id, body: spoken ? "" : text, media });
+      const result = await sendMessage({ to: target, group, body: spoken ? "" : text, media });
       if (result.ok && result.sent) {
         const { sent } = result;
         setMessages((current) => merge(current, [sent]));
-        setId(sent.conversation_id);
+        if (sent.conversation_id) setId(sent.conversation_id);
         if (spoken) {
           URL.revokeObjectURL(spoken.url);
           setVoice(null);
@@ -220,7 +239,7 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
     return result;
   }
 
-  const lastMine = messages.findLast((m) => m.author_id === me && !m.deleted_at);
+  const lastMine = messages.findLast((m) => m.author_id === me && !m.deleted_at && !m.event);
   const day = (iso: string) => new Date(iso).toLocaleDateString("fr", { weekday: "long", day: "numeric", month: "long" });
   const canWrite = write === "yes" || write === "request";
   return (
@@ -235,20 +254,39 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
         )}
         {messages.length === 0 && (
           <p className="mx-auto max-w-sm py-10 text-center text-[#a89f8f]">
-            Écrivez votre premier message à {person.display_name}. Les autres membres ne voient pas cette conversation. Elle
+            {person ? `Écrivez votre premier message à ${person.display_name}.` : "Écrivez le premier message du groupe."} Les autres membres ne voient pas cette conversation. Elle
             n&apos;est pas chiffrée de bout en bout : n&apos;y écrivez aucun code secret.
           </p>
         )}
         <ol aria-live="polite" className="space-y-2">
           {messages.map((m, i) => {
             const mine = m.author_id === me;
+            const previous = messages[i - 1];
             const newDay = onDevice && (i === 0 || day(messages[i - 1]!.created_at) !== day(m.created_at));
+            const dayLine = newDay && <p className="py-3 text-center text-sm text-[#a89f8f]">{day(m.created_at)}</p>;
+            if (m.event) {
+              return (
+                <li key={m.id}>
+                  {dayLine}
+                  <p className="py-1 text-center text-sm text-[#a89f8f]">{eventText(m.event, mine ? null : (m.author?.display_name ?? "Un membre"))}</p>
+                </li>
+              );
+            }
+            const author = mine ? "Vous" : (person ?? m.author)?.display_name;
+            // Dans un groupe, le nom n'est répété que si la personne change.
+            const named = group && !mine && m.author && (newDay || previous?.event || previous?.author_id !== m.author_id);
             return (
               <li key={m.id}>
-                {newDay && <p className="py-3 text-center text-sm text-[#a89f8f]">{day(m.created_at)}</p>}
+                {dayLine}
                 <div className={`flex flex-wrap items-center ${mine ? "flex-row-reverse" : ""}`}>
                   <div className={`sheet w-fit max-w-[80%] overflow-hidden rounded-3xl! ${mine ? "rounded-br-md! border-accent!" : "rounded-bl-md!"}`}>
-                    <span className="sr-only">{mine ? "Vous : " : `${person.display_name} : `}</span>
+                    {named ? (
+                      <Link href={`/u/${m.author!.username}`} className="block truncate px-4 pt-2.5 text-sm font-semibold text-accent">
+                        {author}
+                      </Link>
+                    ) : (
+                      <span className="sr-only">{author} : </span>
+                    )}
                     {m.media_path && m.media_seconds && (
                       <div className="px-3 pt-3">
                         <VoicePlayer src={messageMediaUrl(m.media_path)} seconds={m.media_seconds} />
@@ -272,7 +310,7 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
                     {m.removed_at && <p className="px-4 pt-2 text-sm text-danger">Retiré par la modération : vous seul le voyez.</p>}
                     <p className="px-4 pb-2 pt-0.5 text-right text-xs text-muted">
                       {onDevice && <time dateTime={m.created_at}>{new Date(m.created_at).toLocaleTimeString("fr", { hour: "2-digit", minute: "2-digit" })}</time>}
-                      {m === lastMine && (readAt && time(readAt) >= time(m.created_at) ? " · Lu" : " · Envoyé")}
+                      {m === lastMine && (!group && readAt && time(readAt) >= time(m.created_at) ? " · Lu" : " · Envoyé")}
                     </p>
                   </div>
                   {!m.deleted_at && <ItemMenu target="message_id" id={m.id} canReport={!mine} onDelete={mine ? () => remove(m.id) : undefined} />}
@@ -286,7 +324,9 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
 
       <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 -mx-3 space-y-3 border-t border-[#2f2a23] bg-night px-3 py-3 sm:-mx-4 sm:px-4 lg:bottom-0">
         {error && <Notice>{error}</Notice>}
-        {request ? (
+        {left ? (
+          <p className="py-2 text-center text-[#a89f8f]">Vous n&apos;êtes plus membre de ce groupe.</p>
+        ) : request && person ? (
           <div className="sheet space-y-3 p-4">
             <p>
               <strong>{person.display_name}</strong> souhaite vous écrire. Vous ne suivez pas cette personne. Ne donnez jamais de code secret ni
@@ -399,7 +439,9 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
           <p className="py-2 text-center text-[#a89f8f]">
             {write === "waiting"
               ? "Demande envoyée. Vous pourrez continuer si cette personne accepte."
-              : "Ce membre reçoit seulement les messages des personnes qu'il suit."}
+              : group
+                ? "Seuls les administrateurs du groupe peuvent écrire."
+                : "Ce membre reçoit seulement les messages des personnes qu'il suit."}
           </p>
         )}
       </div>

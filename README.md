@@ -15,9 +15,9 @@ Fonctionne et testé : comptes, profils, publications (texte et photos), fil, r�
 blocage, signalement, recherche de membres, export et suppression des données.
 
 comptes privés, notifications (dont téléphone), modération, badge, publicités payées à la main, aide et assistant,
-messages privés à deux (texte, photos, voix), parrainage récompensé en jours de publicité.
+messages privés et groupes (texte, photos, voix), recherche par numéro de téléphone, parrainage récompensé en jours de publicité.
 
-Pas encore construit : Moments, Shorts, Studio, appels, groupes, espace professionnel, paiement automatique.
+Pas encore construit : Moments, Shorts, Studio, appels, espace professionnel, paiement automatique.
 
 ## Commandes (sur ordinateur)
 

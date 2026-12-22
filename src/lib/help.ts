@@ -22,7 +22,17 @@ export const HELP: { question: string; answer: string }[] = [
   {
     question: "Comment envoyer un message privé ?",
     answer:
-      "Ouvrez le profil de la personne et touchez « Message ». Écrivez, ajoutez une photo si vous voulez, puis touchez la flèche. Si la personne ne vous suit pas, vous pouvez envoyer un seul texte : la suite est possible quand elle accepte. Vos conversations sont dans « Messages », en bas de l'écran. Les appels et les groupes n'existent pas encore.",
+      "Ouvrez le profil de la personne et touchez « Message ». Écrivez, ajoutez une photo si vous voulez, puis touchez la flèche. Si la personne ne vous suit pas, vous pouvez envoyer un seul texte : la suite est possible quand elle accepte. Vos conversations sont dans « Messages », en bas de l'écran. Les appels n'existent pas encore.",
+  },
+  {
+    question: "Comment créer un groupe de discussion ?",
+    answer:
+      "Ouvrez « Messages », puis touchez « Nouveau groupe ». Donnez un nom, cochez les personnes et touchez « Créer le groupe ». Vous pouvez ajouter les personnes qui vous suivent ou avec qui vous discutez déjà, jusqu'à 100 membres. Pour les autres, touchez le nom du groupe en haut, puis « Créer un lien » et envoyez-le. Au même endroit, vous réglez la photo, les administrateurs et la sourdine, et vous pouvez quitter le groupe.",
+  },
+  {
+    question: "Comment trouver une personne avec son numéro ?",
+    answer:
+      "Ouvrez « Messages », puis touchez « Par numéro ». Écrivez le numéro et touchez « Chercher ». La personne doit avoir ajouté son numéro au même endroit, dans « Se faire trouver ». Les numéros ne sont pas vérifiés par SMS : assurez-vous que c'est bien la bonne personne. Votre propre numéro ne s'affiche jamais sur votre profil.",
   },
   {
     question: "Comment envoyer un message vocal ?",

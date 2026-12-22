@@ -74,7 +74,9 @@ export const commentSchema = z.object({
 });
 export const messageSchema = z
   .object({
+    /** Un membre, ou un groupe si « group » est vrai. */
     to: z.uuid(),
+    group: z.boolean().default(false),
     body: z.string().trim().max(LIMITS.message, "2 000 caractères maximum."),
     media: z
       .union([
@@ -84,6 +86,20 @@ export const messageSchema = z
       .nullable(),
   })
   .refine((m) => m.body || m.media, "Écrivez un message, ou ajoutez une photo ou votre voix.");
+/** Position dans une liste, renvoyée par le navigateur. */
+export const cursorSchema = z.object({ at: z.iso.datetime({ offset: true }), id: z.uuid() });
+
+const groupName = z.string().trim().min(1, "Donnez un nom au groupe.").max(LIMITS.name, "60 caractères maximum.");
+export const groupSchema = z.object({ name: groupName, people: z.array(z.uuid()).max(99, "100 membres maximum.") });
+export const groupSettingsSchema = z.object({
+  name: groupName,
+  description: z.string().trim().max(LIMITS.bio, "300 caractères maximum."),
+  admins_only: z.literal("on").optional(),
+});
+export const groupCodeSchema = z.string().regex(/^[0-9a-f]{32}$/);
+/** Numéro tel qu'il est écrit ; « toInternational » le vérifie ensuite. */
+export const phoneSchema = z.string().trim().max(30);
+
 /** Code du lien de parrainage ; tout autre texte est ignoré. */
 export const invitationSchema = z.string().regex(/^[0-9a-f]{10}$/);
 export const reactionSchema = z.enum(["like", "love", "care", "fire", "bravo", "party", "laugh", "wow", "thanks", "support", "sad", "angry"]);

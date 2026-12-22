@@ -7,7 +7,7 @@ import { buttonClass } from "@/components/ui/button-class";
 
 const TEXT = "Rejoins-moi sur VELORA, le réseau social né en Afrique et ouvert au monde :";
 
-export function ShareInvite({ url }: { url: string }) {
+export function ShareInvite({ url, label = "Votre lien d'invitation", text = TEXT }: { url: string; label?: string; text?: string }) {
   const [copied, setCopied] = useState(false);
   const canShare = useSyncExternalStore(
     () => () => {},
@@ -17,11 +17,11 @@ export function ShareInvite({ url }: { url: string }) {
   return (
     <div className="space-y-3">
       <label className="block space-y-1.5">
-        <span className="text-sm font-semibold">Votre lien d&apos;invitation</span>
+        <span className="text-sm font-semibold">{label}</span>
         <input readOnly value={url} onFocus={(e) => e.target.select()} className="field" />
       </label>
       <div className="flex flex-wrap gap-2">
-        <a href={`https://wa.me/?text=${encodeURIComponent(`${TEXT} ${url}`)}`} target="_blank" rel="noopener noreferrer" className={buttonClass()}>
+        <a href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noopener noreferrer" className={buttonClass()}>
           <MessageCircle className="size-5" aria-hidden />
           Inviter par WhatsApp
         </a>
@@ -38,7 +38,7 @@ export function ShareInvite({ url }: { url: string }) {
           {copied ? "Lien copié" : "Copier le lien"}
         </Button>
         {canShare && (
-          <Button variant="line" onClick={() => void navigator.share({ title: "VELORA", text: TEXT, url }).catch(() => {})}>
+          <Button variant="line" onClick={() => void navigator.share({ title: "VELORA", text, url }).catch(() => {})}>
             <Share2 className="size-5" aria-hidden />
             Partager
           </Button>
