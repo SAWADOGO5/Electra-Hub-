@@ -3,7 +3,8 @@ import { PersonRow } from "@/components/profile/person-row";
 import { EmptyState } from "@/components/ui/states";
 import { countryName, formatCount, timeAgo } from "@/lib/locale";
 import { postImageUrl } from "@/lib/media";
-import { adStatusLabel, CATEGORIES, daysLabel } from "@/lib/promotion";
+import { buttonClass } from "@/components/ui/button-class";
+import { adStatusLabel, CATEGORIES, daysLabel, OPERATORS, priceLabel } from "@/lib/promotion";
 import type { AdminRequests } from "@/lib/types";
 import { RequestDecision, StopButton } from "./request-decision";
 
@@ -64,48 +65,76 @@ export function Verifications({ verifications, verified }: Pick<AdminRequests, "
 }
 
 export function Ads({ ads }: Pick<AdminRequests, "ads">) {
+  const settings = (
+    <Link href="/moderation/paiements" className={buttonClass("line", "w-full")}>
+      Prix, numéros et historique des paiements
+    </Link>
+  );
   if (!ads.length) {
     return (
-      <div className="sheet">
-        <EmptyState title="Aucune publicité">Les demandes et les publicités en ligne apparaîtront ici.</EmptyState>
+      <div className="space-y-4">
+        {settings}
+        <div className="sheet">
+          <EmptyState title="Aucune publicité">Les demandes et les publicités en ligne apparaîtront ici.</EmptyState>
+        </div>
       </div>
     );
   }
   return (
-    <ul className="space-y-4">
-      {ads.map((ad) => (
-        <li key={ad.id} className="sheet space-y-4 p-4 sm:p-5">
-          <p className="text-sm text-muted">
-            {adStatusLabel(ad.status, ad.ends_at)} · {daysLabel(ad.days)} · {ad.country ? countryName(ad.country) : "Tous les pays"}
-          </p>
-          <ul className="-mx-4 -mt-3">
-            <PersonRow person={ad.person} />
-          </ul>
-          {ad.body && (
-            <p dir="auto" className="max-h-80 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed">
-              {ad.body}
+    <div className="space-y-4">
+      {settings}
+      <ul className="space-y-4">
+        {ads.map((ad) => (
+          <li key={ad.id} className="sheet space-y-4 p-4 sm:p-5">
+            <p className="text-sm text-muted">
+              {ad.payment ? "Paiement à vérifier" : adStatusLabel(ad.status, ad.ends_at)} · {daysLabel(ad.days)} ·{" "}
+              {ad.country ? countryName(ad.country) : "Tous les pays"} · {ad.amount ? priceLabel(ad.amount) : "Gratuite"}
             </p>
-          )}
-          {ad.media.map((m) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={m.path} src={postImageUrl(m.path)} alt={m.alt || "Photo de la publicité"} width={m.width} height={m.height} loading="lazy" className="h-auto w-full rounded-xl bg-raised" />
-          ))}
-          <Link href={`/publication/${ad.post_id}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">
-            Voir la publication
-          </Link>
-          {!ad.allowed && <p className="text-sm text-danger">Cette publication n&apos;est plus visible par tout le monde : elle n&apos;est pas affichée.</p>}
-          {ad.status === "pending" ? (
-            <RequestDecision target="ad" id={ad.id} name={`@${ad.person.username}`} canApprove={ad.allowed} />
-          ) : (
-            <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
-              <p>
-                Vue par <strong>{formatCount(ad.reach)}</strong> personne{ad.reach > 1 && "s"}
+            <ul className="-mx-4 -mt-3">
+              <PersonRow person={ad.person} />
+            </ul>
+            {ad.body && (
+              <p dir="auto" className="max-h-80 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed">
+                {ad.body}
               </p>
-              <StopButton target="ad" id={ad.id} name={`@${ad.person.username}`} />
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
+            )}
+            {ad.media.map((m) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={m.path} src={postImageUrl(m.path)} alt={m.alt || "Photo de la publicité"} width={m.width} height={m.height} loading="lazy" className="h-auto w-full rounded-xl bg-raised" />
+            ))}
+            <Link href={`/publication/${ad.post_id}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">
+              Voir la publication
+            </Link>
+            {!ad.allowed && <p className="text-sm text-danger">Cette publication n&apos;est plus visible par tout le monde : elle n&apos;est pas affichée.</p>}
+            {ad.payment ? (
+              <>
+                <div className="space-y-1 rounded-2xl border border-line bg-raised p-4">
+                  <p>
+                    Cherchez sur votre compte <strong>{OPERATORS[ad.payment.operator]}</strong> un paiement de <strong>{priceLabel(ad.amount!)}</strong> :
+                  </p>
+                  <p className="select-all break-all text-lg font-semibold">{ad.payment.reference}</p>
+                  <p className="text-sm text-muted">
+                    Déclaré : {timeAgo(ad.payment.created_at)}. Regardez votre solde ou l&apos;historique de l&apos;opérateur : un SMS ou une capture
+                    peuvent être faux.
+                  </p>
+                </div>
+                <RequestDecision target="payment" id={ad.payment.id} name={`@${ad.person.username}`} canApprove={ad.allowed} />
+              </>
+            ) : ad.status === "awaiting_payment" ? (
+              <p className="border-t border-line pt-4 text-muted">En attente du paiement par le membre. Rien à faire pour l&apos;instant.</p>
+            ) : ad.status === "pending" ? (
+              <RequestDecision target="ad" id={ad.id} name={`@${ad.person.username}`} canApprove={ad.allowed} />
+            ) : (
+              <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
+                <p>
+                  Vue par <strong>{formatCount(ad.reach)}</strong> personne{ad.reach > 1 && "s"}
+                </p>
+                <StopButton target="ad" id={ad.id} name={`@${ad.person.username}`} />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

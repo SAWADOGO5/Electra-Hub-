@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Category } from "@/lib/promotion";
-import type { AdminRequests, Comment, Cursor, Moderation, MyAd, Notification, Person, Post } from "@/lib/types";
+import type { AdminRequests, Comment, Cursor, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
@@ -192,11 +192,32 @@ export async function getMyAds(): Promise<MyAd[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("sponsorships")
-    .select("id,post_id,status,country,days,ends_at,reach,note,post:posts(body)")
+    .select("id,post_id,status,country,days,ends_at,reach,amount,note,post:posts(body),payments:ad_payments(status,reference)")
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw new Error("Publicités indisponibles");
   return data as unknown as MyAd[];
+}
+
+/** Prix par durée, ou null quand les publicités sont gratuites. */
+export async function getAdPrices(): Promise<Record<string, number> | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("ad_prices");
+  if (error) throw new Error("Prix indisponibles");
+  return data as Record<string, number> | null;
+}
+
+export async function getPaymentDetails(id: string): Promise<PaymentDetails | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("payment_details", { p_id: id });
+  return data as PaymentDetails | null;
+}
+
+export async function getPaymentSettings(): Promise<PaymentSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_payment_settings");
+  if (error) throw new Error("Réglages indisponibles");
+  return data as PaymentSettings;
 }
 
 export async function getLastVerification() {

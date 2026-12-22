@@ -52,6 +52,10 @@ export default function PrivacyPage() {
             Nous enregistrons les publicités que vous avez vues pour compter chaque personne une seule fois. L&apos;annonceur reçoit un total, jamais
             votre nom.
           </li>
+          <li>
+            Si vous payez une publicité, nous conservons le montant, l&apos;opérateur et le numéro de transaction que vous écrivez. VELORA ne
+            reçoit jamais votre code secret et n&apos;a pas accès à votre compte Mobile Money.
+          </li>
           <li>Pour le badge, nous conservons les preuves publiques que vous écrivez. Nous ne demandons pas de pièce d&apos;identité.</li>
         </ul>
       </LegalSection>
@@ -70,6 +74,10 @@ export default function PrivacyPage() {
           Nous gardons vos données tant que votre compte existe. Quand vous le supprimez, votre profil, vos contenus, vos fichiers et les
           décisions de modération vous concernant sont effacés de notre base. Les journaux techniques de nos hébergeurs peuvent subsister
           quelque temps, selon leurs propres règles.
+        </p>
+        <p>
+          Exception : la trace d&apos;un paiement (montant, opérateur, numéro de transaction, date) est gardée pour la comptabilité, sans votre
+          nom.
         </p>
         <p>Une photo déjà vue peut rester jusqu&apos;à sept jours dans la mémoire du téléphone de la personne qui l&apos;a vue.</p>
       </LegalSection>

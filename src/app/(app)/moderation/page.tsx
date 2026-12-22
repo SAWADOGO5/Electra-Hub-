@@ -52,7 +52,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
   const tabs = requests && (
     <Tabs
       active={active}
-      counts={[queue.length, requests.verifications.length, requests.ads.filter((ad) => ad.status === "pending").length]}
+      counts={[queue.length, requests.verifications.length, requests.ads.filter((ad) => ad.status === "pending" || ad.payment).length]}
     />
   );
   if (requests && active) {

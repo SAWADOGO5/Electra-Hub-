@@ -4,7 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import { cancelSponsorship, requestSponsorship, requestVerification } from "@/actions/promotion";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { Notice, Select, TextArea } from "@/components/ui/field";
-import { CATEGORIES, DAYS, daysLabel } from "@/lib/promotion";
+import { CATEGORIES, DAYS, daysLabel, priceLabel } from "@/lib/promotion";
 import type { ActionState } from "@/lib/types";
 
 const START: ActionState = { ok: false };
@@ -41,7 +41,7 @@ export function VerificationForm() {
   );
 }
 
-export function SponsorForm({ postId, countries }: { postId: string; countries: Options }) {
+export function SponsorForm({ postId, countries, prices }: { postId: string; countries: Options; prices: Record<string, number> | null }) {
   const [state, action] = useActionState(requestSponsorship, START);
   const bind = useValues({ country: "", days: "3" }, state);
   return (
@@ -54,14 +54,19 @@ export function SponsorForm({ postId, countries }: { postId: string; countries: 
         hint="Si vous choisissez un pays, seuls ses membres qui ont accepté les publicités locales la verront."
         {...bind("country")}
       />
-      <Select label="Durée" options={DAYS.map((n) => ({ code: String(n), label: daysLabel(n) }))} {...bind("days")} />
+      <Select
+        label="Durée"
+        options={DAYS.map((n) => ({ code: String(n), label: prices?.[n] ? `${daysLabel(n)} : ${priceLabel(prices[n])}` : daysLabel(n) }))}
+        hint={prices ? "Vous payez seulement si votre demande est acceptée." : undefined}
+        {...bind("days")}
+      />
       {state.message && <Notice>{state.message}</Notice>}
       <SubmitButton>Envoyer la demande</SubmitButton>
     </form>
   );
 }
 
-export function CancelAdButton({ id, pendingRequest }: { id: string; pendingRequest: boolean }) {
+export function CancelAdButton({ id, pendingRequest, paid }: { id: string; pendingRequest: boolean; paid: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   return (
@@ -70,7 +75,7 @@ export function CancelAdButton({ id, pendingRequest }: { id: string; pendingRequ
         variant="line"
         pending={pending}
         onClick={() => {
-          if (!window.confirm(pendingRequest ? "Annuler cette demande ?" : "Arrêter cette publicité ?")) return;
+          if (!window.confirm(pendingRequest ? "Annuler cette demande ?" : paid ? "Arrêter cette publicité ? Elle n'est pas remboursée automatiquement." : "Arrêter cette publicité ?")) return;
           start(async () => {
             const result = await cancelSponsorship(id).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
             setError(result.ok ? "" : (result.message ?? ""));

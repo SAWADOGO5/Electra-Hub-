@@ -315,11 +315,13 @@ test("accueil, menu en cartes, enregistrement et notifications", async ({ page }
 });
 
 test("badge de vérification et publication sponsorisée", async ({ page }) => {
+  test.setTimeout(60_000); // deux parcours complets, entre trois membres
   page.on("dialog", (dialog) => dialog.accept());
   const [chef, awa, issa] = await Promise.all([createMember("chef"), createMember("awa"), createMember("issa")]);
   await admin.from("user_roles").insert({ user_id: chef.id, role: "admin" });
   // Une seule publicité s'affiche par fil : on retire celles laissées par d'autres essais.
   await admin.from("sponsorships").delete().neq("user_id", awa.id);
+  await chef.db.rpc("save_payment_settings", { p_enabled: false, p_holder: "", p_orange: "", p_moov: "", p_prices: {} });
   const text = `Promo tissus ${randomUUID()}`;
   await createPost(awa, text);
 
@@ -365,4 +367,59 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await expect(page.getByText("Vue par 1 personne")).toBeVisible();
   await page.getByRole("button", { name: "Arrêter" }).click();
   await expect(page.getByText(/Arrêtée/)).toBeVisible();
+
+  // Deuxième partie : la même chose avec le paiement manuel activé.
+  await page.context().clearCookies();
+  await signIn(page, chef);
+  await page.goto("/moderation?vue=publicites");
+  await page.getByRole("link", { name: /Prix, numéros/ }).click();
+  await page.getByLabel("Rendre les publicités payantes").check();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Indiquez au moins un numéro.")).toBeVisible();
+  await page.getByLabel("Nom du titulaire").fill("Titulaire Test");
+  await page.getByLabel("Numéro Orange Money").fill("+226 70 00 00 00");
+  for (const [label, price] of [["1 jour", "500"], ["3 jours", "1 200"], ["7 jours", "2500"], ["14 jours", "4500"], ["30 jours", "9000"]] as const) {
+    await page.getByLabel(label, { exact: true }).fill(price);
+  }
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Enregistré : les publicités sont payantes.")).toBeVisible();
+
+  const paidText = `Promo payée ${randomUUID()}`;
+  const paidPost = await createPost(awa, paidText);
+  await page.context().clearCookies();
+  await signIn(page, awa);
+  await page.goto(`/promouvoir?publication=${paidPost}`);
+  await page.getByLabel("Durée").selectOption({ label: "3 jours : 1\u00a0200\u00a0FCFA" });
+  await page.getByRole("button", { name: "Envoyer la demande" }).click();
+  await expect(page.getByText(/En attente de validation/)).toBeVisible();
+  await expect(page.getByText("70 00 00 00")).toHaveCount(0);
+
+  await page.context().clearCookies();
+  await signIn(page, chef);
+  await page.goto("/moderation?vue=publicites");
+  const paidAd = page.getByRole("listitem").filter({ hasText: paidText });
+  await paidAd.getByRole("button", { name: "Accepter" }).click();
+  await expect(paidAd.getByText(/En attente du paiement/)).toBeVisible();
+
+  await page.context().clearCookies();
+  await signIn(page, awa);
+  await page.goto("/notifications");
+  await page.getByRole("link", { name: /Il reste à la payer/ }).click();
+  await expect(page.getByText("70 00 00 00")).toBeVisible();
+  const reference = `pp${Date.now()}.1234`;
+  await page.getByLabel("Numéro de transaction").fill(reference);
+  await page.getByRole("button", { name: "J'ai payé" }).click();
+  await expect(page.getByText(/Paiement en cours de vérification/)).toBeVisible();
+
+  await page.context().clearCookies();
+  await signIn(page, chef);
+  await page.goto("/moderation?vue=publicites");
+  await expect(paidAd.getByText(reference.toUpperCase())).toBeVisible();
+  await paidAd.getByRole("button", { name: "Paiement reçu" }).click();
+  await expect(paidAd.getByText(/En ligne jusqu'au/)).toBeVisible();
+  await page.goto("/moderation/paiements");
+  await expect(page.getByText("1\u00a0200\u00a0FCFA · Reçu").first()).toBeVisible();
+  await page.getByLabel("Rendre les publicités payantes").uncheck();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Enregistré : les publicités sont gratuites.")).toBeVisible();
 });

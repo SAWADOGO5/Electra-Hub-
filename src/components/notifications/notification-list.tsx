@@ -19,6 +19,8 @@ const TEXT: Record<Notification["type"], string> = {
   verified: "Votre compte est vérifié. Le badge apparaît à côté de votre nom.",
   verification_refused: "Votre demande de badge a été refusée.",
   unverified: "Votre badge de vérification a été retiré.",
+  sponsor_to_pay: "Votre publicité est acceptée. Il reste à la payer.",
+  payment_missing: "Votre paiement n'a pas été retrouvé. Vérifiez le numéro de transaction.",
   sponsor_active: "Votre publicité est en ligne.",
   sponsor_refused: "Votre demande de publicité a été refusée.",
   sponsor_stopped: "Votre publicité a été arrêtée.",
@@ -45,7 +47,7 @@ function Mark({ type }: { type: Notification["type"] }) {
   );
 }
 
-const isAd = (n: Notification) => n.type.startsWith("sponsor");
+const isAd = (n: Notification) => n.type.startsWith("sponsor") || n.type === "payment_missing";
 const target = (n: Notification) =>
   !n.actor ? (isAd(n) ? "/promouvoir" : "/verification") : n.post_id ? `/publication/${n.post_id}` : n.type === "follow_request" ? "/demandes" : `/u/${n.actor.username}`;
 

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { z } from "zod";
 import { CancelAdButton, SponsorForm } from "@/components/promotion/forms";
+import { PaymentForm } from "@/components/promotion/payment";
 import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/states";
 import { countries, countryName, formatCount } from "@/lib/locale";
-import { adStatusLabel, daysLabel, isOpenAd } from "@/lib/promotion";
-import { getMyAds, getPost } from "@/lib/queries";
+import { adStatusLabel, daysLabel, isOpenAd, priceLabel } from "@/lib/promotion";
+import { getAdPrices, getMyAds, getPaymentDetails, getPost } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 export const metadata = { title: "Publicités" };
@@ -13,7 +14,10 @@ export const metadata = { title: "Publicités" };
 export default async function PromotePage({ searchParams }: { searchParams: Promise<{ publication?: string | string[] }> }) {
   const me = await requireMember();
   const id = z.uuid().safeParse((await searchParams).publication);
-  const [ads, candidate] = await Promise.all([getMyAds(), id.success ? getPost(id.data) : null]);
+  const [ads, prices, candidate] = await Promise.all([getMyAds(), getAdPrices(), id.success ? getPost(id.data) : null]);
+  const inReview = new Set(ads.filter((ad) => ad.payments.some((p) => p.status === "submitted")).map((ad) => ad.id));
+  const toPay = ads.filter((ad) => ad.status === "awaiting_payment" && !inReview.has(ad.id));
+  const details = new Map(await Promise.all(toPay.map(async (ad) => [ad.id, await getPaymentDetails(ad.id)] as const)));
   const post = candidate?.author.id === me.id ? candidate : null;
   const running = post && ads.some((ad) => ad.post_id === post.id && isOpenAd(ad.status, ad.ends_at));
   return (
@@ -22,7 +26,7 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
         <h1 className="font-display text-2xl font-light">Publicités</h1>
         <p className="text-muted">
           Montrez une publication à plus de monde. Chaque demande est validée par une personne, puis affichée avec la mention « Sponsorisé ».
-          C&apos;est gratuit pendant la phase d&apos;essai.
+          {prices ? "Vous payez après l'acceptation, par Mobile Money." : "C'est gratuit pendant la phase d'essai."}
         </p>
       </div>
 
@@ -33,7 +37,7 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
             {post.body || "Publication avec photo"}
           </p>
           {post.visibility === "public" && !me.is_private && !post.removed_at ? (
-            <SponsorForm postId={post.id} countries={countries()} />
+            <SponsorForm postId={post.id} countries={countries()} prices={prices} />
           ) : (
             <p>Seule une publication visible par tout le monde, sur un compte public, peut être sponsorisée.</p>
           )}
@@ -50,7 +54,8 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
                   {ad.post?.body || "Publication avec photo"}
                 </Link>
                 <p className="text-sm text-muted">
-                  {adStatusLabel(ad.status, ad.ends_at)} · {daysLabel(ad.days)} · {ad.country ? countryName(ad.country) : "Tous les pays"}
+                  {inReview.has(ad.id) ? "Paiement en cours de vérification" : adStatusLabel(ad.status, ad.ends_at)} · {daysLabel(ad.days)} · {ad.country ? countryName(ad.country) : "Tous les pays"}
+                  {ad.amount && ` · ${priceLabel(ad.amount)}`}
                 </p>
                 {ad.note && <p className="text-sm">Réponse : {ad.note}</p>}
                 {ad.reach > 0 && (
@@ -58,7 +63,10 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
                     Vue par <strong>{formatCount(ad.reach)}</strong> personne{ad.reach > 1 && "s"}
                   </p>
                 )}
-                {isOpenAd(ad.status, ad.ends_at) && <CancelAdButton id={ad.id} pendingRequest={ad.status === "pending"} />}
+                {details.get(ad.id) && <PaymentForm adId={ad.id} amount={ad.amount!} details={details.get(ad.id)!} />}
+                {isOpenAd(ad.status, ad.ends_at) && !inReview.has(ad.id) && (
+                  <CancelAdButton id={ad.id} pendingRequest={ad.status !== "active"} paid={ad.amount !== null} />
+                )}
               </li>
             ))}
           </ul>

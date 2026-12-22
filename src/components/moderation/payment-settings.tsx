@@ -1,0 +1,52 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { savePaymentSettings } from "@/actions/promotion";
+import { SubmitButton } from "@/components/ui/button";
+import { Field, Notice } from "@/components/ui/field";
+import { DAYS, daysLabel } from "@/lib/promotion";
+import type { ActionState, PaymentSettings } from "@/lib/types";
+
+export function PaymentSettingsForm({ settings }: { settings: PaymentSettings }) {
+  const [state, action] = useActionState(savePaymentSettings, { ok: false } as ActionState);
+  const [enabled, setEnabled] = useState(settings.enabled);
+  const [values, setValues] = useState<Record<string, string>>({
+    holder: settings.holder,
+    orange: settings.orange ?? "",
+    moov: settings.moov ?? "",
+    ...Object.fromEntries(DAYS.map((n) => [`price_${n}`, String(settings.prices[n] ?? "")])),
+  });
+  const bind = (name: string) => ({
+    name,
+    value: values[name] ?? "",
+    error: state.fields?.[name],
+    onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [name]: e.target.value })),
+  });
+  return (
+    <form action={action} onReset={(e) => e.preventDefault()} className="space-y-4">
+      <Field label="Nom du titulaire" hint="Le nom que l'acheteur voit au moment d'envoyer l'argent." maxLength={80} {...bind("holder")} />
+      <Field label="Numéro Orange Money" type="tel" inputMode="tel" placeholder="8 chiffres" {...bind("orange")} />
+      <Field label="Numéro Moov Money" type="tel" inputMode="tel" placeholder="8 chiffres" {...bind("moov")} />
+      <fieldset className="space-y-3">
+        <legend className="mb-2 text-lg font-semibold">Prix en FCFA</legend>
+        <div className="grid grid-cols-2 gap-3">
+          {DAYS.map((n) => (
+            <Field key={n} label={daysLabel(n)} inputMode="numeric" {...bind(`price_${n}`)} />
+          ))}
+        </div>
+      </fieldset>
+      <label className="flex items-start gap-3">
+        <input
+          type="checkbox"
+          name="enabled"
+          checked={enabled}
+          onChange={(e) => setEnabled(e.target.checked)}
+          className="mt-0.5 size-5 shrink-0 accent-[var(--gold)]"
+        />
+        <span>Rendre les publicités payantes</span>
+      </label>
+      {state.message && <Notice tone={state.ok ? "success" : "error"}>{state.message}</Notice>}
+      <SubmitButton>Enregistrer</SubmitButton>
+    </form>
+  );
+}

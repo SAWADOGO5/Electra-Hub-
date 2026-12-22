@@ -4,7 +4,18 @@ import { useId, useState, useTransition } from "react";
 import { decideRequest } from "@/actions/promotion";
 import { Button } from "@/components/ui/button";
 
-type Target = "verification" | "ad" | "badge";
+type Target = "verification" | "ad" | "payment";
+
+const QUESTIONS: Record<Target, { yes: string; no: string; approve: (name: string) => string; refuse: (name: string) => string }> = {
+  verification: { yes: "Accepter", no: "Refuser", approve: (n) => `Donner le badge à ${n} ?`, refuse: (n) => `Refuser la demande de ${n} ?` },
+  ad: { yes: "Accepter", no: "Refuser", approve: (n) => `Accepter la publicité de ${n} ?`, refuse: (n) => `Refuser la demande de ${n} ?` },
+  payment: {
+    yes: "Paiement reçu",
+    no: "Non reçu",
+    approve: (n) => `Avez-vous bien vu l'argent de ${n} arriver sur votre compte ? La publicité démarre tout de suite.`,
+    refuse: (n) => `Dire à ${n} que le paiement n'est pas arrivé ?`,
+  },
+};
 
 export function RequestDecision({ target, id, name, canApprove = true }: { target: Target; id: string; name: string; canApprove?: boolean }) {
   const [pending, start] = useTransition();
@@ -30,13 +41,13 @@ export function RequestDecision({ target, id, name, canApprove = true }: { targe
         {canApprove && (
           <Button
             pending={pending}
-            onClick={() => run("approve", target === "ad" ? `Mettre en ligne la publicité de ${name} ?` : `Donner le badge à ${name} ?`)}
+            onClick={() => run("approve", QUESTIONS[target].approve(name))}
           >
-            Accepter
+            {QUESTIONS[target].yes}
           </Button>
         )}
-        <Button variant="danger" pending={pending} onClick={() => run("refuse", `Refuser la demande de ${name} ?`)}>
-          Refuser
+        <Button variant="danger" pending={pending} onClick={() => run("refuse", QUESTIONS[target].refuse(name))}>
+          {QUESTIONS[target].no}
         </Button>
       </div>
       {error && (

@@ -1,5 +1,5 @@
 import type { LogAction, Reason, TargetKind } from "@/lib/moderation";
-import type { AdStatus, Category } from "@/lib/promotion";
+import type { AdStatus, Category, Operator, PaymentStatus } from "@/lib/promotion";
 
 export type Visibility = "public" | "followers" | "private";
 export type ReactionType = 
@@ -73,7 +73,9 @@ export type Notification = {
     | "unverified"
     | "sponsor_active"
     | "sponsor_refused"
-    | "sponsor_stopped";
+    | "sponsor_stopped"
+    | "sponsor_to_pay"
+    | "payment_missing";
   created_at: string;
   read_at: string | null;
   post_id: string | null;
@@ -131,12 +133,20 @@ export type Ad = {
   days: number;
   ends_at: string | null;
   reach: number;
+  /** FCFA ; vide = gratuite. */
+  amount: number | null;
 };
-export type MyAd = Ad & { note: string; post: { body: string } | null };
+export type PaymentDetails = { holder: string } & Record<Operator, string | null>;
+export type PaymentSettings = PaymentDetails & {
+  enabled: boolean;
+  prices: Record<string, number>;
+  payments: { id: string; amount: number; operator: Operator; reference: string; status: PaymentStatus; created_at: string; username: string | null }[];
+};
+export type MyAd = Ad & { note: string; post: { body: string } | null; payments: { status: PaymentStatus; reference: string }[] };
 export type AdminRequests = {
   verifications: { id: string; category: Category; evidence: string; created_at: string; member_since: string; person: Person }[];
   verified: Person[];
-  ads: (Ad & { person: Person; body: string; allowed: boolean; media: Omit<Media, "position">[] })[];
+  ads: (Ad & { person: Person; body: string; allowed: boolean; payment: { id: string; operator: Operator; reference: string; created_at: string } | null; media: Omit<Media, "position">[] })[];
 };
 
 /** Position dans une liste, pour charger la suite. */

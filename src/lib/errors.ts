@@ -11,6 +11,8 @@ const MESSAGES: Record<string, string> = {
   already_requested: "Une demande est déjà en cours.",
   already_verified: "Votre compte est déjà vérifié.",
   not_sponsorable: "Seule une publication visible par tout le monde, sur un compte public, peut être sponsorisée.",
+  payment_in_review: "Votre paiement est en cours de vérification.",
+  reference_used: "Ce numéro de transaction a déjà été utilisé.",
   content_gone: "Ce contenu n'existe plus.",
   protected_member: "Ce membre fait partie de l'équipe : vous ne pouvez pas le sanctionner.",
   // Codes de Supabase Auth

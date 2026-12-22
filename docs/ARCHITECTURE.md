@@ -40,6 +40,8 @@ Plus tard : service vidéo · service d'appels · modèle d'IA · prestataire de
 | `notifications` | Créées par la base (triggers), jamais par l'application |
 | `verification_requests` | Demandes de badge et preuves publiques, sans pièce d'identité |
 | `sponsorships` | Publications sponsorisées : pays, durée, état, nombre de personnes |
+| `ad_payments` | Paiements manuels des publicités ; la trace reste sans nom après suppression |
+| `private.ad_payment_settings`, `private.ad_prices` | Numéros, titulaire et prix ; paiement désactivé par défaut |
 | `reports` | Signalements et suite donnée |
 | `suspensions` | Comptes suspendus : motif et date de fin |
 | `private.moderation_log` | Journal des décisions, invisible depuis l'API |
@@ -104,9 +106,12 @@ publication, recherche de publications, classement personnalisé (le fil est chr
 | Chiffrement des messages | Très difficile à bien faire | Ne rien promettre avant un audit |
 | Base vide au lancement | Les membres ne reviennent pas | Commencer par une communauté précise |
 
-### Rendre le badge et la publicité payants
+### Paiements
 
-À faire avec un prestataire agréé (RCCM et IFU nécessaires) : une table des paiements, un état « à payer » entre la demande et la
+Manuel (Orange Money, Moov Money) : demande → acceptation → `awaiting_payment` → le membre donne le numéro de transaction →
+l'administrateur vérifie sur son téléphone → publicité en ligne. Réglages dans `/moderation/paiements`.
+
+Automatique, à faire avec un prestataire agréé (RCCM et IFU nécessaires) : une table des paiements, un état « à payer » entre la demande et la
 validation, et une adresse appelée par le prestataire qui vérifie sa signature. Seule cette adresse confirme un paiement, jamais le
 navigateur. La clé secrète du prestataire reste dans Vercel. Hébergement Vercel payant obligatoire avant tout encaissement.
 

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { friendlyError } from "@/lib/errors";
 import { countries, timeAgo } from "@/lib/locale";
 import { REACTIONS, topReactions, withMine } from "@/components/posts/reactions";
-import { ageOn, onboardingSchema, postSchema, reactionSchema, safePath, usernameSchema } from "@/lib/validation";
+import { phoneLabel, priceLabel } from "@/lib/promotion";
+import { adPaymentSchema, ageOn, paymentSettingsSchema, onboardingSchema, postSchema, reactionSchema, safePath, usernameSchema } from "@/lib/validation";
 
 describe("validation", () => {
   it("noms d'utilisateur", () => {
@@ -51,5 +52,23 @@ describe("réactions", () => {
     expect(counts).toEqual({ love: 3, fire: 3, sad: 0 });
     expect(topReactions(counts).map((r) => r.type)).toEqual(["love", "fire"]);
     expect(topReactions(withMine({}, null, null))).toEqual([]);
+  });
+});
+
+describe("paiement manuel", () => {
+  const base = { holder: "A", orange: "+226 70 12 34 56", moov: "", price_1: "500", price_3: "1 200", price_7: "2500", price_14: "4500", price_30: "9000" };
+  it("nettoie numéros, prix et références", () => {
+    const ok = paymentSettingsSchema.parse({ ...base, enabled: "on" });
+    expect([ok.orange, ok.price_3]).toEqual(["70123456", "1200"]);
+    expect(paymentSettingsSchema.safeParse({ ...base, orange: "7012" }).success).toBe(false);
+    expect(paymentSettingsSchema.safeParse({ ...base, price_1: "", enabled: "on" }).success).toBe(false);
+    expect(paymentSettingsSchema.safeParse({ ...base, price_1: "" }).success).toBe(true);
+    const id = "7d9f3c1e-2b4a-4c6d-8e0f-1a2b3c4d5e6f";
+    expect(adPaymentSchema.parse({ id, operator: "moov", reference: " pp2612.22 31.a1 " }).reference).toBe("PP2612.2231.A1");
+    expect(adPaymentSchema.safeParse({ id, operator: "carte", reference: "PP2612.2231" }).success).toBe(false);
+  });
+  it("affiche montants et numéros lisiblement", () => {
+    expect([priceLabel(500), priceLabel(1200000)]).toEqual(["500\u00a0FCFA", "1\u00a0200\u00a0000\u00a0FCFA"]);
+    expect(phoneLabel("70123456")).toBe("70 12 34 56");
   });
 });

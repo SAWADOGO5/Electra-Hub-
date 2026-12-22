@@ -3,10 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { friendlyError } from "@/lib/errors";
+import { DAYS } from "@/lib/promotion";
 import { requireMember } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
-import { fieldErrors, requestDecisionSchema, sponsorshipSchema, verificationSchema } from "@/lib/validation";
+import { adPaymentSchema, fieldErrors, paymentSettingsSchema, requestDecisionSchema, sponsorshipSchema, verificationSchema } from "@/lib/validation";
 
 /** Appelle une fonction de la base, qui vérifie elle-même les droits et l'état de la demande. */
 async function call(name: string, args: Record<string, unknown>): Promise<ActionState> {
@@ -38,6 +39,31 @@ export async function cancelSponsorship(id: string): Promise<ActionState> {
   return call("cancel_sponsorship", { p_id: id });
 }
 
+/** Le membre déclare avoir payé ; rien ne démarre avant la vérification de l'administrateur. */
+export async function submitAdPayment(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireMember();
+  const parsed = adPaymentSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
+  const { id, operator, reference } = parsed.data;
+  return call("submit_ad_payment", { p_id: id, p_operator: operator, p_reference: reference });
+}
+
+export async function savePaymentSettings(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireMember();
+  const parsed = paymentSettingsSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
+  const v = parsed.data;
+  const prices = Object.fromEntries(DAYS.flatMap((n) => (v[`price_${n}`] ? [[n, Number(v[`price_${n}`])]] : [])));
+  const result = await call("save_payment_settings", {
+    p_enabled: v.enabled === "on",
+    p_holder: v.holder,
+    p_orange: v.orange,
+    p_moov: v.moov,
+    p_prices: prices,
+  });
+  return result.ok ? { ok: true, message: v.enabled ? "Enregistré : les publicités sont payantes." : "Enregistré : les publicités sont gratuites." } : result;
+}
+
 /** Compte une personne de plus, au maximum une fois. Un échec est sans conséquence pour le membre. */
 export async function recordSponsoredView(id: string): Promise<void> {
   await requireMember();
@@ -54,5 +80,6 @@ export async function decideRequest(input: unknown): Promise<ActionState> {
   const { target, id, action, note } = parsed.data;
   if (target === "badge") return call("revoke_verification", { p_user: id });
   if (target === "verification") return call("decide_verification", { p_id: id, p_approve: action === "approve", p_note: note });
+  if (target === "payment") return call("decide_ad_payment", { p_payment: id, p_received: action === "approve", p_note: note });
   return call("decide_sponsorship", { p_id: id, p_action: action, p_note: note });
 }

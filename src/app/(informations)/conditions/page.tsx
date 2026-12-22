@@ -8,8 +8,8 @@ export default function TermsPage() {
     <LegalPage title="Conditions d'utilisation" intro="En créant un compte sur VELORA, vous acceptez ces conditions. Elles disent ce que vous pouvez attendre de nous, et ce que nous attendons de vous.">
       <LegalSection title="Le service">
         <p>
-          VELORA permet de publier des textes et des photos, de suivre d&apos;autres membres et d&apos;échanger avec eux. Le service est gratuit
-          et ne contient aucun paiement.
+          VELORA permet de publier des textes et des photos, de suivre d&apos;autres membres et d&apos;échanger avec eux. L&apos;inscription
+          et l&apos;utilisation sont gratuites.
         </p>
         <p>
           Pendant la phase d&apos;essai, il peut s&apos;interrompre ou changer, et des données peuvent être perdues. Gardez une copie de ce qui
@@ -18,9 +18,14 @@ export default function TermsPage() {
       </LegalSection>
       <LegalSection title="Publications sponsorisées">
         <p>
-          Un membre peut demander à montrer une de ses publications à plus de monde. Elle porte alors la mention « Sponsorisé ». Pendant la phase
-          d&apos;essai, c&apos;est gratuit. Chaque demande est examinée, et peut être refusée ou arrêtée, par exemple si elle est trompeuse ou contraire
+          Un membre peut demander à montrer une de ses publications à plus de monde. Elle porte alors la mention « Sponsorisé ». Chaque demande est examinée, et peut être refusée ou arrêtée, par exemple si elle est trompeuse ou contraire
           aux règles. Nous ne garantissons aucun nombre de vues.
+        </p>
+        <p>
+          Si un prix est affiché au moment de la demande, la publicité est payante ; sinon, elle est gratuite. Vous payez seulement après
+          l&apos;acceptation, par Mobile Money, directement auprès de votre opérateur. La publicité démarre quand nous avons vérifié
+          l&apos;arrivée de l&apos;argent. Si vous l&apos;arrêtez vous-même, elle n&apos;est pas remboursée automatiquement : écrivez-nous en cas
+          de problème.
         </p>
       </LegalSection>
       <LegalSection title="Badge de vérification">
@@ -55,7 +60,7 @@ export default function TermsPage() {
       </LegalSection>
       <LegalSection title="Changements">
         <p>
-          Ces conditions évolueront avec le service, notamment quand les publicités ou le badge deviendront payants. La date de la version en
+          Ces conditions évolueront avec le service, notamment si le badge ou d&apos;autres fonctions deviennent payants. La date de la version en
           cours est indiquée en haut de cette page.
         </p>
       </LegalSection>
