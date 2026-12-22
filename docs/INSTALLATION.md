@@ -6,10 +6,13 @@ Utilisez **Chrome**. Si un site s'affiche mal : menu **⋮** → cochez **Versio
 
 ## Étape 1 : la base de données (Supabase)
 
+> **Déjà fait** le 22 décembre 2026 : projet `velora`, région Paris, tables installées. Passez à l'étape 2.
+> Ne relancez pas le SQL. La suite sert seulement à recréer une base neuve.
+
 1. Ouvrez <https://supabase.com/dashboard> et connectez-vous.
 2. **New project** → nom `velora` → **Generate a password** (gardez-le dans un gestionnaire de mots de passe) →
    région **West EU (Paris)** → **Create new project**. Attendez environ deux minutes.
-3. Dans le menu de gauche, **SQL Editor**. Sur GitHub, ouvrez `supabase/migrations/20261222100000_core.sql`,
+3. Dans le menu de gauche, **SQL Editor**. Sur GitHub, ouvrez `supabase/migrations/20261222164934_core.sql`,
    copiez **tout** le contenu, collez-le dans l'éditeur, puis **Run**. Le résultat attendu est
    « Success. No rows returned ». À faire une seule fois.
 
