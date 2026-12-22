@@ -1,0 +1,114 @@
+# Architecture et plan de VELORA
+
+## 1. Analyse du cahier des charges
+
+Le cahier des charges réunit l'équivalent de six grandes applications. Trois conséquences guident ce plan :
+
+1. **L'ordre compte plus que la quantité.** Un réseau vide n'attire personne : le socle social doit être fiable avant la vidéo.
+2. **La vidéo et les appels sont les vrais postes de coût.** Le texte et les photos coûtent très peu, la vidéo coûte à chaque lecture.
+3. **La modération n'est pas une option.** Elle doit exister avant une ouverture au grand public, donc plus tôt que la phase 7.
+
+## 2. Vue d'ensemble
+
+```
+Téléphone / ordinateur
+   │  pages, photos des publications            │ envoi direct des photos compressées
+   ▼                                            ▼
+Vercel : Next.js ── au nom du membre ──► Supabase
+  affichage, validation                    ├─ Auth      comptes et sessions
+                                           ├─ PostgreSQL + RLS   données et permissions
+                                           └─ Storage   fichiers
+Plus tard : service vidéo · service d'appels · modèle d'IA · prestataire de paiement
+```
+
+- **La base décide des droits.** Chaque requête est faite au nom du membre et filtrée par PostgreSQL (Row Level
+  Security). Un défaut d'affichage ne peut donc pas révéler une publication privée.
+- **Aucune clé secrète dans l'application** à ce stade : rien à voler dans le code ni dans Vercel.
+- **Économie de données** : photos réduites à 1 600 px dans le téléphone (la position GPS disparaît aussi), mises en
+  mémoire par le navigateur, suite du fil chargée à la demande.
+
+### Données
+
+| Table | Rôle |
+| --- | --- |
+| `profiles` / `profile_private` | Profil visible / date de naissance, lisible par son seul propriétaire |
+| `user_roles` | Modérateur, administrateur : aucune écriture depuis l'application |
+| `follows`, `blocks` | Abonnements (avec demande pour les comptes privés), blocages |
+| `posts`, `post_media` | Publications et photos |
+| `reactions`, `comments` | Interactions, réponses sur un niveau |
+| `reports` | Signalements |
+
+### Dossiers
+
+```
+src/app/            pages : (compte) connexion et inscription · (app) espace membre
+src/actions/        modifications, exécutées sur le serveur
+src/components/     éléments d'interface réutilisables
+src/lib/            lectures, validation, sessions, textes d'erreur
+supabase/           base de données : migrations et e-mails
+tests/              unitaires · intégration (sécurité) · e2e (parcours navigateur)
+```
+
+### Dépendances
+
+Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supabase/ssr`, `zod` (validation),
+`lucide-react` (icônes) et Tailwind CSS. Tests : `vitest` et `playwright`.
+
+## 3. Services externes
+
+| Besoin | Recommandation | Quand |
+| --- | --- | --- |
+| Hébergement | Vercel | Maintenant |
+| Base, comptes, fichiers | Supabase | Maintenant |
+| Envoi d'e-mails | Brevo ou Resend, avec un nom de domaine | **Avant d'inviter des membres** |
+| Vidéo | Mux, Cloudflare Stream ou Bunny Stream, à comparer sur un test | Phase 4 |
+| Appels | LiveKit (peut aussi s'héberger soi-même) | Phase 6 |
+| IA | API d'un modèle, appelée depuis le serveur, avec quota par membre | Phase 6 |
+| Mobile Money | Agrégateur autorisé dans vos pays (CinetPay, PayDunya, Flutterwave…), à vérifier | Phase 6 |
+
+## 4. Plan
+
+| Phase | Contenu | État |
+| --- | --- | --- |
+| 1 | Architecture, identité, accueil, navigation | Fait |
+| 2 | Comptes, profils, base, paramètres | Fait |
+| 3 | Publications, fil, commentaires, réactions, abonnements | Fait, sauf la liste ci-dessous |
+| 3 bis | **Modération minimale** (traiter les signalements, suspendre un compte), notifications, conditions d'utilisation | **À faire ensuite** |
+| 4 | Moments, puis Shorts, puis Studio | Non commencé |
+| 5 | Messagerie, groupes | Non commencé |
+| 6 | Espace pro, IA, paiements, appels | Non commencé |
+| 7 | Administration complète, audit de sécurité externe, montée en charge | Non commencé |
+
+Reste de la phase 3 : partages, enregistrements, mentions, hashtags, vidéos dans les publications, modification d'une
+publication, recherche de publications, classement personnalisé (le fil est chronologique) et interface en d'autres langues.
+
+## 5. Risques
+
+| Risque | Conséquence | Réponse |
+| --- | --- | --- |
+| Coût de la vidéo | Une vidéo populaire peut coûter plus que tout le reste | Service spécialisé, durée et qualité limitées, plafond de dépense |
+| Contenus illicites | Responsabilité légale, retrait des magasins d'applications | Modération avant ouverture publique |
+| Données personnelles | Sanctions, perte de confiance | Export et suppression déjà faits ; politique de confidentialité et déclaration auprès de l'autorité de votre pays (CIL au Burkina Faso) à faire valider par un juriste |
+| Mineurs | Âge déclaré, non vérifié | 13 ans minimum ; règles renforcées selon les pays |
+| Nom « VELORA » | Peut être déjà déposé | Recherche d'antériorité (OAPI, EUIPO, OMPI) **avant** d'investir dans la marque |
+| Chiffrement des messages | Très difficile à bien faire | Ne rien promettre avant un audit |
+| Base vide au lancement | Les membres ne reviennent pas | Commencer par une communauté précise |
+
+### Limites techniques connues
+
+- Un signalement est enregistré, mais il se consulte pour l'instant dans Supabase (table `reports`).
+- Une photo déjà affichée reste jusqu'à 7 jours dans la mémoire du téléphone qui l'a vue.
+- Une photo envoyée dont la publication échoue reste dans le stockage : un nettoyage automatique est à prévoir.
+- La politique CSP autorise les scripts intégrés, nécessaires à Next.js sans jeton ; à durcir en phase 7.
+- « Des millions d'utilisateurs » demandera un fil précalculé, un cache et des copies de lecture. Le modèle de données le permet, mais aucun test de charge n'a été fait.
+
+## 6. Coûts (décembre 2026, à vérifier sur les pages officielles)
+
+| Étape | Vercel | Supabase | Total mensuel |
+| --- | --- | --- | --- |
+| Essais entre proches | Gratuit, **usage non commercial seulement** | Gratuit : 500 Mo de base, **mise en pause après 1 semaine sans activité** | 0 $ |
+| Lancement | Pro : 20 $ | Pro : 25 $ | environ 45 $, plus le nom de domaine et les e-mails |
+| Avec vidéo | — | — | Dépend des minutes vues : à chiffrer avant la phase 4 |
+
+Sources : [Supabase](https://supabase.com/pricing), [Vercel Hobby](https://vercel.com/docs/plans/hobby),
+[Vercel tarifs](https://vercel.com/pricing).
