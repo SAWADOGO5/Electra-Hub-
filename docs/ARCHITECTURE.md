@@ -66,7 +66,7 @@ Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supa
 | --- | --- | --- |
 | Hébergement | Vercel | Maintenant |
 | Base, comptes, fichiers | Supabase | Maintenant |
-| Envoi d'e-mails | Brevo ou Resend, avec un nom de domaine | **Avant d'inviter des membres** |
+| Envoi d'e-mails | Gmail (essai, réglé dans Supabase le 22 décembre 2026), puis Brevo ou Resend avec un nom de domaine | Essai en cours, **à changer avant le lancement** |
 | Vidéo | Mux, Cloudflare Stream ou Bunny Stream, à comparer sur un test | Phase 4 |
 | Appels | LiveKit (peut aussi s'héberger soi-même) | Phase 6 |
 | IA | API d'un modèle, appelée depuis le serveur, avec quota par membre | Phase 6 |

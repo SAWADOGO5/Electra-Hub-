@@ -57,8 +57,9 @@ export default function PrivacyPage() {
       </LegalSection>
       <LegalSection title="Où sont vos données">
         <p>
-          Elles sont enregistrées chez Supabase, à Paris. Le site est hébergé par Vercel, et ses pages sont préparées à Paris. Ces deux
-          entreprises américaines traitent les données pour faire fonctionner VELORA.
+          Elles sont enregistrées chez Supabase, à Paris. Le site est hébergé par Vercel, et ses pages sont préparées à Paris. Les e-mails
+          d&apos;inscription et de mot de passe oublié partent d&apos;une adresse Gmail : Google reçoit donc votre adresse e-mail et le contenu de
+          ces messages. Ces trois entreprises américaines traitent les données pour faire fonctionner VELORA.
         </p>
       </LegalSection>
       <LegalSection title="Cookies">
