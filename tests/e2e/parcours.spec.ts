@@ -93,8 +93,9 @@ test("recherche, abonnement, réaction, commentaire, réponse", async ({ page })
   await expect(page.getByRole("button", { name: "Abonné" })).toBeVisible();
 
   const post = page.getByRole("article").filter({ hasText: text });
-  await post.getByRole("button", { name: "J'adore" }).click();
+  await post.getByRole("button", { name: "J'aime" }).click();
   await expect(post.getByTestId("reactions-count")).toHaveText("1");
+  await expect(post.getByRole("img", { name: "Réactions : J'aime" })).toBeVisible();
   await post.getByRole("button", { name: "Choisir une réaction" }).click();
   await post.getByRole("button", { name: "Bravo" }).click();
   await expect(post.getByRole("button", { name: "Retirer ma réaction : Bravo" })).toBeEnabled();
@@ -111,6 +112,7 @@ test("recherche, abonnement, réaction, commentaire, réponse", async ({ page })
   await page.reload();
   await expect(page.getByRole("button", { name: "Retirer ma réaction : Bravo" })).toBeVisible();
   await expect(page.getByTestId("reactions-count")).toHaveText("1");
+  await expect(page.getByRole("img", { name: "Réactions : Bravo" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Commentaires : 2" })).toBeVisible();
 });
 
@@ -286,7 +288,7 @@ test("accueil, menu en cartes, enregistrement et notifications", async ({ page }
   const post = page.getByRole("article").filter({ hasText: text });
   await post.getByRole("button", { name: "Enregistrer" }).click();
   await expect(post.getByRole("button", { name: "Enregistrer", pressed: true })).toBeEnabled();
-  await post.getByRole("button", { name: "J'adore" }).click();
+  await post.getByRole("button", { name: "J'aime" }).click();
   await expect(post.getByRole("button", { name: /Retirer ma réaction/ })).toBeEnabled();
   await page.getByRole("link", { name: "Menu", exact: true }).click();
   await expect(page.getByRole("region", { name: "Vos raccourcis" }).getByRole("link", { name: "awa Test" })).toBeVisible();

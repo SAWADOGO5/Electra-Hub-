@@ -101,6 +101,16 @@ describe("visibilité des publications", () => {
 });
 
 describe("interactions", () => {
+  it("donne le détail des réactions, seulement à qui voit la publication", async () => {
+    const post = await createPost(awa, "détail", "followers");
+    await admin.from("reactions").insert([
+      { post_id: post, user_id: awa.id, type: "fire" },
+      { post_id: post, user_id: issa.id, type: "like" },
+    ]);
+    const counts = async (m: Member) => (await m.db.from("posts").select("reaction_counts").eq("id", post)).data;
+    expect(await counts(awa)).toEqual([{ reaction_counts: { fire: 1, like: 1 } }]);
+    expect(await counts(issa)).toEqual([]);
+  });
   it("tient les compteurs à jour et limite à une réaction par membre", async () => {
     const post = await createPost(awa, "compteurs");
     await issa.db.from("reactions").insert({ post_id: post, user_id: issa.id, type: "love" });

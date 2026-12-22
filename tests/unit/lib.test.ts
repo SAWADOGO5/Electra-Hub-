@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { friendlyError } from "@/lib/errors";
 import { countries, timeAgo } from "@/lib/locale";
-import { ageOn, onboardingSchema, postSchema, safePath, usernameSchema } from "@/lib/validation";
+import { REACTIONS, topReactions, withMine } from "@/components/posts/reactions";
+import { ageOn, onboardingSchema, postSchema, reactionSchema, safePath, usernameSchema } from "@/lib/validation";
 
 describe("validation", () => {
   it("noms d'utilisateur", () => {
@@ -38,5 +39,17 @@ describe("affichage", () => {
   it("pays traduits", () => expect(countries().find((c) => c.code === "BF")?.label).toBe("Burkina Faso"));
   it("n'expose jamais une erreur technique", () => {
     expect(friendlyError({ message: 'relation "x" does not exist', code: "42P01" })).toMatch(/^Une erreur est survenue/);
+  });
+});
+
+describe("réactions", () => {
+  it("connaît exactement les mêmes que la validation", () => {
+    expect(REACTIONS.map((r) => r.type).sort()).toEqual([...reactionSchema.options].sort());
+  });
+  it("met à jour les totaux et classe les plus données", () => {
+    const counts = withMine({ love: 2, fire: 3, sad: 1 }, "sad", "love");
+    expect(counts).toEqual({ love: 3, fire: 3, sad: 0 });
+    expect(topReactions(counts).map((r) => r.type)).toEqual(["love", "fire"]);
+    expect(topReactions(withMine({}, null, null))).toEqual([]);
   });
 });

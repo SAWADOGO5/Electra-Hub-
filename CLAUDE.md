@@ -12,6 +12,7 @@
 - Une fonction appelée par un composant serveur ne doit pas vivre dans un fichier `"use client"` (voir `button-class.ts`).
 - Nouvelle donnée collectée ou nouveau prestataire : mettre à jour `/confidentialite` et la date dans `components/legal/legal.tsx`.
 - Couleurs : utiliser les jetons (`text-muted`, `bg-surface`…) ; la classe `.sheet` porte le thème ivoire.
+- Couleurs variées : les pierres de `components/ui/gems.ts`. Badge vérifié toujours vert (`VerifiedBadge`). Réactions : `components/posts/reactions.ts`, `lib/validation.ts` et le type PostgreSQL doivent rester identiques.
 
 ## Base de données
 - La sécurité est dans PostgreSQL (`supabase/migrations`), pas dans l'écran. Toute table : RLS + droits explicites + test dans `tests/integration`.

@@ -78,7 +78,7 @@ export function Navigation({ username, reports, ...counts }: Props) {
                   <Icon className={main ? "size-5" : "size-6"} strokeWidth={active || main ? 2.25 : 1.6} aria-hidden />
                   {badge ? (
                     <span
-                      className="absolute -right-2.5 -top-1.5 grid h-[1.1rem] min-w-[1.1rem] place-items-center rounded-full bg-gold px-1 text-[0.65rem] font-bold leading-none text-night"
+                      className="absolute -right-2.5 -top-1.5 grid h-[1.1rem] min-w-[1.1rem] place-items-center rounded-full bg-ruby px-1 text-[0.65rem] font-bold leading-none text-night"
                       aria-hidden
                     >
                       {badge > 99 ? "99+" : badge}

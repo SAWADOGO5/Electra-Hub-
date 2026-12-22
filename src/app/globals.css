@@ -18,6 +18,12 @@
   --muted: #a89f8f;
   --accent: #dcc291;
   --danger: #f0907f;
+  --emerald: #4fd19c;
+  --sapphire: #86b3ff;
+  --ruby: #ff8a9a;
+  --amethyst: #c6a5f7;
+  --amber: #f2b35c;
+  --turquoise: #62d2d8;
 }
 
 /* S'applique aux surfaces de lecture seulement (voir la classe .sheet). */
@@ -29,6 +35,12 @@
   --muted: #675f50;
   --accent: #765618;
   --danger: #a5321f;
+  --emerald: #0e6b45;
+  --sapphire: #1f4fa3;
+  --ruby: #a3243f;
+  --amethyst: #67389f;
+  --amber: #854c00;
+  --turquoise: #0c6370;
 }
 
 @theme inline {
@@ -42,6 +54,12 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-danger: var(--danger);
+  --color-emerald: var(--emerald);
+  --color-sapphire: var(--sapphire);
+  --color-ruby: var(--ruby);
+  --color-amethyst: var(--amethyst);
+  --color-amber: var(--amber);
+  --color-turquoise: var(--turquoise);
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-title), var(--font-body), sans-serif;
   --ease-velora: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -120,6 +138,17 @@
 }
 @utility animate-rise {
   animation: rise 0.35s var(--ease-velora) both;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.3);
+  }
+}
+@utility animate-pop {
+  animation: pop 0.35s var(--ease-velora) both;
 }
 @utility animate-trace {
   stroke-dasharray: 1;

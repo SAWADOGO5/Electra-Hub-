@@ -50,8 +50,12 @@ Sans cette étape, les liens reçus par e-mail mènent au mauvais endroit.
 
 ## Étape 5 : avant d'inviter d'autres personnes
 
-1. **E-mails** : achetez un nom de domaine, créez un compte chez Brevo ou Resend, puis Supabase → **Authentication** →
-   **Emails** → **SMTP Settings**.
+1. **E-mails** : Supabase → **Authentication** → **Emails** → **SMTP Settings** → **Enable custom SMTP**.
+   - *Petit essai, sans nom de domaine* : une adresse Gmail réservée à VELORA, validation en deux étapes activée, puis un
+     « mot de passe d'application ». Host `smtp.gmail.com`, port `465`, username = l'adresse Gmail complète.
+   - *Lancement* : un nom de domaine et un service comme Brevo ou Resend.
+   - Le mot de passe se colle uniquement dans Supabase. Supabase limite d'abord à 30 e-mails par heure (**Rate Limits**).
+   - Ajoutez ensuite ce prestataire à la page `/confidentialite`.
 2. Dans **Emails → Templates**, collez `supabase/templates/confirmation.html` dans « Confirm signup » et
    `supabase/templates/recovery.html` dans « Reset password ». Les liens marcheront alors sur n'importe quel appareil.
 3. **Authentication** → **Sign In / Providers** → **Email** : longueur minimale du mot de passe à **10**.

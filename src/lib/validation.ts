@@ -69,7 +69,7 @@ export const commentSchema = z.object({
   parent_id: z.uuid().nullable(),
   body: z.string().trim().min(1, "Écrivez votre commentaire.").max(LIMITS.comment, "2 000 caractères maximum."),
 });
-export const reactionSchema = z.enum(["love", "bravo", "laugh", "wow", "sad"]);
+export const reactionSchema = z.enum(["like", "love", "care", "fire", "bravo", "party", "laugh", "wow", "thanks", "support", "sad", "angry"]);
 const reasonSchema = z.enum(Object.keys(REASONS) as [Reason, ...Reason[]]);
 export const reportSchema = z.object({
   target: z.enum(["post_id", "comment_id", "profile_id"]),

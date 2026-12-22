@@ -2,7 +2,19 @@ import type { LogAction, Reason, TargetKind } from "@/lib/moderation";
 import type { AdStatus, Category } from "@/lib/promotion";
 
 export type Visibility = "public" | "followers" | "private";
-export type ReactionType = "love" | "bravo" | "laugh" | "wow" | "sad";
+export type ReactionType = 
+  | "like"
+  | "love"
+  | "care"
+  | "fire"
+  | "bravo"
+  | "party"
+  | "laugh"
+  | "wow"
+  | "thanks"
+  | "support"
+  | "sad"
+  | "angry";
 
 export type Profile = {
   id: string;
@@ -43,6 +55,7 @@ export type Post = {
   author: Person;
   media: Media[];
   my_reaction: ReactionType | null;
+  reaction_counts: Partial<Record<ReactionType, number>>;
   is_saved: boolean;
 };
 

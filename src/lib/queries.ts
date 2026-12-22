@@ -5,7 +5,7 @@ import type { AdminRequests, Comment, Cursor, Moderation, MyAd, Notification, Pe
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
-const POST = `id,body,visibility,reactions_count,comments_count,created_at,removed_at,author:profiles!posts_author_id_fkey(${PERSON}),media:post_media(path,width,height,alt,position),my_reaction,is_saved`;
+const POST = `id,body,visibility,reactions_count,comments_count,created_at,removed_at,author:profiles!posts_author_id_fkey(${PERSON}),media:post_media(path,width,height,alt,position),my_reaction,reaction_counts,is_saved`;
 
 const toPost = (row: Post): Post => ({ ...row, media: [...row.media].sort((a, b) => a.position - b.position) });
 

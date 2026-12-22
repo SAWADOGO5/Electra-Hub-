@@ -1,23 +1,24 @@
 "use client";
 
-import { Bookmark, MessageCircle, Plus } from "lucide-react";
+import { Bookmark, MessageCircle, SmilePlus, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { react, savePost } from "@/actions/posts";
 import { formatCount } from "@/lib/locale";
 import type { Post, ReactionType } from "@/lib/types";
-import { REACTIONS } from "./reactions";
+import { REACTIONS, topReactions, withMine } from "./reactions";
 
 const pill = "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm transition-colors hover:bg-raised";
 
-export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count" | "comments_count" | "my_reaction" | "is_saved"> }) {
+export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count" | "comments_count" | "my_reaction" | "reaction_counts" | "is_saved"> }) {
   const [mine, setMine] = useState(post.my_reaction);
   const [saved, setSaved] = useState(post.is_saved);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const count = post.reactions_count + Number(mine !== null) - Number(post.my_reaction !== null);
-  const current = REACTIONS.find((r) => r.type === (mine ?? "love"))!;
+  const current = REACTIONS.find((r) => r.type === mine);
+  const top = topReactions(withMine(post.reaction_counts, post.my_reaction, mine));
 
   // Affichage immédiat, puis retour en arrière si le serveur refuse.
   async function choose(type: ReactionType) {
@@ -49,26 +50,44 @@ export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count
 
   return (
     <div className="px-2 pb-2">
+      {count > 0 && (
+        <p className="flex items-center gap-2 px-3 pt-1 text-sm text-muted">
+          <span role="img" aria-label={`Réactions : ${top.map((r) => r.label).join(", ")}`} className="flex -space-x-1">
+            {top.map((r) => (
+              <span key={r.type} className="grid size-6 place-items-center rounded-full bg-raised text-[0.95rem] leading-none ring-2 ring-surface">
+                {r.emoji}
+              </span>
+            ))}
+          </span>
+          <span data-testid="reactions-count">{formatCount(count)}</span>
+        </p>
+      )}
       <div className="flex items-center">
         <button
           type="button"
           disabled={busy}
           aria-pressed={mine !== null}
-          aria-label={mine ? `Retirer ma réaction : ${current.label}` : "J'adore"}
-          onClick={() => choose(mine ?? "love")}
-          className={`${pill} ${mine ? "text-accent" : "text-muted"}`}
+          aria-label={current ? `Retirer ma réaction : ${current.label}` : "J'aime"}
+          onClick={() => choose(mine ?? "like")}
+          className={`${pill} font-semibold ${current?.color ?? "text-muted"}`}
         >
-          <current.Icon className="size-5" fill={mine === "love" ? "currentColor" : "none"} aria-hidden />
-          <span data-testid="reactions-count">{formatCount(count)}</span>
+          {current ? (
+            <span key={current.type} className="animate-pop text-xl leading-none" aria-hidden>
+              {current.emoji}
+            </span>
+          ) : (
+            <ThumbsUp className="size-5" aria-hidden />
+          )}
+          {current?.label ?? "J'aime"}
         </button>
         <button
           type="button"
           aria-expanded={open}
           aria-label="Choisir une réaction"
           onClick={() => setOpen(!open)}
-          className={`${pill} -ml-2 text-muted`}
+          className={`${pill} -ml-2 ${open ? "text-accent" : "text-muted"}`}
         >
-          <Plus className={`size-4 transition-transform ${open ? "rotate-45" : ""}`} aria-hidden />
+          <SmilePlus className="size-5" aria-hidden />
         </button>
         <Link href={`/publication/${post.id}`} aria-label={`Commentaires : ${post.comments_count}`} className={`${pill} text-muted`}>
           <MessageCircle className="size-5" aria-hidden />
@@ -86,16 +105,18 @@ export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count
         </button>
       </div>
       {open && (
-        <div className="animate-rise flex flex-wrap gap-1 pt-1">
-          {REACTIONS.map(({ type, label, Icon }) => (
+        <div className="animate-rise grid grid-cols-4 gap-1 rounded-2xl border border-line bg-raised p-2 sm:grid-cols-6">
+          {REACTIONS.map(({ type, label, emoji, color }) => (
             <button
               key={type}
               type="button"
               aria-pressed={mine === type}
               onClick={() => choose(type)}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm ${mine === type ? "border-accent text-accent" : "border-line"}`}
+              className={`group flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl text-[0.7rem] ${mine === type ? `bg-surface font-semibold ${color}` : "text-muted hover:bg-surface"}`}
             >
-              <Icon className="size-4" aria-hidden />
+              <span className="text-[1.7rem] leading-none transition-transform duration-200 group-hover:scale-125 group-active:scale-125" aria-hidden>
+                {emoji}
+              </span>
               {label}
             </button>
           ))}

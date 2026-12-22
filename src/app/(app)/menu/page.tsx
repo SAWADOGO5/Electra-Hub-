@@ -1,13 +1,16 @@
-import { BadgeCheck, Bell, Bookmark, Megaphone, Search, Settings, ShieldCheck, SquarePen, UserRoundPlus, Users } from "lucide-react";
+import { BadgeCheck, Bell, Bookmark, Megaphone, Search, Settings, ShieldCheck, SquarePen, UserRoundPlus, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/actions/auth";
 import { LegalLinks } from "@/components/legal/legal";
 import { Avatar, PersonName } from "@/components/profile/avatar";
+import { GEMS, type Gem } from "@/components/ui/gems";
 import { SubmitButton } from "@/components/ui/button";
 import { countFollowRequests, countNotifications, countReports, getFollowing } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 export const metadata = { title: "Menu" };
+
+type Card = { href: string; label: string; Icon: LucideIcon; gem: Gem; count?: number | null };
 
 export default async function MenuPage() {
   const me = await requireMember();
@@ -18,17 +21,17 @@ export default async function MenuPage() {
     me.role ? countReports() : 0,
   ]);
   // Uniquement des fonctions qui marchent : ajouter une carte quand la page existe.
-  const cards = [
-    { href: "/fil?vue=abonnements", label: "Abonnements", Icon: Users },
-    { href: "/recherche", label: "Trouver des personnes", Icon: Search },
-    { href: "/enregistrements", label: "Enregistrements", Icon: Bookmark },
-    { href: "/notifications", label: "Notifications", Icon: Bell, count: unread },
-    { href: "/demandes", label: "Demandes", Icon: UserRoundPlus, count: requests },
-    { href: "/publier", label: "Nouvelle publication", Icon: SquarePen },
-    { href: "/promouvoir", label: "Publicités", Icon: Megaphone },
-    { href: "/verification", label: me.is_verified ? "Compte vérifié" : "Vérification", Icon: BadgeCheck },
-    ...(me.role ? [{ href: "/moderation", label: "Modération", Icon: ShieldCheck, count: reports }] : []),
-    { href: "/parametres", label: "Paramètres", Icon: Settings },
+  const cards: Card[] = [
+    { href: "/fil?vue=abonnements", label: "Abonnements", Icon: Users, gem: "sapphire" },
+    { href: "/recherche", label: "Trouver des personnes", Icon: Search, gem: "turquoise" },
+    { href: "/enregistrements", label: "Enregistrements", Icon: Bookmark, gem: "amber" },
+    { href: "/notifications", label: "Notifications", Icon: Bell, gem: "ruby", count: unread },
+    { href: "/demandes", label: "Demandes", Icon: UserRoundPlus, gem: "amethyst", count: requests },
+    { href: "/publier", label: "Nouvelle publication", Icon: SquarePen, gem: "gold" },
+    { href: "/promouvoir", label: "Publicités", Icon: Megaphone, gem: "ruby" },
+    { href: "/verification", label: me.is_verified ? "Compte vérifié" : "Vérification", Icon: BadgeCheck, gem: "emerald" },
+    ...(me.role ? [{ href: "/moderation", label: "Modération", Icon: ShieldCheck, gem: "sapphire", count: reports } satisfies Card] : []),
+    { href: "/parametres", label: "Paramètres", Icon: Settings, gem: "turquoise" },
   ];
   return (
     <div className="space-y-6">
@@ -61,13 +64,15 @@ export default async function MenuPage() {
 
       <nav aria-label="Toutes les fonctions">
         <ul className="grid grid-cols-2 gap-3">
-          {cards.map(({ href, label, Icon, count }) => (
+          {cards.map(({ href, label, Icon, gem, count }) => (
             <li key={href}>
               <Link href={href} className="sheet flex h-full min-h-28 flex-col justify-between gap-3 p-4 transition-colors hover:border-accent">
                 <span className="flex items-center justify-between">
-                  <Icon className="size-6 text-accent" strokeWidth={1.5} aria-hidden />
+                  <span className={`grid size-11 place-items-center rounded-2xl border ${GEMS[gem]}`}>
+                    <Icon className="size-6" strokeWidth={1.6} aria-hidden />
+                  </span>
                   {count ? (
-                    <span className="grid min-w-6 place-items-center rounded-full bg-gold px-1.5 text-sm font-semibold text-night">{count}</span>
+                    <span className="grid min-w-6 place-items-center rounded-full bg-ruby px-1.5 text-sm font-semibold text-surface">{count}</span>
                   ) : null}
                 </span>
                 <span className="leading-tight">{label}</span>

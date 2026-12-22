@@ -1,5 +1,5 @@
-import { BadgeCheck } from "lucide-react";
 import { VerificationForm } from "@/components/promotion/forms";
+import { VerifiedBadge } from "@/components/profile/avatar";
 import { getLastVerification } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
@@ -12,7 +12,7 @@ export default async function VerificationPage() {
     <div className="space-y-4">
       <h1 className="px-1 font-display text-2xl font-light">Vérification</h1>
       <section className="sheet space-y-5 p-4 sm:p-6">
-        <BadgeCheck className="size-10 text-accent" strokeWidth={1.4} aria-hidden />
+        <VerifiedBadge className="size-14" />
         {me.is_verified ? (
           <>
             <h2 className="font-display text-xl">Votre compte est vérifié</h2>
@@ -29,7 +29,7 @@ export default async function VerificationPage() {
         ) : (
           <>
             <p>
-              Le badge doré indique que nous avons vérifié qui se trouve derrière un compte. Il est gratuit pendant la phase d&apos;essai et ne donne
+              Le badge vert indique que nous avons vérifié qui se trouve derrière un compte. Il est gratuit pendant la phase d&apos;essai et ne donne
               pas d&apos;autre avantage.
             </p>
             {last?.status === "refused" && (

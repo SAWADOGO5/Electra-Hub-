@@ -1,10 +1,11 @@
 "use client";
 
-import { BadgeCheck, Megaphone } from "lucide-react";
+import { Heart, Megaphone, MessageCircle, UserRoundCheck, UserRoundPlus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { markNotificationsRead } from "@/actions/notifications";
-import { Avatar } from "@/components/profile/avatar";
+import { Avatar, VerifiedBadge } from "@/components/profile/avatar";
+import { GEMS, type Gem } from "@/components/ui/gems";
 import { timeAgo } from "@/lib/locale";
 import type { Notification } from "@/lib/types";
 
@@ -22,6 +23,27 @@ const TEXT: Record<Notification["type"], string> = {
   sponsor_refused: "Votre demande de publicité a été refusée.",
   sponsor_stopped: "Votre publicité a été arrêtée.",
 };
+
+const MARK: Partial<Record<Notification["type"], [LucideIcon, Gem]>> = {
+  follow: [UserRoundPlus, "sapphire"],
+  follow_request: [UserRoundPlus, "amethyst"],
+  follow_accepted: [UserRoundCheck, "emerald"],
+  reaction: [Heart, "ruby"],
+  comment: [MessageCircle, "turquoise"],
+  reply: [MessageCircle, "amber"],
+};
+function Mark({ type }: { type: Notification["type"] }) {
+  const mark = MARK[type];
+  if (!mark) return null;
+  const [Icon, gem] = mark;
+  return (
+    <span className="absolute -bottom-1 -right-1 rounded-full bg-surface" aria-hidden>
+      <span className={`grid size-6 place-items-center rounded-full border ${GEMS[gem]}`}>
+        <Icon className="size-3.5" strokeWidth={2} />
+      </span>
+    </span>
+  );
+}
 
 const isAd = (n: Notification) => n.type.startsWith("sponsor");
 const target = (n: Notification) =>
@@ -43,10 +65,13 @@ export function NotificationList({ items }: { items: Notification[] }) {
           <li key={n.id}>
             <Link href={target(n)} className={`flex gap-3 px-4 py-3 ${isNew ? "bg-raised" : ""}`}>
               {n.actor ? (
-                <Avatar person={n.actor} />
+                <span className="relative size-11 shrink-0">
+                  <Avatar person={n.actor} />
+                  <Mark type={n.type} />
+                </span>
               ) : (
-                <span className="grid size-11 shrink-0 place-items-center rounded-full border border-accent text-accent" aria-hidden>
-                  {isAd(n) ? <Megaphone className="size-5" strokeWidth={1.6} /> : <BadgeCheck className="size-6" strokeWidth={1.6} />}
+                <span className={`grid size-11 shrink-0 place-items-center rounded-full border ${isAd(n) ? GEMS.amber : GEMS.emerald}`} aria-hidden>
+                  {isAd(n) ? <Megaphone className="size-5" strokeWidth={1.6} /> : <VerifiedBadge className="size-6" />}
                 </span>
               )}
               <span className="min-w-0 flex-1">
