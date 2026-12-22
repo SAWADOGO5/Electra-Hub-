@@ -423,3 +423,42 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Enregistré : les publicités sont gratuites.")).toBeVisible();
 });
+
+test("sons : réaction, commentaire, notification, et réglage pour les couper", async ({ page }) => {
+  // Note les fréquences jouées : un essai automatique n'a pas d'oreilles.
+  await page.addInitScript(() => {
+    const played: number[] = [];
+    Object.assign(window, { played });
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      played.push(Math.round(this.frequency.value));
+      start.call(this, when);
+    };
+  });
+  const played = () => page.evaluate(() => (window as unknown as { played: number[] }).played.splice(0));
+  const [awa, issa] = await Promise.all([createMember("awa"), createMember("issa")]);
+  const id = await createPost(awa, `Musique ${randomUUID()}`);
+  await page.clock.install();
+  await signIn(page, issa);
+  await page.goto(`/publication/${id}`);
+  await page.getByRole("button", { name: "J'aime" }).click();
+  await expect.poll(played).toEqual([587, 2348, 880, 3520]);
+  await page.getByRole("button", { name: /Retirer ma réaction/ }).click();
+  await expect(page.getByRole("button", { name: "J'aime", exact: true })).toBeEnabled();
+  expect(await played()).toEqual([]);
+  await page.getByLabel("Votre commentaire").fill("Bravo !");
+  await page.getByRole("button", { name: "Envoyer" }).click();
+  await expect.poll(played).toEqual([659, 2636, 494, 1976]);
+
+  await awa.db.from("follows").insert({ follower_id: awa.id, following_id: issa.id });
+  await page.clock.fastForward(75_000);
+  await expect(page.getByRole("link", { name: "Notifications (1 en attente)" })).toBeVisible();
+  await expect.poll(played).toEqual([587, 2348, 740, 2960, 988, 3952]);
+
+  await page.goto("/parametres");
+  await page.getByLabel("Sons").uncheck();
+  await page.goto(`/publication/${id}`);
+  await page.getByRole("button", { name: "J'aime" }).click();
+  await expect(page.getByRole("button", { name: /Retirer ma réaction/ })).toBeEnabled();
+  expect(await played()).toEqual([]);
+});

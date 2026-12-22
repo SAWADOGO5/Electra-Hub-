@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState, useTransition, useActionState } from "react";
+import { useActionState, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { deleteAccount, setAdsByCountry, setPrivacy, setProfileImage, setTheme, updateProfile } from "@/actions/profile";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { Field, Notice, Select, TextArea } from "@/components/ui/field";
+import { playSound, setSounds, soundsOn, watchSounds } from "@/lib/sounds";
 import type { ActionState, Profile } from "@/lib/types";
 import { uploadImage } from "@/lib/upload";
 import { LIMITS } from "@/lib/validation";
@@ -99,6 +100,7 @@ function Toggle({ label, hint, checked, onChange, disabled }: { label: string; h
 export function Preferences({ isPrivate, adsByCountry, theme }: { isPrivate: boolean; adsByCountry: boolean; theme: "nuit" | "ivoire" }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
+  const sounds = useSyncExternalStore(watchSounds, soundsOn, () => true);
   return (
     <div className="space-y-5">
       <Toggle
@@ -131,6 +133,16 @@ export function Preferences({ isPrivate, adsByCountry, theme }: { isPrivate: boo
         checked={theme === "ivoire"}
         disabled={pending}
         onChange={(on) => start(() => setTheme(on ? "ivoire" : "nuit"))}
+      />
+      <Toggle
+        label="Sons"
+        hint="Un petit son confirme vos réactions et vos commentaires, et signale une notification. Réglage de cet appareil."
+        checked={sounds}
+        disabled={false}
+        onChange={(on) => {
+          setSounds(on);
+          if (on) void playSound("notification");
+        }}
       />
       {error && <Notice>{error}</Notice>}
     </div>

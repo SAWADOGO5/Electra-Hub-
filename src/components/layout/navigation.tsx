@@ -6,14 +6,15 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getBadges } from "@/actions/notifications";
 import { Wordmark } from "@/components/ui/brand";
+import { playSound, unlockSounds } from "@/lib/sounds";
 
 type Props = { username: string; requests: number; unread: number; reports: number | null };
 
 const REFRESH_EVERY = 60_000;
 
 /**
- * Relit les pastilles au changement de page ou au retour sur l'application,
- * au plus une fois par minute : aucune donnée mobile n'est consommée en veille.
+ * Relit les pastilles au plus une fois par minute, tant que l'application est
+ * à l'écran : aucune donnée mobile n'est consommée en veille.
  */
 function useBadges(requests: number, unread: number) {
   const pathname = usePathname();
@@ -31,16 +32,39 @@ function useBadges(requests: number, unread: number) {
     };
     refresh();
     document.addEventListener("visibilitychange", refresh);
-    return () => document.removeEventListener("visibilitychange", refresh);
+    const timer = setInterval(refresh, 10_000);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [pathname, base]);
   // Une valeur plus récente envoyée par le serveur l'emporte.
   return live.base === base ? live : { requests, unread };
+}
+
+/** Un son quand une notification arrive pendant que l'application est ouverte. */
+function useNotificationSound(unread: number) {
+  const before = useRef(unread);
+  useEffect(() => {
+    if (unread > before.current) void playSound("notification");
+    before.current = unread;
+  }, [unread]);
+  useEffect(() => {
+    const unlock = () => void unlockSounds();
+    document.addEventListener("click", unlock, true);
+    document.addEventListener("keydown", unlock, true);
+    return () => {
+      document.removeEventListener("click", unlock, true);
+      document.removeEventListener("keydown", unlock, true);
+    };
+  }, []);
 }
 
 /** Barre inférieure sur téléphone, colonne latérale sur ordinateur. */
 export function Navigation({ username, reports, ...counts }: Props) {
   const pathname = usePathname();
   const { requests, unread } = useBadges(counts.requests, counts.unread);
+  useNotificationSound(unread);
   const items = [
     { href: "/fil", label: "Accueil", Icon: House },
     { href: "/demandes", label: "Demandes", Icon: UserRoundPlus, badge: requests },

@@ -7,6 +7,7 @@ import { Avatar, PersonName } from "@/components/profile/avatar";
 import { SubmitButton } from "@/components/ui/button";
 import { Notice } from "@/components/ui/field";
 import { timeAgo } from "@/lib/locale";
+import { playSound } from "@/lib/sounds";
 import type { ActionState, Comment } from "@/lib/types";
 import { LIMITS } from "@/lib/validation";
 import { ItemMenu } from "./post-menu";
@@ -18,6 +19,7 @@ function CommentForm({ postId, parentId, onDone }: { postId: string; parentId?: 
   const [state, action] = useActionState(async (previous: ActionState, form: FormData) => {
     const result = await addComment(previous, form).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
     if (result.ok) {
+      void playSound("comment");
       setText("");
       onDone?.();
     }

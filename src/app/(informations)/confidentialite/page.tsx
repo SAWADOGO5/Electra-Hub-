@@ -67,7 +67,7 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
       <LegalSection title="Cookies">
-        <p>Deux cookies seulement : l&apos;un garde votre connexion, l&apos;autre retient votre thème. Aucun ne vous suit sur d&apos;autres sites.</p>
+        <p>Deux cookies seulement : l&apos;un garde votre connexion, l&apos;autre retient votre thème. Aucun ne vous suit sur d&apos;autres sites. Votre choix pour les sons reste seulement sur votre appareil.</p>
       </LegalSection>
       <LegalSection title="Combien de temps">
         <p>

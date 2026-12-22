@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { react, savePost } from "@/actions/posts";
 import { formatCount } from "@/lib/locale";
+import { playSound } from "@/lib/sounds";
 import type { Post, ReactionType } from "@/lib/types";
 import { REACTIONS, topReactions, withMine } from "./reactions";
 
@@ -33,6 +34,8 @@ export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count
     if (!result.ok) {
       setMine(before);
       setError(result.message ?? "");
+    } else if (next) {
+      void playSound("reaction"); // après la réponse du serveur : le son confirme l'enregistrement
     }
   }
 
