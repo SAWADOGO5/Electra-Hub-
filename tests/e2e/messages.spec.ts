@@ -48,6 +48,46 @@ test("messages : demande, acceptation, réception sans recharger, photo, suppres
   await other.close();
 });
 
+test("message vocal : annuler, envoyer, écouter, micro refusé", async ({ page, browser }) => {
+  test.setTimeout(45_000);
+  const [awa, issa] = await Promise.all([createMember("awa"), createMember("issa")]);
+  await issa.db.from("follows").insert({ follower_id: issa.id, following_id: awa.id });
+  await page.context().grantPermissions(["microphone"]);
+  await signIn(page, awa, `/messages/${issa.username}`);
+  const micro = page.getByRole("button", { name: "Enregistrer un message vocal" });
+  await micro.click();
+  await expect(page.getByText("0:01 / 3:00")).toBeVisible();
+  await page.getByRole("button", { name: "Annuler l'enregistrement" }).click();
+  await expect(micro).toBeVisible();
+  await micro.click();
+  await expect(page.getByText("0:02 / 3:00")).toBeVisible();
+  await page.getByRole("button", { name: "Envoyer le message vocal" }).click();
+  await expect(page.getByRole("listitem").getByRole("button", { name: /^Écouter le message vocal/ })).toBeVisible();
+
+  const other = await browser.newContext({ permissions: [] });
+  const phone = await other.newPage();
+  await signIn(phone, issa, "/messages");
+  await phone.getByText("Message vocal").click();
+  await phone.getByRole("button", { name: /^Écouter le message vocal/ }).click();
+  const sound = phone.locator("audio");
+  await expect.poll(() => sound.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0.5);
+  await expect(phone.getByRole("button", { name: /^Écouter le message vocal/ })).toBeVisible(); // terminé
+  // Lecture par morceaux, exigée par les iPhone.
+  const src = await sound.getAttribute("src");
+  const part = await phone.evaluate(async (url) => {
+    const r = await fetch(url, { headers: { Range: "bytes=0-1" }, cache: "no-store" });
+    return [r.status, (await r.arrayBuffer()).byteLength, r.headers.get("content-type")];
+  }, src!);
+  expect(part).toEqual([206, 2, "audio/webm"]);
+
+  await phone.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("", "NotAllowedError"));
+  });
+  await phone.getByRole("button", { name: "Enregistrer un message vocal" }).click();
+  await expect(phone.getByText("Le micro est bloqué.", { exact: false })).toBeVisible();
+  await other.close();
+});
+
 test("parrainage : lien, inscription, jour offert", async ({ page, browser }) => {
   const awa = await createMember("awa");
   await signIn(page, awa, "/parrainage");

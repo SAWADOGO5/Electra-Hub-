@@ -46,13 +46,14 @@ export default function PrivacyPage() {
       </LegalSection>
       <LegalSection title="Messages privés">
         <ul>
-          <li>Les autres membres ne peuvent pas lire vos conversations. Seule la personne à qui vous écrivez voit vos messages et vos photos.</li>
+          <li>Les autres membres ne peuvent pas lire vos conversations. Seule la personne à qui vous écrivez voit vos messages, vos photos et vos messages vocaux.</li>
           <li>
             Ils ne sont pas chiffrés de bout en bout : la personne qui administre la base de données peut techniquement y accéder. N&apos;écrivez
             pas de mot de passe ni de code secret.
           </li>
           <li>Si une personne signale votre message, l&apos;équipe de modération voit ce message, et non le reste de la conversation.</li>
           <li>Votre correspondant voit la mention « Lu » quand vous avez ouvert son message. Une demande que vous n&apos;avez pas acceptée ne la montre pas.</li>
+          <li>Le micro s&apos;ouvre seulement quand vous touchez son bouton, et se coupe dès la fin de l&apos;enregistrement. Rien n&apos;est envoyé avant votre accord.</li>
           <li>Supprimer un message l&apos;efface pour vous deux. Votre correspondant a pu le lire ou en garder une copie avant.</li>
           <li>Si vous supprimez votre compte, vos conversations sont effacées pour les deux personnes.</li>
         </ul>
@@ -117,7 +118,7 @@ export default function PrivacyPage() {
           Exception : la trace d&apos;un paiement (montant, opérateur, numéro de transaction, date) est gardée pour la comptabilité, sans votre
           nom.
         </p>
-        <p>Une photo déjà vue peut rester jusqu&apos;à sept jours dans la mémoire du téléphone de la personne qui l&apos;a vue.</p>
+        <p>Une photo déjà vue ou un message vocal déjà écouté peut rester jusqu&apos;à sept jours dans la mémoire du téléphone de la personne qui l&apos;a reçu.</p>
       </LegalSection>
       <LegalSection title="Vos droits">
         <p>Tout se trouve dans Paramètres :</p>

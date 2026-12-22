@@ -1,20 +1,22 @@
 "use client";
 
-import { ImagePlus, SendHorizontal } from "lucide-react";
+import { ImagePlus, Mic, SendHorizontal, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { answerMessageRequest, deleteMessage, loadOlderMessages, sendMessage } from "@/actions/messages";
 import { REFRESH_BADGES } from "@/components/layout/navigation";
+import { clock, VoicePlayer } from "@/components/messages/voice-player";
 import { ItemMenu } from "@/components/posts/post-menu";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/field";
 import { WithLinks } from "@/components/ui/with-links";
-import { messageImageUrl } from "@/lib/media";
+import { messageMediaUrl } from "@/lib/media";
 import { playSound } from "@/lib/sounds";
 import { createClient } from "@/lib/supabase/client";
 import type { ConversationState, Message, Person } from "@/lib/types";
 import { uploadImage } from "@/lib/upload";
 import { LIMITS, MESSAGES_PAGE } from "@/lib/validation";
+import { uploadVoice, useRecorder, type Voice } from "@/lib/voice";
 
 const time = (iso: string) => Date.parse(iso);
 const merge = (a: Message[], b: Message[]) =>
@@ -48,9 +50,21 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
   const [error, setError] = useState("");
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null);
+  const [voice, setVoice] = useState<Voice | null>(null);
+  const sendOnStop = useRef(false);
   const picker = useRef<HTMLInputElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const onDevice = useOnDevice();
+
+  const recorder = useRecorder((recorded) => {
+    setVoice(recorded);
+    if (sendOnStop.current) void send(recorded);
+  });
+  const recording = recorder.seconds !== null;
+  const isRecording = useRef(false);
+  useEffect(() => {
+    isRecording.current = recording;
+  }, [recording]);
 
   // --- Nouveautés : lues directement dans la base, avec les droits du membre. ---
   const supabase = useMemo(() => createClient(), []);
@@ -69,7 +83,7 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
     const before = new Map(known.current.map((m) => [m.id, m.updated_at]));
     const changed = news.messages.filter((m) => before.get(m.id) !== m.updated_at);
     if (!changed.length) return false;
-    if (changed.some((m) => m.author_id !== me && !before.has(m.id))) void playSound("message");
+    if (changed.some((m) => m.author_id !== me && !before.has(m.id)) && !isRecording.current) void playSound("message");
     setMessages((current) => merge(current, changed));
     return true;
   }, [id, me, supabase]);
@@ -139,25 +153,43 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
     setPhoto(file?.type.startsWith("image/") ? { file, preview: URL.createObjectURL(file) } : null);
   }
 
-  async function send() {
-    if (busy || (!text.trim() && !photo)) return;
+  function dropVoice() {
+    if (voice) URL.revokeObjectURL(voice.url);
+    setVoice(null);
+  }
+
+  async function record() {
+    setError("");
+    sendOnStop.current = false;
+    const problem = await recorder.start();
+    if (problem) setError(problem);
+  }
+
+  /** Un message vocal part seul ; un texte peut accompagner une photo. */
+  async function send(spoken: Voice | null = voice) {
+    if (busy || (!text.trim() && !photo && !spoken)) return;
     setBusy("send");
     setError("");
     try {
-      const media = photo ? await uploadImage("message-media", me, photo.file, 1600) : null;
-      const result = await sendMessage({ to: person.id, body: text, media });
+      const media = spoken ? await uploadVoice(me, spoken) : photo ? await uploadImage("message-media", me, photo.file, 1600) : null;
+      const result = await sendMessage({ to: person.id, body: spoken ? "" : text, media });
       if (result.ok && result.sent) {
         const { sent } = result;
         setMessages((current) => merge(current, [sent]));
         setId(sent.conversation_id);
-        setText("");
-        pick(undefined);
+        if (spoken) {
+          URL.revokeObjectURL(spoken.url);
+          setVoice(null);
+        } else {
+          setText("");
+          pick(undefined);
+        }
         setRequest(false);
         setWrite((w) => (w === "request" ? "waiting" : w));
         void playSound("comment");
         requestAnimationFrame(() => bottom.current?.scrollIntoView({ block: "end" }));
       } else {
-        // La photo déjà envoyée ne sert plus à rien.
+        // Le fichier déjà envoyé ne sert plus à rien.
         if (media) void supabase.storage.from("message-media").remove([media.path]);
         setError(result.message ?? LOST);
       }
@@ -182,7 +214,7 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
     const result = await deleteMessage(messageId);
     if (result.ok) {
       setMessages((current) =>
-        current.map((m) => (m.id === messageId ? { ...m, body: "", media_path: null, media_width: null, media_height: null, deleted_at: new Date().toISOString() } : m)),
+        current.map((m) => (m.id === messageId ? { ...m, body: "", media_path: null, media_width: null, media_height: null, media_seconds: null, deleted_at: new Date().toISOString() } : m)),
       );
     }
     return result;
@@ -217,10 +249,15 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
                 <div className={`flex flex-wrap items-center ${mine ? "flex-row-reverse" : ""}`}>
                   <div className={`sheet w-fit max-w-[80%] overflow-hidden rounded-3xl! ${mine ? "rounded-br-md! border-accent!" : "rounded-bl-md!"}`}>
                     <span className="sr-only">{mine ? "Vous : " : `${person.display_name} : `}</span>
-                    {m.media_path && (
-                      <a href={messageImageUrl(m.media_path)} target="_blank" rel="noreferrer">
+                    {m.media_path && m.media_seconds && (
+                      <div className="px-3 pt-3">
+                        <VoicePlayer src={messageMediaUrl(m.media_path)} seconds={m.media_seconds} />
+                      </div>
+                    )}
+                    {m.media_path && !m.media_seconds && (
+                      <a href={messageMediaUrl(m.media_path)} target="_blank" rel="noreferrer">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={messageImageUrl(m.media_path)} alt="Photo" width={m.media_width!} height={m.media_height!} className="h-auto max-h-96 w-full bg-raised object-cover" />
+                        <img src={messageMediaUrl(m.media_path)} alt="Photo" width={m.media_width!} height={m.media_height!} className="h-auto max-h-96 w-full bg-raised object-cover" />
                       </a>
                     )}
                     {m.deleted_at ? (
@@ -263,6 +300,40 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
                 Refuser
               </Button>
             </div>
+          </div>
+        ) : recording ? (
+          <div className="flex items-center gap-3">
+            <button type="button" aria-label="Annuler l'enregistrement" onClick={recorder.cancel} className="grid size-11 shrink-0 place-items-center rounded-full text-danger">
+              <Trash2 className="size-6" strokeWidth={1.6} aria-hidden />
+            </button>
+            <p role="status" className="flex flex-1 items-center gap-2 text-ivory">
+              <span className="size-3 animate-pulse rounded-full bg-ruby" aria-hidden />
+              Enregistrement
+            </p>
+            <span className="tabular-nums text-[#a89f8f]">
+              {clock(recorder.seconds!)} / {clock(LIMITS.voice)}
+            </span>
+            <Button
+              aria-label="Envoyer le message vocal"
+              onClick={() => {
+                sendOnStop.current = true;
+                recorder.stop();
+              }}
+            >
+              <SendHorizontal className="size-5" aria-hidden />
+            </Button>
+          </div>
+        ) : voice ? (
+          <div className="sheet flex items-center gap-2 p-3">
+            <button type="button" aria-label="Supprimer l'enregistrement" disabled={busy === "send"} onClick={dropVoice} className="grid size-11 shrink-0 place-items-center rounded-full text-danger">
+              <Trash2 className="size-6" strokeWidth={1.6} aria-hidden />
+            </button>
+            <div className="min-w-0 flex-1">
+              <VoicePlayer src={voice.url} seconds={voice.seconds} />
+            </div>
+            <Button pending={busy === "send"} aria-label="Envoyer le message vocal" onClick={() => send()}>
+              {busy !== "send" && <SendHorizontal className="size-5" aria-hidden />}
+            </Button>
           </div>
         ) : canWrite ? (
           <form
@@ -313,9 +384,15 @@ export function Thread({ me, person, state, first, hasOlder }: Props) {
                 onChange={(e) => setText(e.target.value)}
                 className="field max-h-40 min-w-0 flex-1 resize-none field-sizing-content"
               />
-              <Button type="submit" pending={busy === "send"} disabled={!text.trim() && !photo} aria-label="Envoyer le message">
-                {busy !== "send" && <SendHorizontal className="size-5" aria-hidden />}
-              </Button>
+              {write === "yes" && !text.trim() && !photo && busy !== "send" ? (
+                <Button key="micro" aria-label="Enregistrer un message vocal" onClick={record}>
+                  <Mic className="size-5" aria-hidden />
+                </Button>
+              ) : (
+                <Button key="envoi" type="submit" pending={busy === "send"} disabled={!text.trim() && !photo} aria-label="Envoyer le message">
+                  {busy !== "send" && <SendHorizontal className="size-5" aria-hidden />}
+                </Button>
+              )}
             </div>
           </form>
         ) : (

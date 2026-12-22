@@ -37,7 +37,7 @@ export async function GET() {
     all("sponsorships", "post_id,country,days,status,note,starts_at,ends_at,reach,amount,free_days,created_at", "user_id", ["created_at", "id"]),
     all("ad_payments", "amount,operator,reference,status,created_at,decided_at", "user_id", ["created_at", "id"]),
     all("push_subscriptions", "endpoint,created_at", "user_id", ["created_at"]),
-    all("messages", "id,conversation_id,body,media_path,created_at,deleted_at,removed_at", "author_id", ["created_at", "id"]),
+    all("messages", "id,conversation_id,body,media_path,media_seconds,created_at,deleted_at,removed_at", "author_id", ["created_at", "id"]),
     all("referrals", "referred_id,created_at,validated_at", "referrer_id", ["created_at", "referred_id"]),
     all("referrals", "referrer_id,created_at", "referred_id", ["referred_id"]),
     all("ad_day_entries", "days,reason,created_at", "user_id", ["id"]),

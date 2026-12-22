@@ -266,7 +266,7 @@ export async function getMessages(conversationId: string, before: Cursor | null 
   const supabase = await createClient();
   let query = supabase
     .from("messages")
-    .select("id,author_id,body,media_path,media_width,media_height,created_at,updated_at,deleted_at,removed_at")
+    .select("id,author_id,body,media_path,media_width,media_height,media_seconds,created_at,updated_at,deleted_at,removed_at")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })

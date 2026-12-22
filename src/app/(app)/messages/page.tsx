@@ -12,7 +12,7 @@ export const metadata = { title: "Messages" };
 
 function excerpt({ last }: Conversation) {
   if (last.deleted) return "Message supprimé";
-  return `${last.mine ? "Vous : " : ""}${last.body || "Photo"}`;
+  return `${last.mine ? "Vous : " : ""}${last.body || (last.voice ? "Message vocal" : "Photo")}`;
 }
 
 function Rows({ items }: { items: Conversation[] }) {

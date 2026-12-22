@@ -5,7 +5,7 @@ const MESSAGES: Record<string, string> = {
   too_young: "Il faut avoir au moins 13 ans pour rejoindre VELORA.",
   profile_incomplete: "Terminez d'abord votre profil.",
   empty_post: "Écrivez quelque chose ou ajoutez une photo.",
-  invalid_media: "Une photo n'a pas pu être vérifiée. Retirez-la puis ajoutez-la de nouveau.",
+  invalid_media: "Un fichier n'a pas pu être vérifié. Retirez-le puis ajoutez-le de nouveau.",
   invalid_parent: "Le commentaire auquel vous répondez n'existe plus.",
   suspended: "Votre compte est suspendu : cette action n'est pas possible.",
   already_requested: "Une demande est déjà en cours.",

@@ -159,6 +159,8 @@ export type Message = {
   media_path: string | null;
   media_width: number | null;
   media_height: number | null;
+  /** Durée d'un message vocal ; vide pour une photo. */
+  media_seconds: number | null;
   created_at: string;
   updated_at: string;
   /** Supprimé par son auteur : le contenu est effacé. */
@@ -171,7 +173,7 @@ export type Conversation = {
   person: Person;
   /** Demande reçue d'un inconnu, à accepter ou refuser. */
   request: boolean;
-  last: { body: string; photo: boolean; deleted: boolean; mine: boolean; created_at: string };
+  last: { body: string; photo: boolean; voice: boolean; deleted: boolean; mine: boolean; created_at: string };
   unread: boolean;
 };
 export type ConversationState = { id: string | null; request: boolean; write: "yes" | "request" | "waiting" | "no" };

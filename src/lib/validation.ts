@@ -2,7 +2,7 @@ import { z } from "zod";
 import { REASONS, type Reason } from "@/lib/moderation";
 import { COUNTRY_CODES, LANGUAGES } from "@/lib/locale";
 
-export const LIMITS = { post: 5000, comment: 2000, message: 2000, bio: 300, name: 60, images: 4, password: 10 } as const;
+export const LIMITS = { post: 5000, comment: 2000, message: 2000, voice: 180, bio: 300, name: 60, images: 4, password: 10 } as const;
 
 /** Nombre de messages chargés à la fois dans une conversation. */
 export const MESSAGES_PAGE = 40;
@@ -76,9 +76,14 @@ export const messageSchema = z
   .object({
     to: z.uuid(),
     body: z.string().trim().max(LIMITS.message, "2 000 caractères maximum."),
-    media: z.object({ path: z.string().max(200), width: z.int().min(1).max(10000), height: z.int().min(1).max(10000) }).nullable(),
+    media: z
+      .union([
+        z.strictObject({ path: z.string().max(200), width: z.int().min(1).max(10000), height: z.int().min(1).max(10000) }),
+        z.strictObject({ path: z.string().max(200), seconds: z.int().min(1).max(LIMITS.voice) }),
+      ])
+      .nullable(),
   })
-  .refine((m) => m.body || m.media, "Écrivez un message ou ajoutez une photo.");
+  .refine((m) => m.body || m.media, "Écrivez un message, ou ajoutez une photo ou votre voix.");
 /** Code du lien de parrainage ; tout autre texte est ignoré. */
 export const invitationSchema = z.string().regex(/^[0-9a-f]{10}$/);
 export const reactionSchema = z.enum(["like", "love", "care", "fire", "bravo", "party", "laugh", "wow", "thanks", "support", "sad", "angry"]);

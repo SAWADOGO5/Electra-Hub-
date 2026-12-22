@@ -132,6 +132,27 @@ describe("messages privés", () => {
     expect(await read(issa)).toEqual(["Message innocent"]);
     expect(await read(awa)).toEqual(["Insulte", "Message innocent"]);
   });
+  it("un message vocal suit les mêmes règles qu'une photo", async () => {
+    const path = `${awa.id}/${crypto.randomUUID()}.webm`;
+    const upload = await awa.db.storage.from("message-media").upload(path, new Blob([new Uint8Array([1])], { type: "audio/webm" }));
+    expect(upload.error).toBeNull();
+    expect((await send(awa, issa, "", { path, seconds: 12 })).error?.message).toBe("request_text_only");
+    await follow(issa, awa);
+    // Durée trop longue, absente, ou son déguisé en photo.
+    expect((await send(awa, issa, "", { path, seconds: 181 })).error).not.toBeNull();
+    expect((await send(awa, issa, "", { path })).error).not.toBeNull();
+    expect((await send(awa, issa, "", { path, width: 10, height: 10 })).error?.message).toBe("invalid_media");
+    expect((await send(awa, issa, "", { ...(await photo(awa)), seconds: 5 })).error?.message).toBe("invalid_media");
+    const { data: sent, error } = await send(awa, issa, "", { path, seconds: 12 });
+    expect(error).toBeNull();
+    expect((await issa.db.rpc("my_conversations")).data[0].last).toMatchObject({ voice: true, photo: false });
+    expect((await issa.db.rpc("sync_conversation", { p_id: sent.conversation_id, p_since: "2000-01-01" })).data.messages[0].media_seconds).toBe(12);
+    const file = async (m: Member) => (await m.db.storage.from("message-media").download(path)).error === null;
+    expect(await file(issa)).toBe(true);
+    expect(await file(lina)).toBe(false);
+    expect((await awa.db.rpc("delete_message", { p_id: sent.id })).data).toBe(path);
+    expect(await file(issa)).toBe(false);
+  });
   it("prépare l'alerte du téléphone sans le texte du message", async () => {
     const { data: sent } = await send(awa, issa, "Texte secret");
     // Le secret d'appel n'est lisible par personne via l'API : un mauvais secret est refusé.

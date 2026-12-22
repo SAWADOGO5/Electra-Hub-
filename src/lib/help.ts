@@ -22,7 +22,12 @@ export const HELP: { question: string; answer: string }[] = [
   {
     question: "Comment envoyer un message privé ?",
     answer:
-      "Ouvrez le profil de la personne et touchez « Message ». Écrivez, ajoutez une photo si vous voulez, puis touchez la flèche. Si la personne ne vous suit pas, vous pouvez envoyer un seul texte : la suite est possible quand elle accepte. Vos conversations sont dans « Messages », en bas de l'écran. Les appels, les messages vocaux et les groupes n'existent pas encore.",
+      "Ouvrez le profil de la personne et touchez « Message ». Écrivez, ajoutez une photo si vous voulez, puis touchez la flèche. Si la personne ne vous suit pas, vous pouvez envoyer un seul texte : la suite est possible quand elle accepte. Vos conversations sont dans « Messages », en bas de l'écran. Les appels et les groupes n'existent pas encore.",
+  },
+  {
+    question: "Comment envoyer un message vocal ?",
+    answer:
+      "Dans une conversation acceptée, touchez le micro à droite, puis « Autoriser » la première fois. Parlez, puis touchez la flèche pour envoyer, ou la poubelle pour annuler. Un message vocal dure 3 minutes au maximum. Si le micro est bloqué, touchez l'icône à gauche de l'adresse du site, puis Autorisations.",
   },
   {
     question: "Comment ne plus recevoir de messages d'inconnus ?",

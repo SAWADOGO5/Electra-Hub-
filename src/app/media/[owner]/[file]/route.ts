@@ -1,21 +1,32 @@
 import type { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
+const TYPES = { webp: "image/webp", jpg: "image/jpeg", webm: "audio/webm", m4a: "audio/mp4" } as const;
+
 /**
- * Sert une photo de publication, ou de message (« ?message »), si le membre a le droit de la voir (la décision
- * est prise par la RLS du Storage). Une adresse fixe permet au téléphone de
- * garder la photo en mémoire et de ne pas la retélécharger.
+ * Sert une photo de publication, ou une photo ou un message vocal de conversation
+ * (« ?message »), si le membre a le droit de le voir (la décision est prise par la
+ * RLS du Storage). Une adresse fixe permet au téléphone de garder le fichier en
+ * mémoire et de ne pas le retélécharger.
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ owner: string; file: string }> }) {
   const { owner, file } = await params;
-  if (!/^[0-9a-f-]{36}$/.test(owner) || !/^[0-9a-f-]{36}\.(webp|jpg)$/.test(file)) return new Response(null, { status: 404 });
+  if (!/^[0-9a-f-]{36}$/.test(owner) || !/^[0-9a-f-]{36}\.(webp|jpg|webm|m4a)$/.test(file)) return new Response(null, { status: 404 });
   const supabase = await createClient();
   const { data, error } = await supabase.storage.from(request.nextUrl.searchParams.has("message") ? "message-media" : "post-media").download(`${owner}/${file}`);
   if (error) return new Response(null, { status: 404 });
-  return new Response(data.stream(), {
+  // Les iPhone lisent un son par morceaux et refusent un serveur qui ne sait pas le faire.
+  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get("range") ?? "");
+  const start = range ? Number(range[1]) : 0;
+  const end = Math.min(range?.[2] ? Number(range[2]) : Infinity, data.size - 1);
+  if (range && start > end) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${data.size}` } });
+  return new Response(range ? data.slice(start, end + 1) : data, {
+    status: range ? 206 : 200,
     headers: {
-      "Content-Type": file.endsWith(".webp") ? "image/webp" : "image/jpeg",
-      "Content-Length": String(data.size),
+      "Content-Type": TYPES[file.split(".")[1] as keyof typeof TYPES],
+      "Content-Length": String(end + 1 - start),
+      "Accept-Ranges": "bytes",
+      ...(range && { "Content-Range": `bytes ${start}-${end}/${data.size}` }),
       "Cache-Control": "private, max-age=604800, immutable",
       "Content-Disposition": "inline",
     },

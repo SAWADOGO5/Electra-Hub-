@@ -14,7 +14,11 @@ export default defineConfig({
     baseURL: "http://localhost:3000",
     locale: "fr-FR",
     screenshot: "only-on-failure",
-    ...(localBrowser ? { launchOptions: { executablePath: localBrowser } } : {}),
+    launchOptions: {
+      // Faux micro autorisé d'avance (un bip régulier), pour essayer les messages vocaux.
+      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+      ...(localBrowser ? { executablePath: localBrowser } : {}),
+    },
   },
   webServer: {
     command: "npm run start", url: "http://localhost:3000", reuseExistingServer: true,
