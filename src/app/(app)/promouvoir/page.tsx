@@ -26,6 +26,7 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
         <h1 className="font-display text-2xl font-light">Publicités</h1>
         <p className="text-muted">
           Montrez une publication à plus de monde. Chaque demande est validée par une personne, puis affichée avec la mention « Sponsorisé ».
+          {" "}
           {prices ? "Vous payez après l'acceptation, par Mobile Money." : "C'est gratuit pendant la phase d'essai."}
         </p>
       </div>
