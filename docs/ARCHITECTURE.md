@@ -92,7 +92,7 @@ publication, recherche de publications, classement personnalisé (le fil est chr
 | --- | --- | --- |
 | Coût de la vidéo | Une vidéo populaire peut coûter plus que tout le reste | Service spécialisé, durée et qualité limitées, plafond de dépense |
 | Contenus illicites | Responsabilité légale, retrait des magasins d'applications | Modération avant ouverture publique |
-| Données personnelles | Sanctions, perte de confiance | Export et suppression déjà faits ; politique de confidentialité et déclaration auprès de l'autorité de votre pays (CIL au Burkina Faso) à faire valider par un juriste |
+| Données personnelles | Sanctions, perte de confiance | Export et suppression déjà faits ; politique de confidentialité et déclaration auprès de l'autorité de votre pays (au Burkina Faso : CIL, puis ARCOD ; nouvelle loi n° 037-2026/ALP, texte officiel à lire avec le juriste) à faire valider par un juriste |
 | Mineurs | Âge déclaré, non vérifié | 13 ans minimum ; règles renforcées selon les pays |
 | Nom « VELORA » | Peut être déjà déposé | Recherche d'antériorité (OAPI, EUIPO, OMPI) **avant** d'investir dans la marque |
 | Chiffrement des messages | Très difficile à bien faire | Ne rien promettre avant un audit |

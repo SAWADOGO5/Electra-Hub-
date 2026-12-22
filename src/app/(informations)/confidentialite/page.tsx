@@ -67,7 +67,10 @@ export default function PrivacyPage() {
           <li>télécharger une copie de vos données ;</li>
           <li>supprimer votre compte.</li>
         </ul>
-        <p>Vous pouvez aussi saisir l&apos;autorité de protection des données de votre pays. Au Burkina Faso, c&apos;est la CIL.</p>
+        <p>
+          Vous pouvez aussi saisir l&apos;autorité de protection des données de votre pays. Au Burkina Faso, c&apos;est la CIL, dont les missions
+          passent à une nouvelle autorité, l&apos;ARCOD.
+        </p>
       </LegalSection>
       <ContactSection />
     </LegalPage>
