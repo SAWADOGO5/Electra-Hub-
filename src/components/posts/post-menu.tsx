@@ -3,17 +3,8 @@
 import { Ellipsis } from "lucide-react";
 import { useState } from "react";
 import { report } from "@/actions/social";
+import { REASONS } from "@/lib/moderation";
 import type { ActionState } from "@/lib/types";
-
-const REASONS = [
-  ["spam", "Spam"],
-  ["scam", "Arnaque"],
-  ["harassment", "Harcèlement"],
-  ["hate", "Haine"],
-  ["violence", "Violence"],
-  ["nudity", "Nudité"],
-  ["other", "Autre"],
-] as const;
 
 type Props = {
   target: "post_id" | "comment_id" | "profile_id";
@@ -65,7 +56,7 @@ export function ItemMenu({ target, id, onDelete, canReport }: Props) {
           {canReport && (
             <fieldset className="flex flex-wrap gap-2" disabled={busy}>
               <legend className="mb-2 text-sm text-muted">Signaler pour :</legend>
-              {REASONS.map(([reason, label]) => (
+              {Object.entries(REASONS).map(([reason, label]) => (
                 <button
                   key={reason}
                   type="button"

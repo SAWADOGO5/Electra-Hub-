@@ -7,6 +7,9 @@ const MESSAGES: Record<string, string> = {
   empty_post: "Écrivez quelque chose ou ajoutez une photo.",
   invalid_media: "Une photo n'a pas pu être vérifiée. Retirez-la puis ajoutez-la de nouveau.",
   invalid_parent: "Le commentaire auquel vous répondez n'existe plus.",
+  suspended: "Votre compte est suspendu : cette action n'est pas possible.",
+  content_gone: "Ce contenu n'existe plus.",
+  protected_member: "Ce membre fait partie de l'équipe : vous ne pouvez pas le sanctionner.",
   // Codes de Supabase Auth
   invalid_credentials: "Adresse e-mail ou mot de passe incorrect.",
   email_not_confirmed: "Confirmez d'abord votre adresse e-mail grâce au lien que nous vous avons envoyé.",

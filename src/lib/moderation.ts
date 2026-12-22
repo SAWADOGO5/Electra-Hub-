@@ -1,0 +1,28 @@
+/** Motifs communs aux signalements, aux retraits et aux suspensions. */
+export const REASONS = {
+  spam: "Spam",
+  scam: "Arnaque",
+  harassment: "Harcèlement",
+  hate: "Haine",
+  violence: "Violence",
+  nudity: "Nudité",
+  other: "Autre",
+} as const;
+export type Reason = keyof typeof REASONS;
+
+export type ModerationAction = "dismiss" | "remove" | "restore" | "suspend" | "unsuspend";
+export const ACTION_LABELS: Record<ModerationAction, string> = {
+  dismiss: "Classé sans suite",
+  remove: "Contenu retiré",
+  restore: "Contenu rétabli",
+  suspend: "Compte suspendu",
+  unsuspend: "Suspension levée",
+};
+export const KIND_LABELS = { post: "Publication", comment: "Commentaire", profile: "Profil" } as const;
+export type TargetKind = keyof typeof KIND_LABELS;
+
+/** Date de fin d'une suspension, en toutes lettres. */
+export const suspensionEnd = (until: string | null) =>
+  until
+    ? `jusqu'au ${new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" }).format(new Date(until))} (heure GMT)`
+    : "sans limite de durée";

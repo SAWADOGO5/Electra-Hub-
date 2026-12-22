@@ -15,6 +15,7 @@
 ## Base de données
 - La sécurité est dans PostgreSQL (`supabase/migrations`), pas dans l'écran. Toute table : RLS + droits explicites + test dans `tests/integration`.
 - Ne jamais modifier une migration déjà appliquée en ligne : en créer une nouvelle.
+- Modération : tout passe par les fonctions `moderation_*` et `moderate`, qui vérifient le rôle ; un modérateur ne lit que les contenus signalés.
 - `private.can_view()` est l'unique règle de visibilité d'une publication.
 
 ## Vérifier avant d'envoyer

@@ -12,7 +12,7 @@ const canSee = async (m: Member, post: string) =>
   ((await m.db.from("posts").select("id").eq("id", post)).data ?? []).length === 1;
 
 describe("visiteur non connecté", () => {
-  it.each(["profiles", "posts", "comments", "reactions", "follows", "blocks", "reports", "profile_private", "user_roles", "post_media"])(
+  it.each(["profiles", "posts", "comments", "reactions", "follows", "blocks", "reports", "profile_private", "user_roles", "post_media", "suspensions"])(
     "ne peut pas lire %s",
     async (table) => {
       const { data, error } = await visitor().from(table).select("*").limit(1);
@@ -24,6 +24,7 @@ describe("visiteur non connecté", () => {
     expect((await visitor().rpc("feed")).error).not.toBeNull();
     expect((await visitor().rpc("create_post", { p_body: "x", p_visibility: "public" })).error).not.toBeNull();
     expect((await visitor().rpc("delete_my_account")).error).not.toBeNull();
+    expect((await visitor().rpc("moderation_overview")).error).not.toBeNull();
   });
 });
 

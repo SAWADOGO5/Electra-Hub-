@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { REASONS, type Reason } from "@/lib/moderation";
 import { COUNTRY_CODES, LANGUAGES } from "@/lib/locale";
 
 export const LIMITS = { post: 5000, comment: 2000, bio: 300, name: 60, images: 4, password: 10 } as const;
@@ -69,10 +70,18 @@ export const commentSchema = z.object({
   body: z.string().trim().min(1, "Écrivez votre commentaire.").max(LIMITS.comment, "2 000 caractères maximum."),
 });
 export const reactionSchema = z.enum(["love", "bravo", "laugh", "wow", "sad"]);
+const reasonSchema = z.enum(Object.keys(REASONS) as [Reason, ...Reason[]]);
 export const reportSchema = z.object({
   target: z.enum(["post_id", "comment_id", "profile_id"]),
   id: z.uuid(),
-  reason: z.enum(["spam", "harassment", "hate", "violence", "nudity", "scam", "other"]),
+  reason: reasonSchema,
+});
+export const moderationSchema = z.object({
+  kind: z.enum(["post", "comment", "profile"]),
+  id: z.uuid(),
+  action: z.enum(["dismiss", "remove", "restore", "suspend", "unsuspend"]),
+  reason: reasonSchema.nullable(),
+  days: z.int().min(1).max(365).nullable(),
 });
 
 /** Première erreur de chaque champ, prête à afficher sous le champ. */

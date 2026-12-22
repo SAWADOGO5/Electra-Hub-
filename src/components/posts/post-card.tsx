@@ -49,6 +49,11 @@ export function PostCard({ post, me, full = false, onDeleted }: { post: Post; me
           }
         />
       </header>
+      {post.removed_at && (
+        <p className="mx-4 mb-3 rounded-xl border border-danger px-4 py-3 text-sm text-danger">
+          Publication retirée par la modération. Vous seul la voyez.
+        </p>
+      )}
       {post.body && (
         <p dir="auto" className={`whitespace-pre-wrap break-words px-4 pb-3 leading-relaxed ${full ? "text-lg" : ""}`}>
           {cut ? `${post.body.slice(0, LONG).trimEnd()}… ` : post.body}

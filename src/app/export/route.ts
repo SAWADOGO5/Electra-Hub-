@@ -1,11 +1,11 @@
-import { requireMember } from "@/lib/session";
+import { requireAccount } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 type Row = Record<string, unknown>;
 
 /** Export des données personnelles au format JSON. */
 export async function GET() {
-  const me = await requireMember();
+  const me = await requireAccount();
   const supabase = await createClient();
 
   // Lit tout, par pages de 1 000 lignes (limite de l'API), dans un ordre stable.
@@ -24,13 +24,13 @@ export async function GET() {
   const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports] = await Promise.all([
     supabase.auth.getUser(),
     all("profile_private", "birth_date", "user_id", ["user_id"]),
-    all("posts", "id,body,visibility,created_at,media:post_media(path,alt)", "author_id", ["created_at", "id"]),
-    all("comments", "id,post_id,parent_id,body,created_at", "author_id", ["created_at", "id"]),
+    all("posts", "id,body,visibility,created_at,removed_at,media:post_media(path,alt)", "author_id", ["created_at", "id"]),
+    all("comments", "id,post_id,parent_id,body,created_at,removed_at", "author_id", ["created_at", "id"]),
     all("reactions", "post_id,type,created_at", "user_id", ["post_id"]),
     all("follows", "following_id,status,created_at", "follower_id", ["following_id"]),
     all("follows", "follower_id,status,created_at", "following_id", ["follower_id"]),
     all("blocks", "blocked_id,created_at", "blocker_id", ["blocked_id"]),
-    all("reports", "post_id,comment_id,profile_id,reason,created_at", "reporter_id", ["created_at", "id"]),
+    all("reports", "post_id,comment_id,profile_id,reason,outcome,created_at", "reporter_id", ["created_at", "id"]),
   ]);
 
   const content = {

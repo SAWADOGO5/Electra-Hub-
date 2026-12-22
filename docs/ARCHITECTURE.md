@@ -36,7 +36,9 @@ Plus tard : service vidéo · service d'appels · modèle d'IA · prestataire de
 | `follows`, `blocks` | Abonnements (avec demande pour les comptes privés), blocages |
 | `posts`, `post_media` | Publications et photos |
 | `reactions`, `comments` | Interactions, réponses sur un niveau |
-| `reports` | Signalements |
+| `reports` | Signalements et suite donnée |
+| `suspensions` | Comptes suspendus : motif et date de fin |
+| `private.moderation_log` | Journal des décisions, invisible depuis l'API |
 
 ### Dossiers
 
@@ -73,7 +75,8 @@ Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supa
 | 1 | Architecture, identité, accueil, navigation | Fait |
 | 2 | Comptes, profils, base, paramètres | Fait |
 | 3 | Publications, fil, commentaires, réactions, abonnements | Fait, sauf la liste ci-dessous |
-| 3 bis | **Modération minimale** (traiter les signalements, suspendre un compte), notifications, conditions d'utilisation | **À faire ensuite** |
+| 3 bis | Modération minimale (traiter les signalements, retirer, suspendre) | Fait |
+| 3 ter | Conditions d'utilisation, e-mails pour tous, notifications | **À faire ensuite** |
 | 4 | Moments, puis Shorts, puis Studio | Non commencé |
 | 5 | Messagerie, groupes | Non commencé |
 | 6 | Espace pro, IA, paiements, appels | Non commencé |
@@ -96,7 +99,9 @@ publication, recherche de publications, classement personnalisé (le fil est chr
 
 ### Limites techniques connues
 
-- Un signalement est enregistré, mais il se consulte pour l'instant dans Supabase (table `reports`).
+- Le modérateur ne voit que les contenus signalés. Un contenu retiré est masqué, pas effacé, et peut être rétabli.
+- Les rôles s'attribuent seulement dans Supabase (table `user_roles`). Le compte administrateur n'a pas encore de double vérification.
+- Une photo de profil appartient à un espace public : la suspension masque le profil, pas l'adresse directe de l'image.
 - Une photo déjà affichée reste jusqu'à 7 jours dans la mémoire du téléphone qui l'a vue.
 - Une photo envoyée dont la publication échoue reste dans le stockage : un nettoyage automatique est à prévoir.
 - La politique CSP autorise les scripts intégrés, nécessaires à Next.js sans jeton ; à durcir en phase 7.

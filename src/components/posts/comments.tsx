@@ -69,6 +69,7 @@ function CommentItem({ comment, me, postId, postAuthorId }: { comment: Comment }
           <p dir="auto" className="whitespace-pre-wrap break-words leading-relaxed">
             {comment.body}
           </p>
+          {comment.removed_at && <p className="text-sm text-danger">Retiré par la modération. Vous seul le voyez.</p>}
         </div>
         <ItemMenu
           target="comment_id"

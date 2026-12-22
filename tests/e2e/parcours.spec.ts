@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { createMember, PASSWORD, type Member } from "../helpers";
+import { admin, createMember, createPost, PASSWORD, type Member } from "../helpers";
 
 const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
 const png = readFileSync("public/icons/icon-192.png");
@@ -204,4 +204,52 @@ test("portes fermées : visiteur, photo privée, redirection piégée", async ({
   await expect(page).toHaveURL("http://localhost:3000/fil");
   const missing = await page.request.get(`/media/${randomUUID()}/${randomUUID()}.webp`);
   expect(missing.status()).toBe(404);
+});
+
+test("signalement, retrait, suspension, puis retour", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept());
+  const [chef, awa, issa] = await Promise.all([createMember("chef"), createMember("awa"), createMember("issa")]);
+  await admin.from("user_roles").insert({ user_id: chef.id, role: "admin" });
+  const text = `Gagnez un million ${randomUUID()}`;
+  const id = await createPost(issa, text);
+
+  await signIn(page, awa);
+  await expect(page.getByRole("link", { name: /Modération/ })).toHaveCount(0);
+  expect((await page.goto("/moderation"))!.status()).toBe(404);
+  await page.goto(`/publication/${id}`);
+  await page.getByRole("article").getByRole("button", { name: "Options" }).click();
+  await page.getByRole("button", { name: "Arnaque" }).click();
+  await expect(page.getByText("Signalement enregistré.")).toBeVisible();
+
+  await page.context().clearCookies();
+  await signIn(page, chef);
+  await page.getByRole("link", { name: /Modération/ }).first().click();
+  const item = page.getByRole("listitem").filter({ hasText: text }).filter({ has: page.getByLabel("Motif") });
+  await expect(item.getByLabel("Motif")).toHaveValue("scam");
+  await item.getByRole("button", { name: "Retirer et suspendre" }).click();
+  await expect(item).toHaveCount(0);
+  await expect(page.getByText(`@${issa.username} · Arnaque`)).toBeVisible();
+
+  await page.context().clearCookies();
+  await page.goto("/connexion");
+  await page.getByLabel("Adresse e-mail").fill(issa.email);
+  await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page).toHaveURL(/\/suspendu/);
+  await expect(page.getByText(/Motif : arnaque/)).toBeVisible();
+  await page.goto("/publier");
+  await expect(page).toHaveURL(/\/suspendu/);
+  expect((await (await page.request.get("/export")).json()).posts).toHaveLength(1);
+
+  await page.context().clearCookies();
+  await signIn(page, chef);
+  await page.goto("/moderation");
+  const row = page.getByRole("listitem").filter({ hasText: issa.username });
+  await row.getByRole("button", { name: "Lever la suspension" }).click();
+  await expect(row.getByRole("button", { name: "Lever la suspension" })).toHaveCount(0);
+
+  await page.context().clearCookies();
+  await signIn(page, issa);
+  await page.goto(`/u/${issa.username}`);
+  await expect(page.getByText("Publication retirée par la modération")).toBeVisible();
 });

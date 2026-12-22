@@ -1,12 +1,12 @@
 "use client";
 
-import { House, Search, SquarePen, UserRound, UserRoundPlus, Settings } from "lucide-react";
+import { House, Search, ShieldCheck, SquarePen, UserRound, UserRoundPlus, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Wordmark } from "@/components/ui/brand";
 
 /** Barre inférieure sur téléphone, colonne latérale sur ordinateur. */
-export function Navigation({ username, requests }: { username: string; requests: number }) {
+export function Navigation({ username, requests, reports }: { username: string; requests: number; reports: number | null }) {
   const pathname = usePathname();
   const items = [
     { href: "/fil", label: "Fil", Icon: House },
@@ -14,6 +14,11 @@ export function Navigation({ username, requests }: { username: string; requests:
     { href: "/publier", label: "Publier", Icon: SquarePen },
     { href: "/demandes", label: "Demandes", Icon: UserRoundPlus, badge: requests },
     { href: `/u/${username}`, label: "Profil", Icon: UserRound },
+  ];
+  // Sur téléphone, la modération s'ouvre depuis l'en-tête (voir le layout).
+  const secondary = [
+    ...(reports === null ? [] : [{ href: "/moderation", label: reports ? `Modération (${reports})` : "Modération", Icon: ShieldCheck }]),
+    { href: "/parametres", label: "Paramètres", Icon: Settings },
   ];
   return (
     <nav
@@ -43,16 +48,18 @@ export function Navigation({ username, requests }: { username: string; requests:
             </li>
           );
         })}
-        <li className="hidden lg:block">
-          <Link
-            href="/parametres"
-            aria-current={pathname === "/parametres" ? "page" : undefined}
-            className={`flex min-h-12 items-center gap-4 rounded-full px-4 ${pathname === "/parametres" ? "text-gold" : "text-[#a89f8f] hover:text-ivory"}`}
-          >
-            <Settings className="size-[1.35rem]" strokeWidth={1.75} aria-hidden />
-            Paramètres
-          </Link>
-        </li>
+        {secondary.map(({ href, label, Icon }) => (
+          <li key={href} className="hidden lg:block">
+            <Link
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              className={`flex min-h-12 items-center gap-4 rounded-full px-4 ${pathname === href ? "text-gold" : "text-[#a89f8f] hover:text-ivory"}`}
+            >
+              <Icon className="size-[1.35rem]" strokeWidth={1.75} aria-hidden />
+              {label}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

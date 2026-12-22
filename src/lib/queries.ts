@@ -1,10 +1,10 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { Comment, Cursor, Person, Post } from "@/lib/types";
+import type { Comment, Cursor, Moderation, Person, Post } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
-const POST = `id,body,visibility,reactions_count,comments_count,created_at,author:profiles!posts_author_id_fkey(${PERSON}),media:post_media(path,width,height,alt,position),my_reaction`;
+const POST = `id,body,visibility,reactions_count,comments_count,created_at,removed_at,author:profiles!posts_author_id_fkey(${PERSON}),media:post_media(path,width,height,alt,position),my_reaction`;
 
 const toPost = (row: Post): Post => ({ ...row, media: [...row.media].sort((a, b) => a.position - b.position) });
 
@@ -54,7 +54,7 @@ export async function getComments(postId: string): Promise<Comment[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("comments")
-    .select(`id,parent_id,body,created_at,author:profiles!comments_author_id_fkey(${PERSON})`)
+    .select(`id,parent_id,body,created_at,removed_at,author:profiles!comments_author_id_fkey(${PERSON})`)
     .eq("post_id", postId)
     .order("created_at")
     .order("id")
@@ -102,4 +102,18 @@ export async function getBlockedPeople(me: string): Promise<Person[]> {
     .limit(200);
   if (error) throw new Error("Liste indisponible");
   return (data as unknown as { person: Person | null }[]).flatMap((r) => (r.person ? [r.person] : []));
+}
+
+/** Signalements ouverts ; la base répond 0 à un membre sans rôle. */
+export async function countReports(): Promise<number> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("moderation_count");
+  return (data as number | null) ?? 0;
+}
+
+export async function getModeration(): Promise<Moderation> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("moderation_overview");
+  if (error) throw new Error("Modération indisponible");
+  return data as Moderation;
 }

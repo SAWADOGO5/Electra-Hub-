@@ -2,7 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import type { Profile } from "@/lib/types";
+import type { Account, Profile, Suspension } from "@/lib/types";
 
 /** Colonnes du profil ; « search_text » est interne, on ne la charge jamais. */
 export const PROFILE_COLUMNS =
@@ -15,13 +15,32 @@ export const getUserId = cache(async (): Promise<string | null> => {
   return data?.claims.sub ?? null;
 });
 
-/** Membre connecté avec un profil complet, sinon redirection. */
-export const requireMember = cache(async (): Promise<Profile> => {
+/** Compte connecté avec un profil complet, même suspendu. Réservé à /suspendu et /export. */
+export const requireAccount = cache(async (): Promise<Account> => {
   const id = await getUserId();
   if (!id) redirect("/connexion");
   const supabase = await createClient();
-  const { data, error } = await supabase.from("profiles").select(PROFILE_COLUMNS).eq("id", id).maybeSingle();
+  const { data, error } = await supabase.from("profiles")
+    .select(`${PROFILE_COLUMNS},user_roles(role),suspensions(reason,until)`)
+    .eq("id", id)
+    .maybeSingle();
   if (error) throw new Error("Profil indisponible");
   if (!data?.username) redirect("/bienvenue");
-  return data as Profile;
+  const { user_roles, suspensions, ...profile } = data as unknown as Profile & {
+    user_roles: { role: "moderator" | "admin" }[];
+    suspensions: Suspension | null;
+  };
+  const active = suspensions && (!suspensions.until || new Date(suspensions.until) > new Date());
+  return {
+    ...profile,
+    role: user_roles.some((r) => r.role === "admin") ? "admin" : (user_roles[0]?.role ?? null),
+    suspension: active ? suspensions : null,
+  };
 });
+
+/** Membre connecté, profil complet et non suspendu, sinon redirection. */
+export async function requireMember(): Promise<Account> {
+  const account = await requireAccount();
+  if (account.suspension) redirect("/suspendu");
+  return account;
+}
