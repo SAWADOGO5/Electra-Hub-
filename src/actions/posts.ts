@@ -9,19 +9,19 @@ import { createClient } from "@/lib/supabase/server";
 import type { ActionState, Cursor, Post, ReactionType } from "@/lib/types";
 import { commentSchema, postSchema, reactionSchema } from "@/lib/validation";
 
-export async function createPost(input: unknown): Promise<ActionState> {
+export async function createPost(input: unknown): Promise<ActionState & { id?: string }> {
   await requireMember();
   const parsed = postSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]!.message };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("create_post", {
+  const { data, error } = await supabase.rpc("create_post", {
     p_body: parsed.data.body,
     p_visibility: parsed.data.visibility,
     p_media: parsed.data.media,
   });
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/", "layout");
-  return { ok: true };
+  return { ok: true, id: data as string };
 }
 
 export async function deletePost(id: string): Promise<ActionState> {

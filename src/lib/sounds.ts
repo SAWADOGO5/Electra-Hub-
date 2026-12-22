@@ -2,13 +2,14 @@
  * Sons courts, fabriqués par le téléphone : aucun fichier à télécharger.
  * Timbre inspiré du balafon : une note de bois, son harmonique aiguë, une extinction rapide.
  */
-export type Sound = "reaction" | "comment" | "notification";
+export type Sound = "reaction" | "comment" | "notification" | "publication";
 
 /** [fréquence en Hz, départ en secondes] */
 const NOTES: Record<Sound, [number, number][]> = {
   reaction: [[587, 0], [880, 0.07]],
   comment: [[659, 0], [494, 0.09]],
   notification: [[587, 0], [740, 0.12], [988, 0.24]],
+  publication: [[392, 0], [523, 0.1], [659, 0.2], [1047, 0.32]],
 };
 const KEY = "velora-sons";
 let context: AudioContext | undefined;

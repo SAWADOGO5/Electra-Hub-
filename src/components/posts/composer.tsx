@@ -6,9 +6,17 @@ import { useEffect, useRef, useState } from "react";
 import { createPost } from "@/actions/posts";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/field";
+import { showToast } from "@/components/ui/toast";
+import { playSound } from "@/lib/sounds";
 import type { Visibility } from "@/lib/types";
 import { uploadImage } from "@/lib/upload";
 import { LIMITS } from "@/lib/validation";
+
+const PUBLISHED: Record<Visibility, string> = {
+  public: "Votre publication est en ligne.",
+  followers: "Publié pour vos abonnés.",
+  private: "Publié. Vous seul pouvez le voir.",
+};
 
 type Picture = { file: File; preview: string; alt: string };
 
@@ -46,6 +54,9 @@ export function Composer({ me }: { me: string }) {
       setStep("Publication…");
       const result = await createPost({ body, visibility, media });
       if (result.ok) {
+        // Le serveur a confirmé : la publication existe vraiment.
+        showToast({ text: PUBLISHED[visibility], link: { href: `/publication/${result.id}`, label: "Voir" } });
+        void playSound("publication");
         router.push(visibility === "public" ? "/fil" : "/fil?vue=abonnements");
         return;
       }

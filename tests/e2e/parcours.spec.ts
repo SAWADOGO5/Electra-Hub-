@@ -424,7 +424,7 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await expect(page.getByText("Enregistré : les publicités sont gratuites.")).toBeVisible();
 });
 
-test("sons : réaction, commentaire, notification, et réglage pour les couper", async ({ page }) => {
+test("sons et message : publication, réaction, commentaire, notification, et réglage pour les couper", async ({ page }) => {
   // Note les fréquences jouées : un essai automatique n'a pas d'oreilles.
   await page.addInitScript(() => {
     const played: number[] = [];
@@ -440,6 +440,18 @@ test("sons : réaction, commentaire, notification, et réglage pour les couper",
   const id = await createPost(awa, `Musique ${randomUUID()}`);
   await page.clock.install();
   await signIn(page, issa);
+  const mine = `Ma nouvelle ${randomUUID()}`;
+  await publish(page, mine);
+  await expect(page.getByText("Votre publication est en ligne.")).toBeVisible();
+  await expect.poll(played).toEqual([392, 1568, 523, 2092, 659, 2636, 1047, 4188]);
+  if (process.env.VUE) await page.screenshot({ path: process.env.VUE });
+  await page.clock.fastForward(8_000);
+  await expect(page.getByText("Votre publication est en ligne.")).toHaveCount(0);
+  await publish(page, `${mine} bis`, "Moi uniquement");
+  await expect(page.getByText("Publié. Vous seul pouvez le voir.")).toBeVisible();
+  await page.getByRole("link", { name: "Voir", exact: true }).click();
+  await expect(page).toHaveURL(/\/publication\//);
+  await expect(page.getByText(`${mine} bis`)).toBeVisible();
   await page.goto(`/publication/${id}`);
   await page.getByRole("button", { name: "J'aime" }).click();
   await expect.poll(played).toEqual([587, 2348, 880, 3520]);

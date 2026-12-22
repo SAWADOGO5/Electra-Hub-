@@ -136,7 +136,7 @@ export function Preferences({ isPrivate, adsByCountry, theme }: { isPrivate: boo
       />
       <Toggle
         label="Sons"
-        hint="Un petit son confirme vos réactions et vos commentaires, et signale une notification. Réglage de cet appareil."
+        hint="Un petit son confirme vos publications, réactions et commentaires, et signale une notification. Réglage de cet appareil."
         checked={sounds}
         disabled={false}
         onChange={(on) => {
