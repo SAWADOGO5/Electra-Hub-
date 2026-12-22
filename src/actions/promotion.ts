@@ -1,0 +1,58 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { friendlyError } from "@/lib/errors";
+import { requireMember } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
+import type { ActionState } from "@/lib/types";
+import { fieldErrors, requestDecisionSchema, sponsorshipSchema, verificationSchema } from "@/lib/validation";
+
+/** Appelle une fonction de la base, qui vérifie elle-même les droits et l'état de la demande. */
+async function call(name: string, args: Record<string, unknown>): Promise<ActionState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc(name, args);
+  if (error) return { ok: false, message: friendlyError(error) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function requestVerification(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireMember();
+  const parsed = verificationSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
+  return call("request_verification", { p_category: parsed.data.category, p_evidence: parsed.data.evidence });
+}
+
+export async function requestSponsorship(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireMember();
+  const parsed = sponsorshipSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
+  const { post_id, country, days } = parsed.data;
+  return call("request_sponsorship", { p_post: post_id, p_country: country || null, p_days: days });
+}
+
+export async function cancelSponsorship(id: string): Promise<ActionState> {
+  await requireMember();
+  if (!z.uuid().safeParse(id).success) return { ok: false, message: friendlyError(null) };
+  return call("cancel_sponsorship", { p_id: id });
+}
+
+/** Compte une personne de plus, au maximum une fois. Un échec est sans conséquence pour le membre. */
+export async function recordSponsoredView(id: string): Promise<void> {
+  await requireMember();
+  if (!z.uuid().safeParse(id).success) return;
+  const supabase = await createClient();
+  await supabase.rpc("record_sponsored_view", { p_id: id });
+}
+
+/** Décisions réservées à l'administrateur. */
+export async function decideRequest(input: unknown): Promise<ActionState> {
+  await requireMember();
+  const parsed = requestDecisionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: friendlyError(null) };
+  const { target, id, action, note } = parsed.data;
+  if (target === "badge") return call("revoke_verification", { p_user: id });
+  if (target === "verification") return call("decide_verification", { p_id: id, p_approve: action === "approve", p_note: note });
+  return call("decide_sponsorship", { p_id: id, p_action: action, p_note: note });
+}

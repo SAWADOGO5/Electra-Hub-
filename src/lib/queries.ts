@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { Comment, Cursor, Moderation, Notification, Person, Post } from "@/lib/types";
+import type { Category } from "@/lib/promotion";
+import type { AdminRequests, Comment, Cursor, Moderation, MyAd, Notification, Person, Post } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
@@ -156,13 +157,13 @@ export async function getNotifications(me: string): Promise<Notification[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("notifications")
-    .select(`id,type,created_at,read_at,post_id,actor:profiles!notifications_actor_id_fkey(${PERSON}),post:posts(body),comment:comments(body)`)
+    .select(`id,type,created_at,read_at,post_id,actor_id,actor:profiles!notifications_actor_id_fkey(${PERSON}),post:posts(body),comment:comments(body)`)
     .eq("user_id", me)
     .order("created_at", { ascending: false })
     .order("id")
     .limit(50);
   if (error) throw new Error("Notifications indisponibles");
-  return (data as unknown as Notification[]).filter((n) => n.actor);
+  return (data as unknown as Notification[]).filter((n) => n.actor || !n.actor_id);
 }
 
 export async function countNotifications(me: string): Promise<number> {
@@ -173,4 +174,53 @@ export async function countNotifications(me: string): Promise<number> {
     .eq("user_id", me)
     .is("read_at", null);
   return count ?? 0;
+}
+
+export type Sponsored = { id: string; post: Post };
+/** Au plus une publicité par ouverture du fil. Une panne ici ne doit jamais bloquer le fil. */
+export async function getSponsored(): Promise<Sponsored | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("next_sponsored");
+  const ad = (data as { sponsorship_id: string; post_id: string }[] | null)?.[0];
+  if (!ad) return null;
+  const post = await getPost(ad.post_id).catch(() => null);
+  return post && { id: ad.sponsorship_id, post };
+}
+
+/** Les 50 dernières ; la RLS ne montre que celles du membre. */
+export async function getMyAds(): Promise<MyAd[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("sponsorships")
+    .select("id,post_id,status,country,days,ends_at,reach,note,post:posts(body)")
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error) throw new Error("Publicités indisponibles");
+  return data as unknown as MyAd[];
+}
+
+export async function getLastVerification() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("verification_requests")
+    .select("category,status,note")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error("Demande indisponible");
+  return data as { category: Category; status: "pending" | "approved" | "refused"; note: string } | null;
+}
+
+export async function getAdminRequests(): Promise<AdminRequests> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_requests");
+  if (error) throw new Error("Demandes indisponibles");
+  return data as AdminRequests;
+}
+
+/** Le membre accepte-t-il que son pays serve à choisir ses publicités ? */
+export async function getAdsByCountry(me: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("profile_private").select("ads_by_country").eq("user_id", me).maybeSingle();
+  return data?.ads_by_country === true;
 }

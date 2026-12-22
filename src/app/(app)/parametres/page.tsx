@@ -8,7 +8,7 @@ import { DeleteAccountForm, ImagePicker, Preferences, ProfileForm } from "@/comp
 import { SubmitButton } from "@/components/ui/button";
 import { buttonClass } from "@/components/ui/button-class";
 import { countries, LANGUAGES } from "@/lib/locale";
-import { getBlockedPeople } from "@/lib/queries";
+import { getAdsByCountry, getBlockedPeople } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 export const metadata = { title: "Paramètres" };
@@ -24,7 +24,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export default async function SettingsPage() {
   const me = await requireMember();
-  const [blocked, store] = await Promise.all([getBlockedPeople(me.id), cookies()]);
+  const [blocked, adsByCountry, store] = await Promise.all([getBlockedPeople(me.id), getAdsByCountry(me.id), cookies()]);
   return (
     <div className="space-y-4">
       <h1 className="px-1 font-display text-2xl font-light">Paramètres</h1>
@@ -36,7 +36,7 @@ export default async function SettingsPage() {
         <ProfileForm me={me} countries={countries()} languages={LANGUAGES} />
       </Section>
       <Section title="Confidentialité et affichage">
-        <Preferences isPrivate={me.is_private} theme={store.get("velora-theme")?.value === "ivoire" ? "ivoire" : "nuit"} />
+        <Preferences isPrivate={me.is_private} adsByCountry={adsByCountry} theme={store.get("velora-theme")?.value === "ivoire" ? "ivoire" : "nuit"} />
       </Section>
       <Section title="Membres bloqués">
         {blocked.length ? (

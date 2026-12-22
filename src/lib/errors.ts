@@ -8,6 +8,9 @@ const MESSAGES: Record<string, string> = {
   invalid_media: "Une photo n'a pas pu être vérifiée. Retirez-la puis ajoutez-la de nouveau.",
   invalid_parent: "Le commentaire auquel vous répondez n'existe plus.",
   suspended: "Votre compte est suspendu : cette action n'est pas possible.",
+  already_requested: "Une demande est déjà en cours.",
+  already_verified: "Votre compte est déjà vérifié.",
+  not_sponsorable: "Seule une publication visible par tout le monde, sur un compte public, peut être sponsorisée.",
   content_gone: "Ce contenu n'existe plus.",
   protected_member: "Ce membre fait partie de l'équipe : vous ne pouvez pas le sanctionner.",
   // Codes de Supabase Auth

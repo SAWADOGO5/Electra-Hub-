@@ -131,6 +131,7 @@ type Options = { code: string; label: string }[];
 export function OnboardingForm({ countries, languages }: { countries: Options; languages: Options }) {
   // Les saisies sont mémorisées pour ne pas les perdre si le nom est déjà pris.
   const [values, setValues] = useState<Record<string, string>>({ language: "fr" });
+  const [localAds, setLocalAds] = useState(false);
   const [state, action] = useActionState(completeProfile, START);
   const bind = (name: string) => ({
     name,
@@ -140,7 +141,8 @@ export function OnboardingForm({ countries, languages }: { countries: Options; l
     onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [name]: e.target.value })),
   });
   return (
-    <form action={action} className="space-y-4">
+    // React vide le formulaire après l'envoi, ce qui décocherait la case en cas d'erreur.
+    <form action={action} onReset={(e) => e.preventDefault()} className="space-y-4">
       <Field label="Votre nom" autoComplete="name" maxLength={60} {...bind("display_name")} />
       <Field
         label="Nom d'utilisateur"
@@ -154,6 +156,16 @@ export function OnboardingForm({ countries, languages }: { countries: Options; l
       <Field label="Date de naissance" type="date" autoComplete="bday" hint="Jamais affichée aux autres membres." {...bind("birth_date")} />
       <Select label="Pays" placeholder="Choisir…" options={countries} {...bind("country")} />
       <Select label="Langue principale" options={languages} {...bind("language")} />
+      <label className="flex items-start gap-3 text-sm leading-relaxed text-muted">
+        <input
+          type="checkbox"
+          name="ads_by_country"
+          checked={localAds}
+          onChange={(e) => setLocalAds(e.target.checked)}
+          className="mt-0.5 size-5 shrink-0 accent-[var(--gold)]"
+        />
+        <span>Facultatif : j&apos;accepte que mon pays serve à choisir les publicités que je vois. Je peux changer d&apos;avis dans Paramètres.</span>
+      </label>
       {state.message && <Notice>{state.message}</Notice>}
       <SubmitButton className="w-full">Entrer dans VELORA</SubmitButton>
     </form>

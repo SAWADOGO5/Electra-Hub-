@@ -9,6 +9,12 @@ import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
 import { fieldErrors, onboardingSchema, profileSchema } from "@/lib/validation";
 
+async function saveAdsByCountry(allowed: boolean) {
+  const id = await getUserId();
+  const supabase = await createClient();
+  return supabase.from("profile_private").update({ ads_by_country: allowed }).eq("user_id", id ?? "");
+}
+
 const usernameTaken = { ok: false, fields: { username: "Ce nom d'utilisateur est déjà pris." } };
 
 export async function completeProfile(_: ActionState, form: FormData): Promise<ActionState> {
@@ -26,6 +32,8 @@ export async function completeProfile(_: ActionState, form: FormData): Promise<A
   });
   if (error?.code === "23505") return usernameTaken;
   if (error) return { ok: false, message: friendlyError(error) };
+  // Case facultative : sans elle, ou en cas d'échec, l'accord reste « non ».
+  if (form.get("ads_by_country") === "on") await saveAdsByCountry(true);
   // Indispensable : le navigateur a mémorisé « /fil renvoie vers /bienvenue ».
   // Sans cette ligne, il tournerait en boucle entre les deux pages.
   revalidatePath("/", "layout");
@@ -64,6 +72,14 @@ export async function setPrivacy(isPrivate: boolean): Promise<ActionState> {
   const me = await requireMember();
   const supabase = await createClient();
   const { error } = await supabase.from("profiles").update({ is_private: isPrivate === true }).eq("id", me.id);
+  if (error) return { ok: false, message: friendlyError(error) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function setAdsByCountry(allowed: boolean): Promise<ActionState> {
+  await requireMember();
+  const { error } = await saveAdsByCountry(allowed === true);
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/", "layout");
   return { ok: true };

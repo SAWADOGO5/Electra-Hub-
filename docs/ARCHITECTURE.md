@@ -38,6 +38,8 @@ Plus tard : service vidéo · service d'appels · modèle d'IA · prestataire de
 | `reactions`, `comments` | Interactions, réponses sur un niveau |
 | `saves` | Publications enregistrées, visibles de leur seul propriétaire |
 | `notifications` | Créées par la base (triggers), jamais par l'application |
+| `verification_requests` | Demandes de badge et preuves publiques, sans pièce d'identité |
+| `sponsorships` | Publications sponsorisées : pays, durée, état, nombre de personnes |
 | `reports` | Signalements et suite donnée |
 | `suspensions` | Comptes suspendus : motif et date de fin |
 | `private.moderation_log` | Journal des décisions, invisible depuis l'API |
@@ -80,7 +82,8 @@ Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supa
 | 3 bis | Modération minimale (traiter les signalements, retirer, suspendre) | Fait |
 | 3 ter | Conditions, confidentialité, règles de la communauté | En ligne, version provisoire : responsable et contact à indiquer, relecture par un juriste |
 | 3 quater | Accueil et menu en cartes, enregistrements, notifications dans l'application | Fait |
-| 3 quinquies | E-mails pour tous, puis stories photo | **À faire ensuite** |
+| 3 quinquies | Badge de vérification, publications sponsorisées (gratuites, activées par l'administrateur) | Fait |
+| 3 sexies | E-mails pour tous, puis stories photo | **À faire ensuite** |
 | 4 | Moments, puis Shorts, puis Studio | Non commencé |
 | 5 | Messagerie, groupes | Non commencé |
 | 6 | Espace pro, IA, paiements, appels | Non commencé |
@@ -100,6 +103,12 @@ publication, recherche de publications, classement personnalisé (le fil est chr
 | Nom « VELORA » | Peut être déjà déposé | Recherche d'antériorité (OAPI, EUIPO, OMPI) **avant** d'investir dans la marque |
 | Chiffrement des messages | Très difficile à bien faire | Ne rien promettre avant un audit |
 | Base vide au lancement | Les membres ne reviennent pas | Commencer par une communauté précise |
+
+### Rendre le badge et la publicité payants
+
+À faire avec un prestataire agréé (RCCM et IFU nécessaires) : une table des paiements, un état « à payer » entre la demande et la
+validation, et une adresse appelée par le prestataire qui vérifie sa signature. Seule cette adresse confirme un paiement, jamais le
+navigateur. La clé secrète du prestataire reste dans Vercel. Hébergement Vercel payant obligatoire avant tout encaissement.
 
 ### Limites techniques connues
 

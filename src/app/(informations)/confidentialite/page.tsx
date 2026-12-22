@@ -5,7 +5,7 @@ export const metadata = { title: "Confidentialité" };
 // Ce texte décrit le fonctionnement réel : le mettre à jour avec toute nouvelle donnée ou tout nouveau service.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Confidentialité" intro="Voici ce que VELORA conserve sur vous, pourquoi, et comment reprendre vos données. Nous ne vendons aucune donnée et n'affichons aucune publicité.">
+    <LegalPage title="Confidentialité" intro="Voici ce que VELORA conserve sur vous, pourquoi, et comment reprendre vos données. Nous ne vendons aucune donnée.">
       <LegalSection title="Ce que nous conservons">
         <ul>
           <li>
@@ -42,6 +42,17 @@ export default function PrivacyPage() {
           <li>
             La personne qui administre la base de données peut techniquement y accéder. Les contenus ne sont pas chiffrés de bout en bout.
           </li>
+        </ul>
+      </LegalSection>
+      <LegalSection title="Publicités et badge">
+        <ul>
+          <li>Les publicités sont des publications de membres, avec la mention « Sponsorisé ». Aucune régie publicitaire extérieure n&apos;est utilisée.</li>
+          <li>Votre pays sert à les choisir seulement si vous l&apos;avez accepté. C&apos;est refusé par défaut, et modifiable dans Paramètres.</li>
+          <li>
+            Nous enregistrons les publicités que vous avez vues pour compter chaque personne une seule fois. L&apos;annonceur reçoit un total, jamais
+            votre nom.
+          </li>
+          <li>Pour le badge, nous conservons les preuves publiques que vous écrivez. Nous ne demandons pas de pièce d&apos;identité.</li>
         </ul>
       </LegalSection>
       <LegalSection title="Où sont vos données">

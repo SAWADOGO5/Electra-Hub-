@@ -1,4 +1,4 @@
-import { Bell, Bookmark, Search, Settings, ShieldCheck, SquarePen, UserRoundPlus, Users } from "lucide-react";
+import { BadgeCheck, Bell, Bookmark, Megaphone, Search, Settings, ShieldCheck, SquarePen, UserRoundPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/actions/auth";
 import { LegalLinks } from "@/components/legal/legal";
@@ -25,6 +25,8 @@ export default async function MenuPage() {
     { href: "/notifications", label: "Notifications", Icon: Bell, count: unread },
     { href: "/demandes", label: "Demandes", Icon: UserRoundPlus, count: requests },
     { href: "/publier", label: "Nouvelle publication", Icon: SquarePen },
+    { href: "/promouvoir", label: "Publicités", Icon: Megaphone },
+    { href: "/verification", label: me.is_verified ? "Compte vérifié" : "Vérification", Icon: BadgeCheck },
     ...(me.role ? [{ href: "/moderation", label: "Modération", Icon: ShieldCheck, count: reports }] : []),
     { href: "/parametres", label: "Paramètres", Icon: Settings },
   ];
@@ -77,7 +79,7 @@ export default async function MenuPage() {
 
       <section className="space-y-1 px-1 text-sm text-muted">
         <h2 className="text-text">En préparation</h2>
-        <p>Stories, messages privés, groupes, vidéos et espace pro. Ces fonctions ne sont pas encore ouvertes.</p>
+        <p>Stories, messages privés, groupes, vidéos et paiements. Ces fonctions ne sont pas encore ouvertes.</p>
       </section>
 
       <form action={signOut}>

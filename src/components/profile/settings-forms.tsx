@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition, useActionState } from "react";
-import { deleteAccount, setPrivacy, setProfileImage, setTheme, updateProfile } from "@/actions/profile";
+import { deleteAccount, setAdsByCountry, setPrivacy, setProfileImage, setTheme, updateProfile } from "@/actions/profile";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { Field, Notice, Select, TextArea } from "@/components/ui/field";
 import type { ActionState, Profile } from "@/lib/types";
@@ -30,6 +30,9 @@ export function ProfileForm({ me, countries, languages }: { me: Profile; countri
     <form action={action} className="space-y-4">
       <Field label="Nom" required maxLength={LIMITS.name} {...bind("display_name")} />
       <Field label="Nom d'utilisateur" required maxLength={30} autoCapitalize="none" spellCheck={false} {...bind("username")} />
+      {me.is_verified && (values.display_name.trim() !== me.display_name || values.username !== me.username) && (
+        <Notice>Votre badge certifie votre nom actuel. Si vous enregistrez ce changement, vous perdrez le badge.</Notice>
+      )}
       <TextArea label="Biographie" rows={3} maxLength={LIMITS.bio} {...bind("bio")} />
       <Select label="Pays" options={countries} {...bind("country")} />
       <Select label="Langue principale" options={languages} {...bind("language")} />
@@ -93,7 +96,7 @@ function Toggle({ label, hint, checked, onChange, disabled }: { label: string; h
   );
 }
 
-export function Preferences({ isPrivate, theme }: { isPrivate: boolean; theme: "nuit" | "ivoire" }) {
+export function Preferences({ isPrivate, adsByCountry, theme }: { isPrivate: boolean; adsByCountry: boolean; theme: "nuit" | "ivoire" }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   return (
@@ -106,6 +109,18 @@ export function Preferences({ isPrivate, theme }: { isPrivate: boolean; theme: "
         onChange={(on) =>
           start(async () => {
             const result = await setPrivacy(on).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
+            setError(result.ok ? "" : (result.message ?? ""));
+          })
+        }
+      />
+      <Toggle
+        label="Publicités de mon pays"
+        hint="Votre pays peut servir à choisir les publicités que vous voyez. L'annonceur ne sait pas qui vous êtes."
+        checked={adsByCountry}
+        disabled={pending}
+        onChange={(on) =>
+          start(async () => {
+            const result = await setAdsByCountry(on).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
             setError(result.ok ? "" : (result.message ?? ""));
           })
         }

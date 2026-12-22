@@ -1,0 +1,85 @@
+"use client";
+
+import { useActionState, useState, useTransition } from "react";
+import { cancelSponsorship, requestSponsorship, requestVerification } from "@/actions/promotion";
+import { Button, SubmitButton } from "@/components/ui/button";
+import { Notice, Select, TextArea } from "@/components/ui/field";
+import { CATEGORIES, DAYS, daysLabel } from "@/lib/promotion";
+import type { ActionState } from "@/lib/types";
+
+const START: ActionState = { ok: false };
+type Options = { code: string; label: string }[];
+
+/** Garde les saisies après une erreur (React vide le formulaire après l'envoi). */
+function useValues(initial: Record<string, string>, state: ActionState) {
+  const [values, setValues] = useState(initial);
+  return (name: string) => ({
+    name,
+    value: values[name] ?? "",
+    error: state.fields?.[name],
+    onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [name]: e.target.value })),
+  });
+}
+
+export function VerificationForm() {
+  const [state, action] = useActionState(requestVerification, START);
+  const bind = useValues({ category: "person", evidence: "" }, state);
+  return (
+    <form action={action} className="space-y-4">
+      <Select label="Vous êtes" options={Object.entries(CATEGORIES).map(([code, label]) => ({ code, label }))} {...bind("category")} />
+      <TextArea
+        label="Vos preuves publiques"
+        rows={5}
+        required
+        maxLength={1000}
+        hint="Site officiel, autre réseau social, article de presse… Collez les adresses. N'envoyez jamais de pièce d'identité ni de mot de passe."
+        {...bind("evidence")}
+      />
+      {state.message && <Notice>{state.message}</Notice>}
+      <SubmitButton>Demander la vérification</SubmitButton>
+    </form>
+  );
+}
+
+export function SponsorForm({ postId, countries }: { postId: string; countries: Options }) {
+  const [state, action] = useActionState(requestSponsorship, START);
+  const bind = useValues({ country: "", days: "3" }, state);
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="post_id" value={postId} />
+      <Select
+        label="Pays"
+        placeholder="Tous les pays"
+        options={countries}
+        hint="Si vous choisissez un pays, seuls ses membres qui ont accepté les publicités locales la verront."
+        {...bind("country")}
+      />
+      <Select label="Durée" options={DAYS.map((n) => ({ code: String(n), label: daysLabel(n) }))} {...bind("days")} />
+      {state.message && <Notice>{state.message}</Notice>}
+      <SubmitButton>Envoyer la demande</SubmitButton>
+    </form>
+  );
+}
+
+export function CancelAdButton({ id, pendingRequest }: { id: string; pendingRequest: boolean }) {
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  return (
+    <div className="space-y-1">
+      <Button
+        variant="line"
+        pending={pending}
+        onClick={() => {
+          if (!window.confirm(pendingRequest ? "Annuler cette demande ?" : "Arrêter cette publicité ?")) return;
+          start(async () => {
+            const result = await cancelSponsorship(id).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
+            setError(result.ok ? "" : (result.message ?? ""));
+          });
+        }}
+      >
+        {pendingRequest ? "Annuler la demande" : "Arrêter"}
+      </Button>
+      {error && <Notice>{error}</Notice>}
+    </div>
+  );
+}

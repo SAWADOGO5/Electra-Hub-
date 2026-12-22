@@ -1,5 +1,6 @@
 "use client";
 
+import { BadgeCheck, Megaphone } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { markNotificationsRead } from "@/actions/notifications";
@@ -14,10 +15,17 @@ const TEXT: Record<Notification["type"], string> = {
   reaction: "a réagi à votre publication.",
   comment: "a commenté votre publication.",
   reply: "a répondu à votre commentaire.",
+  verified: "Votre compte est vérifié. Le badge apparaît à côté de votre nom.",
+  verification_refused: "Votre demande de badge a été refusée.",
+  unverified: "Votre badge de vérification a été retiré.",
+  sponsor_active: "Votre publicité est en ligne.",
+  sponsor_refused: "Votre demande de publicité a été refusée.",
+  sponsor_stopped: "Votre publicité a été arrêtée.",
 };
 
+const isAd = (n: Notification) => n.type.startsWith("sponsor");
 const target = (n: Notification) =>
-  n.post_id ? `/publication/${n.post_id}` : n.type === "follow_request" ? "/demandes" : `/u/${n.actor.username}`;
+  !n.actor ? (isAd(n) ? "/promouvoir" : "/verification") : n.post_id ? `/publication/${n.post_id}` : n.type === "follow_request" ? "/demandes" : `/u/${n.actor.username}`;
 
 export function NotificationList({ items }: { items: Notification[] }) {
   // Retenues à l'ouverture : les nouveautés restent repérables une fois marquées comme lues.
@@ -34,10 +42,16 @@ export function NotificationList({ items }: { items: Notification[] }) {
         return (
           <li key={n.id}>
             <Link href={target(n)} className={`flex gap-3 px-4 py-3 ${isNew ? "bg-raised" : ""}`}>
-              <Avatar person={n.actor} />
+              {n.actor ? (
+                <Avatar person={n.actor} />
+              ) : (
+                <span className="grid size-11 shrink-0 place-items-center rounded-full border border-accent text-accent" aria-hidden>
+                  {isAd(n) ? <Megaphone className="size-5" strokeWidth={1.6} /> : <BadgeCheck className="size-6" strokeWidth={1.6} />}
+                </span>
+              )}
               <span className="min-w-0 flex-1">
                 <span className="block break-words">
-                  <strong>{n.actor.display_name}</strong> {TEXT[n.type]}
+                  {n.actor && <strong>{n.actor.display_name}</strong>} {TEXT[n.type]}
                 </span>
                 {excerpt && (
                   <span dir="auto" className="block truncate text-sm text-muted">

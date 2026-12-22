@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Decision, UndoButton } from "@/components/moderation/decision";
+import { Ads, Verifications } from "@/components/moderation/requests";
 import { PersonRow } from "@/components/profile/person-row";
 import { EmptyState } from "@/components/ui/states";
 import { timeAgo } from "@/lib/locale";
 import { postImageUrl } from "@/lib/media";
 import { ACTION_LABELS, KIND_LABELS, REASONS, suspensionEnd, type Reason } from "@/lib/moderation";
-import { getModeration } from "@/lib/queries";
+import { getAdminRequests, getModeration } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 export const metadata = { title: "Modération" };
@@ -18,14 +19,56 @@ function tally(reasons: Reason[]): [Reason, number][] {
   return [...counts].sort((a, b) => b[1] - a[1]);
 }
 
-export default async function ModerationPage() {
+function Tabs({ active, counts }: { active: "" | "badges" | "publicites"; counts: [number, number, number] }) {
+  const tabs = [
+    ["", "Signalements", counts[0]],
+    ["badges", "Badges", counts[1]],
+    ["publicites", "Publicités", counts[2]],
+  ] as const;
+  return (
+    <nav aria-label="Sections de la modération" className="flex gap-5 px-1">
+      {tabs.map(([key, label, count]) => (
+        <Link
+          key={key}
+          href={key ? `/moderation?vue=${key}` : "/moderation"}
+          aria-current={key === active ? "page" : undefined}
+          className={`min-h-11 border-b-2 py-2 ${key === active ? "border-gold text-ivory" : "border-transparent text-[#a89f8f]"}`}
+        >
+          {label}
+          {count > 0 && ` (${count})`}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export default async function ModerationPage({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
   const me = await requireMember();
   if (!me.role) notFound();
-  const { queue, suspended, history } = await getModeration();
+  const isAdmin = me.role === "admin";
+  const { vue } = await searchParams;
+  const [{ queue, suspended, history }, requests] = await Promise.all([getModeration(), isAdmin ? getAdminRequests() : null]);
+  const active = vue === "badges" || vue === "publicites" ? vue : "";
+  const tabs = requests && (
+    <Tabs
+      active={active}
+      counts={[queue.length, requests.verifications.length, requests.ads.filter((ad) => ad.status === "pending").length]}
+    />
+  );
+  if (requests && active) {
+    return (
+      <div className="space-y-4">
+        <h1 className="px-1 font-display text-2xl font-light">Modération</h1>
+        {tabs}
+        {active === "badges" ? <Verifications {...requests} /> : <Ads {...requests} />}
+      </div>
+    );
+  }
   return (
     <div className="space-y-8">
       <section className="space-y-4">
         <h1 className="px-1 font-display text-2xl font-light">Modération</h1>
+        {tabs}
         {queue.length === 0 && (
           <div className="sheet">
             <EmptyState title="Aucun signalement à traiter">Les contenus signalés par les membres apparaîtront ici.</EmptyState>

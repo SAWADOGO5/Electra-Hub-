@@ -52,13 +52,18 @@ test("inscription, e-mail de confirmation, profil, première publication", async
   await page.getByLabel("Votre nom").fill("Fatou Traoré");
   await page.getByLabel("Nom d'utilisateur").fill("admin");
   await page.getByLabel("Date de naissance").fill("1998-03-14");
-  await page.getByLabel("Pays").selectOption("BF");
+  await page.getByLabel("Pays", { exact: true }).selectOption("BF");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Entrer dans VELORA" }).click();
   await expect(page.getByText("Ce nom d'utilisateur est réservé")).toBeVisible();
+  await expect(page.getByRole("checkbox")).toBeChecked();
   await page.getByLabel("Nom d'utilisateur").fill(`fatou_${id}`);
   await page.getByRole("button", { name: "Entrer dans VELORA" }).click();
   await expect(page).toHaveURL(/\/fil/);
 
+  await page.goto("/parametres");
+  await expect(page.getByRole("switch", { name: /Publicités de mon pays/ })).toBeChecked();
   await page.getByRole("link", { name: "Publier", exact: true }).click();
   await page.getByLabel("Votre publication").fill(`Bonjour le monde ${id}`);
   await page.getByLabel("Ajouter des photos").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: png });
@@ -101,7 +106,8 @@ test("recherche, abonnement, réaction, commentaire, réponse", async ({ page })
   await page.getByRole("button", { name: "Répondre" }).click();
   await page.getByLabel("Votre réponse").fill("Vraiment.");
   await page.getByRole("button", { name: "Envoyer" }).last().click();
-  await expect(page.getByText("Vraiment.")).toBeVisible();
+  // Un paragraphe, pas la zone de saisie : la réponse est bien enregistrée avant de recharger.
+  await expect(page.getByRole("paragraph").filter({ hasText: "Vraiment." })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: "Retirer ma réaction : Bravo" })).toBeVisible();
   await expect(page.getByTestId("reactions-count")).toHaveText("1");
@@ -283,7 +289,7 @@ test("accueil, menu en cartes, enregistrement et notifications", async ({ page }
   await post.getByRole("button", { name: "J'adore" }).click();
   await expect(post.getByRole("button", { name: /Retirer ma réaction/ })).toBeEnabled();
   await page.getByRole("link", { name: "Menu", exact: true }).click();
-  await expect(page.getByRole("link", { name: "awa Test" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Vos raccourcis" }).getByRole("link", { name: "awa Test" })).toBeVisible();
   // Chaque carte mène à une page qui existe.
   const cards = page.getByRole("navigation", { name: "Toutes les fonctions" }).getByRole("link");
   for (const href of await cards.evaluateAll((links) => links.map((a) => a.getAttribute("href")!))) {
@@ -304,4 +310,57 @@ test("accueil, menu en cartes, enregistrement et notifications", async ({ page }
   await page.goto("/fil");
   await page.getByRole("link", { name: "Quoi de neuf ?" }).click();
   await expect(page.getByLabel("Votre publication")).toBeVisible();
+});
+
+test("badge de vérification et publication sponsorisée", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept());
+  const [chef, awa, issa] = await Promise.all([createMember("chef"), createMember("awa"), createMember("issa")]);
+  await admin.from("user_roles").insert({ user_id: chef.id, role: "admin" });
+  // Une seule publicité s'affiche par fil : on retire celles laissées par d'autres essais.
+  await admin.from("sponsorships").delete().neq("user_id", awa.id);
+  const text = `Promo tissus ${randomUUID()}`;
+  await createPost(awa, text);
+
+  await signIn(page, awa);
+  await page.goto("/verification");
+  await page.getByLabel("Vous êtes").selectOption("business");
+  await page.getByLabel("Vos preuves publiques").fill("Notre site : https://example.com/boutique-awa");
+  await page.getByRole("button", { name: "Demander la vérification" }).click();
+  await expect(page.getByText("Demande en cours d'examen")).toBeVisible();
+  await page.goto(`/u/${awa.username}`);
+  await page.getByRole("article").filter({ hasText: text }).getByRole("link", { name: "Sponsoriser" }).click();
+  await page.getByLabel("Durée").selectOption("7");
+  await page.getByRole("button", { name: "Envoyer la demande" }).click();
+  await expect(page.getByText("En attente de validation · 7 jours · Tous les pays")).toBeVisible();
+
+  await page.context().clearCookies();
+  await signIn(page, chef);
+  await page.goto("/moderation?vue=badges");
+  const request = page.getByRole("listitem").filter({ hasText: awa.username }).filter({ has: page.getByRole("button", { name: "Accepter" }) });
+  await expect(request.getByRole("link", { name: "https://example.com/boutique-awa" })).toBeVisible();
+  await request.getByRole("button", { name: "Accepter" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: awa.username }).getByRole("button", { name: "Retirer le badge" })).toBeVisible();
+  await page.getByRole("link", { name: /^Publicités/ }).click();
+  const ad = page.getByRole("listitem").filter({ hasText: text });
+  await ad.getByRole("button", { name: "Accepter" }).click();
+  await expect(ad.getByText(/En ligne jusqu'au/)).toBeVisible();
+
+  await page.context().clearCookies();
+  await signIn(page, issa);
+  const card = page.getByRole("article").filter({ hasText: text });
+  await expect(card).toHaveCount(1);
+  await expect(card.getByText("Sponsorisé", { exact: true })).toBeVisible();
+  await expect(card.getByLabel("Compte vérifié")).toBeVisible();
+  await card.scrollIntoViewIfNeeded();
+  const reach = async () => (await admin.from("sponsorships").select("reach").eq("user_id", awa.id).single()).data?.reach;
+  await expect.poll(reach).toBe(1);
+
+  await page.context().clearCookies();
+  await signIn(page, awa);
+  await page.goto("/notifications");
+  await expect(page.getByText("Votre compte est vérifié.")).toBeVisible();
+  await page.getByRole("link", { name: /Votre publicité est en ligne/ }).click();
+  await expect(page.getByText("Vue par 1 personne")).toBeVisible();
+  await page.getByRole("button", { name: "Arrêter" }).click();
+  await expect(page.getByText(/Arrêtée/)).toBeVisible();
 });

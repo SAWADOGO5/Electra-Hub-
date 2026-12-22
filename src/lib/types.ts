@@ -1,4 +1,5 @@
-import type { ModerationAction, Reason, TargetKind } from "@/lib/moderation";
+import type { LogAction, Reason, TargetKind } from "@/lib/moderation";
+import type { AdStatus, Category } from "@/lib/promotion";
 
 export type Visibility = "public" | "followers" | "private";
 export type ReactionType = "love" | "bravo" | "laugh" | "wow" | "sad";
@@ -47,11 +48,25 @@ export type Post = {
 
 export type Notification = {
   id: string;
-  type: "follow" | "follow_request" | "follow_accepted" | "reaction" | "comment" | "reply";
+  type:
+    | "follow"
+    | "follow_request"
+    | "follow_accepted"
+    | "reaction"
+    | "comment"
+    | "reply"
+    | "verified"
+    | "verification_refused"
+    | "unverified"
+    | "sponsor_active"
+    | "sponsor_refused"
+    | "sponsor_stopped";
   created_at: string;
   read_at: string | null;
   post_id: string | null;
-  actor: Person;
+  actor_id: string | null;
+  /** Vide quand la notification vient de VELORA. */
+  actor: Person | null;
   post: { body: string } | null;
   comment: { body: string } | null;
 };
@@ -84,7 +99,7 @@ export type Moderation = {
     id: number;
     kind: TargetKind;
     target_id: string;
-    action: ModerationAction;
+    action: LogAction;
     reason: Reason | null;
     until: string | null;
     excerpt: string;
@@ -93,6 +108,22 @@ export type Moderation = {
     moderator: string | null;
     can_restore: boolean;
   }[];
+};
+
+export type Ad = {
+  id: string;
+  post_id: string;
+  status: AdStatus;
+  country: string | null;
+  days: number;
+  ends_at: string | null;
+  reach: number;
+};
+export type MyAd = Ad & { note: string; post: { body: string } | null };
+export type AdminRequests = {
+  verifications: { id: string; category: Category; evidence: string; created_at: string; member_since: string; person: Person }[];
+  verified: Person[];
+  ads: (Ad & { person: Person; body: string; allowed: boolean; media: Omit<Media, "position">[] })[];
 };
 
 /** Position dans une liste, pour charger la suite. */

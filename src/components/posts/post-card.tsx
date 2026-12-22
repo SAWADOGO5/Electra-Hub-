@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, Users } from "lucide-react";
+import { Lock, Megaphone, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { deletePost } from "@/actions/posts";
@@ -13,7 +13,7 @@ import { ReactionBar } from "./reaction-bar";
 
 const LONG = 600;
 
-export function PostCard({ post, me, full = false, onDeleted }: { post: Post; me: string; full?: boolean; onDeleted?: () => void }) {
+export function PostCard({ post, me, full = false, sponsored = false, onDeleted }: { post: Post; me: string; full?: boolean; sponsored?: boolean; onDeleted?: () => void }) {
   const [expanded, setExpanded] = useState(full);
   const { author, media } = post;
   const cut = !expanded && post.body.length > LONG;
@@ -30,9 +30,13 @@ export function PostCard({ post, me, full = false, onDeleted }: { post: Post; me
         <Link href={`/publication/${post.id}`} className="flex items-center gap-1.5 text-sm text-muted">
           {post.visibility === "followers" && <Users className="size-3.5" aria-label="Abonnés uniquement" />}
           {post.visibility === "private" && <Lock className="size-3.5" aria-label="Moi uniquement" />}
-          <time dateTime={post.created_at} suppressHydrationWarning>
-            {timeAgo(post.created_at)}
-          </time>
+          {sponsored ? (
+            "Sponsorisé"
+          ) : (
+            <time dateTime={post.created_at} suppressHydrationWarning>
+              {timeAgo(post.created_at)}
+            </time>
+          )}
         </Link>
         <ItemMenu
           target="post_id"
@@ -89,6 +93,15 @@ export function PostCard({ post, me, full = false, onDeleted }: { post: Post; me
         </div>
       )}
       <ReactionBar post={post} />
+      {author.id === me && post.visibility === "public" && !post.removed_at && (
+        <Link
+          href={`/promouvoir?publication=${post.id}`}
+          className="flex min-h-12 items-center gap-2 border-t border-line px-5 text-sm text-accent hover:bg-raised"
+        >
+          <Megaphone className="size-4" aria-hidden />
+          Sponsoriser
+        </Link>
+      )}
     </article>
   );
 }

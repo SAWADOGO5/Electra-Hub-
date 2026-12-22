@@ -11,7 +11,22 @@ export const REASONS = {
 export type Reason = keyof typeof REASONS;
 
 export type ModerationAction = "dismiss" | "remove" | "restore" | "suspend" | "unsuspend";
-export const ACTION_LABELS: Record<ModerationAction, string> = {
+/** Tout ce que le journal peut contenir. */
+export type LogAction =
+  | ModerationAction
+  | "verify"
+  | "refuse_verification"
+  | "unverify"
+  | "sponsor"
+  | "refuse_sponsor"
+  | "stop_sponsor";
+export const ACTION_LABELS: Record<LogAction, string> = {
+  verify: "Badge accordé",
+  refuse_verification: "Badge refusé",
+  unverify: "Badge retiré",
+  sponsor: "Publicité acceptée",
+  refuse_sponsor: "Publicité refusée",
+  stop_sponsor: "Publicité arrêtée",
   dismiss: "Classé sans suite",
   remove: "Contenu retiré",
   restore: "Contenu rétabli",

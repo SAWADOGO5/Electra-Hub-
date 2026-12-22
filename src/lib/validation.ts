@@ -84,6 +84,22 @@ export const moderationSchema = z.object({
   days: z.int().min(1).max(365).nullable(),
 });
 
+export const verificationSchema = z.object({
+  category: z.enum(["person", "creator", "business"]),
+  evidence: z.string().trim().min(20, "Donnez au moins une adresse et une courte explication.").max(1000, "1 000 caractères maximum."),
+});
+export const sponsorshipSchema = z.object({
+  post_id: z.uuid(),
+  country: z.union([z.literal(""), country]),
+  days: z.coerce.number().int().min(1).max(30),
+});
+export const requestDecisionSchema = z.object({
+  target: z.enum(["verification", "ad", "badge"]),
+  id: z.uuid(),
+  action: z.enum(["approve", "refuse", "stop"]),
+  note: z.string().trim().max(300),
+});
+
 /** Première erreur de chaque champ, prête à afficher sous le champ. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};

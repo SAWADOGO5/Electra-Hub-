@@ -4,7 +4,7 @@ import { PostList } from "@/components/posts/post-list";
 import { Avatar } from "@/components/profile/avatar";
 import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/states";
-import { getPosts } from "@/lib/queries";
+import { getPosts, getSponsored } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 export const metadata = { title: "Accueil" };
@@ -13,7 +13,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   const me = await requireMember();
   const following = (await searchParams).vue === "abonnements";
   const source = { kind: following ? "following" : "discover" } as const;
-  const first = await getPosts(source);
+  const [first, sponsored] = await Promise.all([getPosts(source), getSponsored()]);
   const tabs = [
     { href: "/fil", label: "Découvrir", active: !following },
     { href: "/fil?vue=abonnements", label: "Abonnements", active: following },
@@ -47,6 +47,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         key={`${source.kind}-${first.items[0]?.id ?? "vide"}`}
         first={first}
         source={source}
+        sponsored={sponsored}
         me={me.id}
         empty={
           following ? (
