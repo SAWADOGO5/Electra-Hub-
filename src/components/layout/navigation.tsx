@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Bookmark, House, LayoutGrid, Plus, Search, Settings, ShieldCheck, UserRound, UserRoundPlus } from "lucide-react";
+import { Bell, Bookmark, House, LayoutGrid, LifeBuoy, Plus, Search, Settings, ShieldCheck, UserRound, UserRoundPlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -84,6 +84,7 @@ export function Navigation({ username, reports, ...counts }: Props) {
     { href: "/enregistrements", label: "Enregistrements", Icon: Bookmark },
     ...(reports === null ? [] : [{ href: "/moderation", label: reports ? `Modération (${reports})` : "Modération", Icon: ShieldCheck }]),
     { href: "/parametres", label: "Paramètres", Icon: Settings },
+    { href: "/aide", label: "Aide et contact", Icon: LifeBuoy },
   ];
   return (
     <nav

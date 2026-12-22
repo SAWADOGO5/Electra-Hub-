@@ -43,6 +43,7 @@ Plus tard : service vidéo · service d'appels · modèle d'IA · prestataire de
 | `ad_payments` | Paiements manuels des publicités ; la trace reste sans nom après suppression |
 | `private.ad_payment_settings`, `private.ad_prices` | Numéros, titulaire et prix ; paiement désactivé par défaut |
 | `push_subscriptions` | Appareils inscrits aux notifications du téléphone |
+| `private.assistant_days` | Nombre de questions à l'assistant par jour, sans leur texte |
 | `reports` | Signalements et suite donnée |
 | `suspensions` | Comptes suspendus : motif et date de fin |
 | `private.moderation_log` | Journal des décisions, invisible depuis l'API |
@@ -61,7 +62,7 @@ tests/              unitaires · intégration (sécurité) · e2e (parcours navi
 ### Dépendances
 
 Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supabase/ssr`, `zod` (validation),
-`lucide-react` (icônes) et Tailwind CSS. Tests : `vitest` et `playwright`.
+`lucide-react` (icônes), `@anthropic-ai/sdk` et `@vercel/oidc` (assistant) et Tailwind CSS. Tests : `vitest` et `playwright`.
 
 ## 3. Services externes
 
@@ -83,7 +84,7 @@ Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supa
 | 2 | Comptes, profils, base, paramètres | Fait |
 | 3 | Publications, fil, commentaires, réactions, abonnements | Fait, sauf la liste ci-dessous |
 | 3 bis | Modération minimale (traiter les signalements, retirer, suspendre) | Fait |
-| 3 ter | Conditions, confidentialité, règles de la communauté | En ligne, version provisoire : responsable et contact à indiquer, relecture par un juriste |
+| 3 ter | Conditions, confidentialité, règles de la communauté | En ligne, version provisoire : responsable à indiquer, relecture par un juriste |
 | 3 quater | Accueil et menu en cartes, enregistrements, notifications dans l'application | Fait |
 | 3 quinquies | Badge de vérification, publications sponsorisées (gratuites, activées par l'administrateur) | Fait |
 | 3 sexies | E-mails pour tous, puis stories photo | **À faire ensuite** |
@@ -116,6 +117,14 @@ Les administrateurs reçoivent une notification à la demande et à la déclarat
 Automatique, à faire avec un prestataire agréé (RCCM et IFU nécessaires) : une table des paiements, un état « à payer » entre la demande et la
 validation, et une adresse appelée par le prestataire qui vérifie sa signature. Seule cette adresse confirme un paiement, jamais le
 navigateur. La clé secrète du prestataire reste dans Vercel. Hébergement Vercel payant obligatoire avant tout encaissement.
+
+### Aide et assistant
+
+`/aide` est ouverte à tous : questions fréquentes (`src/lib/help.ts`), contact WhatsApp et téléphone, assistant pour les membres.
+L'assistant (`src/lib/assistant.ts`) utilise ces mêmes réponses comme seule source. Il passe par Vercel AI Gateway, où le site
+s'identifie avec le jeton OIDC de Vercel : aucune clé. Il s'affiche seulement si un essai réel a réussi depuis moins de dix minutes.
+Coût maîtrisé par `use_assistant()` (15 questions par heure et par membre, 500 par jour au total) et par le crédit AI Gateway.
+Hors de Vercel : `AI_GATEWAY_API_KEY` ; `AI_GATEWAY_URL` sert aux tests, avec un faux service.
 
 ### Limites techniques connues
 

@@ -9,6 +9,9 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
         <Wordmark />
       </Link>
       <div className="animate-rise my-auto space-y-6 py-10">{children}</div>
+      <Link href="/aide" className="inline-flex min-h-11 items-center self-center text-sm text-muted underline underline-offset-4">
+        Besoin d&apos;aide ?
+      </Link>
     </main>
   );
 }

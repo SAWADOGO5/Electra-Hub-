@@ -11,6 +11,7 @@ const PUBLIC_PATHS = [
   "/conditions",
   "/confidentialite",
   "/regles",
+  "/aide",
 ];
 const GUEST_ONLY = ["/", "/connexion", "/inscription"];
 

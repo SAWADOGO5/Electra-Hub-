@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ContactButtons } from "@/components/help/contact";
 
 /** Date affichée en haut des trois textes : à changer à chaque modification. */
 const UPDATED = "22 décembre 2026";
@@ -14,7 +15,7 @@ export function LegalLinks({ className = "" }: { className?: string }) {
   return (
     <nav aria-label="Informations légales">
       <ul className={`flex flex-wrap gap-x-6 text-sm text-muted ${className}`}>
-        {LEGAL_PAGES.map(({ href, label }) => (
+        {[...LEGAL_PAGES, { href: "/aide", label: "Aide et contact" }].map(({ href, label }) => (
           <li key={href}>
             <Link href={href} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-text">
               {label}
@@ -51,14 +52,13 @@ export function LegalSection({ title, children }: { title: string; children: Rea
   );
 }
 
-/** Aucun contact officiel n'existe encore : on le dit au lieu d'en inventer un. */
+/** Le nom du responsable n'est pas encore connu : on le dit au lieu d'en inventer un. */
 export function ContactSection() {
   return (
     <LegalSection title="Nous contacter">
-      <p>
-        VELORA est en phase d&apos;essai. Le nom du responsable et une adresse de contact seront affichés ici avant l&apos;ouverture au grand
-        public. D&apos;ici là, adressez-vous à la personne qui vous a invité.
-      </p>
+      <p>Pour toute question sur VELORA ou sur vos données, écrivez-nous ou appelez-nous.</p>
+      <ContactButtons />
+      <p>VELORA est en phase d&apos;essai. Le nom du responsable sera affiché ici avant l&apos;ouverture au grand public.</p>
     </LegalSection>
   );
 }

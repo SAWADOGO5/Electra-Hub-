@@ -15,17 +15,17 @@ export const getUserId = cache(async (): Promise<string | null> => {
   return data?.claims.sub ?? null;
 });
 
-/** Compte connecté avec un profil complet, même suspendu. Réservé à /suspendu et /export. */
-export const requireAccount = cache(async (): Promise<Account> => {
+/** Compte connecté avec un profil complet, sinon null. Pour les pages ouvertes aux visiteurs. */
+export const getAccount = cache(async (): Promise<Account | null> => {
   const id = await getUserId();
-  if (!id) redirect("/connexion");
+  if (!id) return null;
   const supabase = await createClient();
   const { data, error } = await supabase.from("profiles")
     .select(`${PROFILE_COLUMNS},user_roles(role),suspensions(reason,until)`)
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error("Profil indisponible");
-  if (!data?.username) redirect("/bienvenue");
+  if (!data?.username) return null;
   const { user_roles, suspensions, ...profile } = data as unknown as Profile & {
     user_roles: { role: "moderator" | "admin" }[];
     suspensions: Suspension | null;
@@ -37,6 +37,11 @@ export const requireAccount = cache(async (): Promise<Account> => {
     suspension: active ? suspensions : null,
   };
 });
+
+/** Compte connecté avec un profil complet, même suspendu. Réservé à /suspendu et /export. */
+export async function requireAccount(): Promise<Account> {
+  return (await getAccount()) ?? redirect((await getUserId()) ? "/bienvenue" : "/connexion");
+}
 
 /** Membre connecté, profil complet et non suspendu, sinon redirection. */
 export async function requireMember(): Promise<Account> {

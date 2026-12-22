@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, Bookmark, Megaphone, Search, Settings, ShieldCheck, SquarePen, UserRoundPlus, Users, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Bell, Bookmark, LifeBuoy, Megaphone, Search, Settings, ShieldCheck, SquarePen, UserRoundPlus, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { SignOutForm } from "@/components/notifications/push";
 import { LegalLinks } from "@/components/legal/legal";
@@ -32,6 +32,7 @@ export default async function MenuPage() {
     { href: "/verification", label: me.is_verified ? "Compte vérifié" : "Vérification", Icon: BadgeCheck, gem: "emerald" },
     ...(me.role ? [{ href: "/moderation", label: "Modération", Icon: ShieldCheck, gem: "sapphire", count: reports } satisfies Card] : []),
     { href: "/parametres", label: "Paramètres", Icon: Settings, gem: "turquoise" },
+    { href: "/aide", label: "Aide et contact", Icon: LifeBuoy, gem: "gold" },
   ];
   return (
     <div className="space-y-6">

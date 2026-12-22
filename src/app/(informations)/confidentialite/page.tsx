@@ -52,6 +52,17 @@ export default function PrivacyPage() {
           du commentaire. Se déconnecter ou les désactiver efface cette adresse.
         </p>
       </LegalSection>
+      <LegalSection title="Assistant et contact">
+        <ul>
+          <li>
+            Quand vous posez une question à l&apos;assistant, votre texte et vos derniers échanges passent par Vercel, puis par le fournisseur du
+            modèle d&apos;intelligence artificielle : Anthropic, ou un hébergeur de ce modèle comme Amazon ou Google. Votre nom et votre adresse
+            e-mail ne sont pas envoyés. N&apos;écrivez donc rien de secret.
+          </li>
+          <li>VELORA n&apos;enregistre pas la conversation : elle disparaît quand vous quittez la page. Nous comptons seulement le nombre de questions.</li>
+          <li>Si vous nous écrivez sur WhatsApp ou nous appelez, nous voyons votre numéro. WhatsApp applique ses propres règles.</li>
+        </ul>
+      </LegalSection>
       <LegalSection title="Publicités et badge">
         <ul>
           <li>Les publicités sont des publications de membres, avec la mention « Sponsorisé ». Aucune régie publicitaire extérieure n&apos;est utilisée.</li>

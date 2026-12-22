@@ -13,6 +13,7 @@ const MESSAGES: Record<string, string> = {
   not_sponsorable: "Seule une publication visible par tout le monde, sur un compte public, peut être sponsorisée.",
   payment_in_review: "Votre paiement est en cours de vérification.",
   reference_used: "Ce numéro de transaction a déjà été utilisé.",
+  assistant_busy: "L'assistant a reçu trop de questions aujourd'hui. Réessayez demain, ou contactez-nous ci-dessous.",
   content_gone: "Ce contenu n'existe plus.",
   protected_member: "Ce membre fait partie de l'équipe : vous ne pouvez pas le sanctionner.",
   // Codes de Supabase Auth

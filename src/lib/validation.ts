@@ -137,6 +137,16 @@ export const pushSchema = z.object({
   auth: z.string().transform((v) => v.replace(/=+$/, "")),
   welcome: z.boolean(),
 });
+/** Derniers échanges avec l'assistant, terminés par la question du membre. */
+export const assistantSchema = z
+  .array(
+    z.discriminatedUnion("role", [
+      z.object({ role: z.literal("user"), content: z.string().trim().min(1).max(500) }),
+      z.object({ role: z.literal("assistant"), content: z.string().trim().min(1).max(10_000) }),
+    ]),
+  )
+  .max(7)
+  .refine((list) => list.length % 2 === 1 && list.every((m, i) => m.role === (i % 2 ? "assistant" : "user")));
 export const requestDecisionSchema = z.object({
   target: z.enum(["verification", "ad", "badge", "payment"]),
   id: z.uuid(),

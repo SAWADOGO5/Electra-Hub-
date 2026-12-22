@@ -1,3 +1,4 @@
+import { ASSISTANT_PORT } from "./tests/helpers";
 import { defineConfig, devices } from "@playwright/test";
 
 const localBrowser = process.env.CHROMIUM_PATH;
@@ -15,5 +16,9 @@ export default defineConfig({
     screenshot: "only-on-failure",
     ...(localBrowser ? { launchOptions: { executablePath: localBrowser } } : {}),
   },
-  webServer: { command: "npm run start", url: "http://localhost:3000", reuseExistingServer: true },
+  webServer: {
+    command: "npm run start", url: "http://localhost:3000", reuseExistingServer: true,
+    // Faux service d'IA, ouvert par tests/e2e/aide.spec.ts : aucun appel payant pendant les tests.
+    env: { AI_GATEWAY_URL: `http://127.0.0.1:${ASSISTANT_PORT}`, AI_GATEWAY_API_KEY: "test" },
+  },
 });

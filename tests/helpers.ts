@@ -17,6 +17,7 @@ const options = { auth: { persistSession: false, autoRefreshToken: false } };
 export const admin = createClient(url, serviceKey, options);
 export const visitor = () => createClient(url, publishableKey, options);
 
+export const ASSISTANT_PORT = 54999;
 export const PASSWORD = "Test-velora-2026";
 export type Member = { id: string; username: string; email: string; db: SupabaseClient };
 

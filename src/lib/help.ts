@@ -1,0 +1,62 @@
+/** Aide de VELORA. Ces réponses s'affichent sur /aide et sont la seule source de l'assistant : les tenir à jour. */
+export const SUPPORT_PHONE = "+22672953854";
+export const SUPPORT_LABEL = "+226 72 95 38 54";
+export const WHATSAPP_URL = `https://wa.me/${SUPPORT_PHONE.slice(1)}?text=${encodeURIComponent("Bonjour, j'ai besoin d'aide sur VELORA : ")}`;
+
+export const HELP: { question: string; answer: string }[] = [
+  {
+    question: "Je n'ai pas reçu l'e-mail d'inscription",
+    answer:
+      "Attendez quelques minutes, puis regardez dans les courriers indésirables (spam). Vérifiez aussi que l'adresse e-mail est bien écrite. Toujours rien ? Contactez-nous par WhatsApp ou par téléphone.",
+  },
+  {
+    question: "J'ai oublié mon mot de passe",
+    answer:
+      "Sur la page de connexion, touchez « Mot de passe oublié », écrivez votre adresse e-mail, puis touchez « Recevoir le lien ». Ouvrez le lien reçu par e-mail et choisissez un nouveau mot de passe d'au moins 10 caractères.",
+  },
+  {
+    question: "Comment publier un texte ou une photo ?",
+    answer:
+      "Touchez « Publier » en bas de l'écran. Écrivez votre texte, ajoutez jusqu'à quatre photos si vous voulez, choisissez qui peut voir (tout le monde, abonnés uniquement, ou vous uniquement), puis touchez « Publier ».",
+  },
+  {
+    question: "Comment supprimer une publication ?",
+    answer:
+      "Touchez les trois points sur votre publication, puis « Supprimer ». C'est définitif. Une publication ne peut pas encore être modifiée : il faut la supprimer et la refaire.",
+  },
+  {
+    question: "Comment changer mon nom, ma photo ou ma couverture ?",
+    answer:
+      "Ouvrez Menu, puis Paramètres. Dans « Profil », touchez « Changer la photo de profil » ou « Changer la couverture », ou modifiez vos informations puis touchez « Enregistrer ». Si votre compte est vérifié, changer de nom retire le badge.",
+  },
+  {
+    question: "Comment rendre mon compte privé ?",
+    answer:
+      "Ouvrez Menu, puis Paramètres, et activez « Compte privé ». Les nouvelles personnes devront alors envoyer une demande, que vous acceptez ou refusez dans « Demandes ».",
+  },
+  {
+    question: "Quelqu'un me dérange. Que faire ?",
+    answer:
+      "Ouvrez le profil de la personne et touchez « Bloquer ». Pour signaler un contenu, touchez les trois points à côté, puis choisissez un motif. La personne ne saura pas que c'est vous. En cas de danger, appelez d'abord la police ou les secours.",
+  },
+  {
+    question: "Comment recevoir les notifications sur mon téléphone ?",
+    answer:
+      "Ouvrez « Notifications », touchez « Activer les notifications », puis « Autoriser ». Sur iPhone, ajoutez d'abord VELORA à l'écran d'accueil. Les sons se règlent dans Menu, Paramètres, « Sons ».",
+  },
+  {
+    question: "Comment obtenir le badge vert ?",
+    answer:
+      "Ouvrez Menu, puis Vérification. Donnez des preuves publiques de votre identité, comme un site ou une page officielle, puis touchez « Demander la vérification ». Une personne examine la demande. N'envoyez pas de pièce d'identité.",
+  },
+  {
+    question: "Comment faire une publicité et la payer ?",
+    answer:
+      "Ouvrez votre profil et touchez « Sponsoriser » sous une publication visible par tout le monde. Choisissez le pays et la durée : le prix s'affiche s'il y en a un. Après l'acceptation, ouvrez Menu, puis Publicités : vous y trouverez le numéro où payer. Envoyez l'argent, écrivez le numéro de transaction et touchez « J'ai payé ». Une personne vérifie, puis la publicité commence. Ne donnez jamais votre code secret.",
+  },
+  {
+    question: "Comment récupérer mes données ou supprimer mon compte ?",
+    answer:
+      "Ouvrez Menu, puis Paramètres. « Télécharger mes données » donne une copie de vos informations. Tout en bas, « Supprimer définitivement » efface le compte après confirmation avec votre mot de passe. C'est impossible à annuler.",
+  },
+];
