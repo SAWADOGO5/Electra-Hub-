@@ -57,9 +57,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           <Link href="/inscription" className={buttonClass("gold", "px-8")}>
             Créer mon compte
           </Link>
-          <Link href="/installer" className={buttonClass("quiet", "-mt-4")}>
-            Installer l&apos;application
-          </Link>
         </div>
       </section>
 

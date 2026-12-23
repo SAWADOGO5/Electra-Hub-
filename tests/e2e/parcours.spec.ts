@@ -417,6 +417,18 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await page.goto("/notifications");
   await page.getByRole("link", { name: /Il reste à la payer/ }).click();
   await expect(page.getByText("70 00 00 00")).toBeVisible();
+  // Application Play Store : ni prix, ni numéro, ni paiement, même sur une publicité acceptée.
+  const site = await page.context().cookies();
+  await page.goto("/?app=play");
+  await expect(page).toHaveURL(/\/fil$/);
+  for (const path of ["/promouvoir", `/promouvoir?publication=${await createPost(awa, "Autre promo")}`, "/parrainage", "/notifications", "/aide"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText(/FCFA|70 00 00 00|« J'ai payé »|à la payer|à payer|et la payer/)).toHaveCount(0);
+  }
+  await page.context().clearCookies();
+  await page.context().addCookies(site);
+  await page.goto("/promouvoir");
   const reference = `pp${Date.now()}.1234`;
   await page.getByLabel("Numéro de transaction").fill(reference);
   await page.getByRole("button", { name: "J'ai payé" }).click();
@@ -507,4 +519,24 @@ test("sons et message : publication, réaction, commentaire, notification, et r�
   await page.getByRole("button", { name: "J'aime" }).click();
   await expect(page.getByRole("button", { name: /Retirer ma réaction/ })).toBeEnabled();
   expect(await played()).toEqual([]);
+});
+
+test("actualités : vrais titres, lien vers le média, sujets", async ({ page }) => {
+  const id = randomUUID().slice(0, 8);
+  const at = new Date().toUTCString().slice(5, 25) + " +0000";
+  const item = (title: string, url: string) => `<item><title>${title}</title><link>${url}</link><pubDate>${at}</pubDate></item>`;
+  const { error } = await admin.rpc("news_import", {
+    p_feed: item(`Essai football ${id}`, `https://www.footmercato.net/a-essai-football-${id}`) + item(`Essai de basket ${id}`, `https://www.rtbf.be/article/essai-basket-${id}`),
+  });
+  expect(error).toBeNull();
+  const awa = await createMember("awa");
+  await signIn(page, awa);
+  await page.goto("/fil");
+  await page.getByRole("link", { name: "Toutes les actualités" }).click();
+  const headline = page.getByRole("link", { name: new RegExp(`Foot Mercato.*Essai football ${id}`) });
+  await expect(headline).toHaveAttribute("href", `https://www.footmercato.net/a-essai-football-${id}`);
+  await expect(headline).toHaveAttribute("rel", "noopener noreferrer");
+  await page.getByRole("link", { name: "Sport", exact: true }).click();
+  await expect(page.getByText(`Essai de basket ${id}`)).toBeVisible();
+  await expect(page.getByText(`Essai football ${id}`)).toHaveCount(0);
 });

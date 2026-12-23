@@ -3,12 +3,15 @@ import { PushSettings } from "@/components/notifications/push";
 import { EmptyState } from "@/components/ui/states";
 import { getNotifications } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
+import { isStoreApp } from "@/lib/store";
 
 export const metadata = { title: "Notifications" };
 
 export default async function NotificationsPage() {
   const me = await requireMember();
-  const items = await getNotifications(me.id);
+  const [store, all] = await Promise.all([isStoreApp(), getNotifications(me.id)]);
+  // Rien sur le paiement dans l'application Play Store.
+  const items = store ? all.filter((n) => n.type !== "sponsor_to_pay" && n.type !== "payment_missing") : all;
   return (
     <div className="space-y-4">
       <h1 className="px-1 font-display text-2xl font-light">Notifications</h1>

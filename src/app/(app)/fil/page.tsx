@@ -1,22 +1,28 @@
 import { ImagePlus } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { News, NewsPreview } from "@/components/news/news";
 import { PostList } from "@/components/posts/post-list";
 import { Avatar } from "@/components/profile/avatar";
 import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/states";
+import { isTopic } from "@/lib/news";
 import { getPosts, getSponsored } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 export const metadata = { title: "Accueil" };
 
-export default async function FeedPage({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
+export default async function FeedPage({ searchParams }: { searchParams: Promise<{ vue?: string; sujet?: string | string[] }> }) {
   const me = await requireMember();
-  const following = (await searchParams).vue === "abonnements";
+  const { vue, sujet } = await searchParams;
+  const following = vue === "abonnements";
+  const news = vue === "actualites";
   const source = { kind: following ? "following" : "discover" } as const;
-  const [first, sponsored] = await Promise.all([getPosts(source), getSponsored()]);
+  const [first, sponsored] = news ? [null, null] : await Promise.all([getPosts(source), getSponsored()]);
   const tabs = [
-    { href: "/fil", label: "Découvrir", active: !following },
+    { href: "/fil", label: "Découvrir", active: !following && !news },
     { href: "/fil?vue=abonnements", label: "Abonnements", active: following },
+    { href: "/fil?vue=actualites", label: "Actualités", active: news },
   ];
   return (
     <div className="space-y-4">
@@ -42,6 +48,14 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
           </Link>
         ))}
       </nav>
+      {!following && !news && (
+        <Suspense fallback={null}>
+          <NewsPreview />
+        </Suspense>
+      )}
+      {!first ? (
+        <News topic={isTopic(sujet) ? sujet : "football"} />
+      ) : (
       <PostList
         // Une nouvelle première publication remet la liste à zéro.
         key={`${source.kind}-${first.items[0]?.id ?? "vide"}`}
@@ -73,6 +87,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
           )
         }
       />
+      )}
     </div>
   );
 }

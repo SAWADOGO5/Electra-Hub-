@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("installer : bouton quand Chrome le propose, étapes sinon", async ({ page, request }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Installer l'application" }).click();
+  await expect(page.getByRole("link", { name: /Installer/ })).toHaveCount(0);
+  await page.goto("/installer");
   await expect(page.getByRole("heading", { level: 1, name: "Installer VELORA" })).toBeVisible();
   await expect(page.getByText("Ajouter à l'écran d'accueil")).toBeVisible();
   // Même événement que Chrome sur un vrai téléphone.

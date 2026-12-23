@@ -7,12 +7,13 @@ import { timeAgo } from "@/lib/locale";
 import { daysLabel, priceLabel } from "@/lib/promotion";
 import { getAdPrices, getFreeDays, getInviteCode, getReferrals } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
+import { isStoreApp } from "@/lib/store";
 
 export const metadata = { title: "Inviter des amis" };
 
 export default async function ReferralPage() {
   const me = await requireMember();
-  const [code, days, people, prices] = await Promise.all([getInviteCode(me.id), getFreeDays(), getReferrals(me.id), getAdPrices()]);
+  const [store, code, days, people, prices] = await Promise.all([isStoreApp(), getInviteCode(me.id), getFreeDays(), getReferrals(me.id), getAdPrices()]);
   const validated = people.filter((p) => p.validated_at).length;
   return (
     <div className="space-y-4">
@@ -41,7 +42,7 @@ export default async function ReferralPage() {
           <li>Envoyez votre lien à une personne que vous connaissez.</li>
           <li>Elle crée son compte, puis publie pour tout le monde ou pour ses abonnés.</li>
           <li>
-            Vous gagnez 1 jour de publicité{prices?.[1] ? `, d'une valeur de ${priceLabel(prices[1])}` : ""}. Regroupez vos jours pour une publicité de 1, 3, 7,
+            Vous gagnez 1 jour de publicité{!store && prices?.[1] ? `, d'une valeur de ${priceLabel(prices[1])}` : ""}. Regroupez vos jours pour une publicité de 1, 3, 7,
             14 ou 30 jours.
           </li>
         </ol>

@@ -52,6 +52,12 @@ export default function TermsPage() {
         </p>
         <p>Publiez uniquement ce que vous avez le droit de publier. Vous êtes responsable de vos contenus.</p>
       </LegalSection>
+      <LegalSection title="Actualités">
+        <p>
+          Les titres de l&apos;onglet « Actualités » viennent de médias et sont choisis automatiquement. VELORA ne les écrit pas et ne les vérifie pas.
+          Chaque article s&apos;ouvre sur le site du média, qui a ses propres règles. Un média peut nous demander de ne plus afficher ses titres.
+        </p>
+      </LegalSection>
       <LegalSection title="Marché et avis">
         <ul>
           <li>La vente se fait directement entre l&apos;acheteur et le vendeur. VELORA n&apos;est ni vendeur ni intermédiaire de paiement, et ne reçoit pas l&apos;argent.</li>

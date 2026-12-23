@@ -4,10 +4,14 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { friendlyError } from "@/lib/errors";
 import { DAYS } from "@/lib/promotion";
+import { getAdPrices } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
+import { isStoreApp } from "@/lib/store";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
 import { adPaymentSchema, fieldErrors, paymentSettingsSchema, requestDecisionSchema, sponsorshipSchema, verificationSchema } from "@/lib/validation";
+
+const STORE_REFUSAL = "Cette action n'est pas disponible dans cette version de l'application.";
 
 /** Appelle une fonction de la base, qui vérifie elle-même les droits et l'état de la demande. */
 async function call(name: string, args: Record<string, unknown>): Promise<ActionState> {
@@ -30,6 +34,7 @@ export async function requestSponsorship(_: ActionState, form: FormData): Promis
   const parsed = sponsorshipSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
   const { post_id, country, days, free } = parsed.data;
+  if (free !== "on" && (await isStoreApp()) && (await getAdPrices())) return { ok: false, message: STORE_REFUSAL };
   return call("request_sponsorship", { p_post: post_id, p_country: country || null, p_days: days, p_use_free: free === "on" });
 }
 
@@ -44,6 +49,7 @@ export async function submitAdPayment(_: ActionState, form: FormData): Promise<A
   await requireMember();
   const parsed = adPaymentSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
+  if (await isStoreApp()) return { ok: false, message: STORE_REFUSAL };
   const { id, operator, reference } = parsed.data;
   return call("submit_ad_payment", { p_id: id, p_operator: operator, p_reference: reference });
 }

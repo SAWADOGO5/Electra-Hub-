@@ -33,6 +33,9 @@ Messages privés, photos, messages vocaux et groupes jusqu'à 100 personnes. Les
 ACHETEZ ET VENDEZ
 Le Marché réunit les annonces des membres. Vous contactez le vendeur, et vous pouvez laisser un avis qu'il ne peut pas effacer. VELORA ne gère pas le paiement entre acheteur et vendeur : voyez l'article avant de payer.
 
+SUIVEZ L'ACTUALITÉ
+Football, sport, Afrique : les titres de médias connus, avec un lien vers l'article d'origine.
+
 RESTEZ PROTÉGÉ
 Signalez un contenu, bloquez une personne, et recevez une alerte avant d'ouvrir un lien vers un autre site.
 
@@ -66,7 +69,8 @@ Les captures montrent la vraie application avec des comptes nommés « exemple �
 
 - **Annonces publicitaires :** oui (publications sponsorisées).
 - **Âge cible :** 18 ans et plus seulement.
-- **Application d'actualités, de santé, gouvernementale ou financière :** non.
+- **Application d'actualités :** VELORA est d'abord un réseau social, mais affiche des titres de médias avec leur nom et un lien. Lire la question de Google au moment de répondre et le dire honnêtement.
+- **Application de santé, gouvernementale ou financière :** non.
 - **Classification du contenu :** application sociale ; les membres publient et discutent entre eux ; il existe un signalement, un blocage et une modération ; aucun partage de la position ; pas de jeu d'argent.
 - **Accès à l'application :** une connexion est nécessaire. Créer un compte réservé à l'examen de Google, sans rôle d'administrateur, et écrire ses identifiants dans la Play Console seulement. Jamais votre propre mot de passe.
 - **Sécurité des enfants :** Google demande de certifier que les règles sont appliquées, que les cas confirmés sont transmis aux autorités, et de nommer un contact. C'est un engagement de la personne responsable.
@@ -95,13 +99,13 @@ Les captures montrent la vraie application avec des comptes nommés « exemple �
 ## 5. À décider avant d'envoyer l'application
 
 1. **Adresse du site.** L'application Android est liée à une adresse. Mieux vaut acheter le nom de domaine avant : en changer après oblige à publier une nouvelle version.
-2. **Paiement des publicités.** Google impose en général son propre système de paiement pour les achats numériques faits dans une application. Payer une publicité par Mobile Money dans la version Play Store peut causer un refus. À vérifier avec Google, ou cacher ce paiement dans cette version.
+2. **Paiement des publicités.** Réglé : l'application Play Store n'affiche ni prix ni paiement de publicité. Il faut pour cela lui donner exactement cette adresse de départ : `/?app=play`. Les jours offerts y restent utilisables. Sur le même téléphone, Chrome cache aussi le paiement, car il partage sa mémoire avec l'application. Le paiement se fait alors depuis un autre appareil.
 3. **Identité.** Les pages légales n'ont pas encore le nom du responsable, et sont marquées « version provisoire ».
 
 ## 6. Fabriquer l'application (plus tard)
 
 1. Compte Play Console vérifié.
-2. Fabriquer le fichier Android à partir du site, par exemple avec https://www.pwabuilder.com.
+2. Fabriquer le fichier Android à partir du site, par exemple avec https://www.pwabuilder.com, avec `/?app=play` comme adresse de départ (« Start URL »).
 3. **Garder la clé de signature et son mot de passe en lieu sûr, jamais dans GitHub ni dans une discussion.**
 4. Donner à Claude le nom du paquet et l'empreinte SHA-256 affichée par la Play Console (ce n'est pas un secret) : il ajoutera `/.well-known/assetlinks.json`, sinon la barre du navigateur reste visible.
 5. Test fermé : au moins 12 testeurs inscrits pendant 14 jours de suite, puis demande de publication.

@@ -64,7 +64,7 @@ const INDEX = HELP.map((entry) => ({ entry, question: words(`${entry.question} $
 const rarity = (word: string) => 1 / (1 + INDEX.filter((d) => d.question.concat(d.answer).some((w) => same(w, word))).length / 4);
 
 /** Les réponses écrites les plus proches, la meilleure en premier. Rien n'est inventé ni envoyé. */
-export function searchHelp(question: string): Entry[] {
+export function searchHelp(question: string, store = false): Entry[] {
   const asked = [...new Set(words(question.slice(0, 300)))];
   if (!asked.length) return [];
   const scored = INDEX.map(({ entry, ...doc }) => {
@@ -84,7 +84,7 @@ export function searchHelp(question: string): Entry[] {
       score += points * weight;
     }
     return { entry, score: score * (matched / asked.length) };
-  }).sort((a, b) => b.score - a.score);
+  }).filter((s) => !store || !s.entry.web).sort((a, b) => b.score - a.score);
   const best = scored[0]!.score;
   return best < 0.45 ? [] : scored.filter((s) => s.score >= best * 0.45).slice(0, 3).map((s) => s.entry);
 }

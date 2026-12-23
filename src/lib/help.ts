@@ -8,6 +8,8 @@ type HelpEntry = {
   answer: string;
   /** Autres mots employés par les membres, pour l'aide instantanée. */
   words?: string;
+  /** Parle de prix ou de paiement à VELORA : caché dans l'application Play Store. */
+  web?: true;
   /** Page où agir, affichée comme un bouton. */
   link?: { href: string; label: string };
 };
@@ -31,6 +33,13 @@ export const HELP: HelpEntry[] = [
     link: { href: "/installer", label: "Installer VELORA" },
     answer:
       "Ouvrez la page « Installer VELORA » dans Chrome, puis touchez « Installer VELORA ». Sur iPhone, ouvrez-la dans Safari et suivez les étapes affichées. Si vous voyez encore l'ancienne icône, supprimez-la et installez de nouveau. L'application n'est pas encore sur le Play Store : refusez tout fichier APK envoyé par une autre personne.",
+  },
+  {
+    question: "Où voir les actualités et le football ?",
+    words: "actualite info journal match sport resultat news",
+    link: { href: "/fil?vue=actualites", label: "Ouvrir Actualités" },
+    answer:
+      "Touchez Accueil, puis « Actualités ». Choisissez Football, Sport, Afrique ou À la une. Touchez un titre pour lire l'article sur le site du média. VELORA n'écrit pas ces articles.",
   },
   {
     question: "Comment publier un texte ou une photo ?",
@@ -145,6 +154,7 @@ export const HELP: HelpEntry[] = [
   },
   {
     question: "Comment faire une publicité et la payer ?",
+    web: true,
     link: { href: "/promouvoir", label: "Ouvrir Publicités" },
     answer:
       "Ouvrez votre profil et touchez « Sponsoriser » sous une publication visible par tout le monde. Choisissez le pays et la durée : le prix s'affiche s'il y en a un. Après l'acceptation, ouvrez Menu, puis Publicités : vous y trouverez le numéro où payer. Envoyez l'argent, écrivez le numéro de transaction et touchez « J'ai payé ». Une personne vérifie, puis la publicité commence. Ne donnez jamais votre code secret.",

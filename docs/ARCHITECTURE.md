@@ -163,3 +163,13 @@ Hors de Vercel : `AI_GATEWAY_API_KEY` ; `AI_GATEWAY_URL` sert aux tests, avec un
 
 Sources : [Supabase](https://supabase.com/pricing), [Vercel Hobby](https://vercel.com/docs/plans/hobby),
 [Vercel tarifs](https://vercel.com/pricing).
+
+## Actualités
+
+- `private.news_ask()` puis `private.news_read()` tournent toutes les 15 minutes (`pg_cron`, `pg_net`) et lisent la liste publique d'articles de GDELT.
+- `public.news_import()` ne garde que le titre, l'adresse, le média et la date, pour les médias de `private.news_media`. Un titre reste trois jours.
+- Pour retirer un média qui le demande : supprimer sa ligne dans `private.news_media` et ses titres dans `public.news`, par une migration.
+
+## Application Play Store
+
+`/?app=play` pose un cookie lu par `isStoreApp()` : prix et paiement des publicités sont cachés, et refusés par les Server Actions.

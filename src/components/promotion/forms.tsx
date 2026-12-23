@@ -41,13 +41,14 @@ export function VerificationForm() {
   );
 }
 
-export function SponsorForm({ postId, countries, prices, freeDays }: { postId: string; countries: Options; prices: Record<string, number> | null; freeDays: number }) {
+export function SponsorForm({ postId, countries, prices, freeDays, freeOnly }: { postId: string; countries: Options; prices: Record<string, number> | null; freeDays: number; freeOnly: boolean }) {
   const [state, action] = useActionState(requestSponsorship, START);
-  const bind = useValues({ country: "", days: "3" }, state);
+  const bind = useValues({ country: "", days: freeOnly && freeDays < 3 ? "1" : "3" }, state);
   const [free, setFree] = useState(false);
   return (
     <form action={action} onReset={(e) => e.preventDefault()} className="space-y-4">
       <input type="hidden" name="post_id" value={postId} />
+      {freeOnly && <input type="hidden" name="free" value="on" />}
       <Select
         label="Pays"
         placeholder="Tous les pays"
@@ -57,8 +58,8 @@ export function SponsorForm({ postId, countries, prices, freeDays }: { postId: s
       />
       <Select
         label="Durée"
-        options={DAYS.map((n) => ({ code: String(n), label: prices?.[n] ? `${daysLabel(n)} : ${priceLabel(prices[n])}` : daysLabel(n) }))}
-        hint={prices ? "Vous payez seulement si votre demande est acceptée." : undefined}
+        options={DAYS.filter((n) => !freeOnly || n <= freeDays).map((n) => ({ code: String(n), label: prices?.[n] ? `${daysLabel(n)} : ${priceLabel(prices[n])}` : daysLabel(n) }))}
+        hint={freeOnly ? `Il vous reste ${daysLabel(freeDays)} à utiliser.` : prices ? "Vous payez seulement si votre demande est acceptée." : undefined}
         {...bind("days")}
       />
       {prices && freeDays > 0 && (

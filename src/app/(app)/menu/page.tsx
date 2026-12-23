@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, Bookmark, Download, Gift, LifeBuoy, Megaphone, MessageCircle, Phone, Search, Settings, ShieldCheck, SquarePen, Store, UserRoundPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Bell, Bookmark, Gift, LifeBuoy, Megaphone, MessageCircle, Newspaper, Phone, Search, Settings, ShieldCheck, SquarePen, Store, UserRoundPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { SignOutForm } from "@/components/notifications/push";
 import { LegalLinks } from "@/components/legal/legal";
@@ -24,6 +24,7 @@ export default async function MenuPage() {
   // Uniquement des fonctions qui marchent : ajouter une carte quand la page existe.
   const cards: Card[] = [
     { href: "/marche", label: "Marché", Icon: Store, gem: "gold" },
+    { href: "/fil?vue=actualites", label: "Actualités", Icon: Newspaper, gem: "ruby" },
     { href: "/messages", label: "Messages", Icon: MessageCircle, gem: "emerald", count: messages },
     { href: "/groupes/nouveau", label: "Nouveau groupe", Icon: UsersRound, gem: "sapphire" },
     { href: "/numero", label: "Trouver par numéro", Icon: Phone, gem: "turquoise" },
@@ -38,7 +39,6 @@ export default async function MenuPage() {
     { href: "/verification", label: me.is_verified ? "Compte vérifié" : "Vérification", Icon: BadgeCheck, gem: "emerald" },
     ...(me.role ? [{ href: "/moderation", label: "Modération", Icon: ShieldCheck, gem: "sapphire", count: reports } satisfies Card] : []),
     { href: "/parametres", label: "Paramètres", Icon: Settings, gem: "turquoise" },
-    { href: "/installer", label: "Installer l'application", Icon: Download, gem: "emerald" },
     { href: "/aide", label: "Aide et contact", Icon: LifeBuoy, gem: "gold" },
   ];
   return (

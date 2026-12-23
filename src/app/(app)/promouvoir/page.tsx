@@ -8,15 +8,18 @@ import { countries, countryName, formatCount } from "@/lib/locale";
 import { adStatusLabel, daysLabel, isOpenAd, priceLabel } from "@/lib/promotion";
 import { getAdPrices, getFreeDays, getMyAds, getPaymentDetails, getPost } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
+import { isStoreApp } from "@/lib/store";
 
 export const metadata = { title: "Publicités" };
 
 export default async function PromotePage({ searchParams }: { searchParams: Promise<{ publication?: string | string[] }> }) {
   const me = await requireMember();
   const id = z.uuid().safeParse((await searchParams).publication);
-  const [ads, prices, freeDays, candidate] = await Promise.all([getMyAds(), getAdPrices(), getFreeDays(), id.success ? getPost(id.data) : null]);
+  const [store, ads, prices, freeDays, candidate] = await Promise.all([isStoreApp(), getMyAds(), getAdPrices(), getFreeDays(), id.success ? getPost(id.data) : null]);
+  // Application Play Store : seuls les jours offerts servent, sans prix ni paiement.
+  const freeOnly = store && prices !== null;
   const inReview = new Set(ads.filter((ad) => ad.payments.some((p) => p.status === "submitted")).map((ad) => ad.id));
-  const toPay = ads.filter((ad) => ad.status === "awaiting_payment" && !inReview.has(ad.id));
+  const toPay = store ? [] : ads.filter((ad) => ad.status === "awaiting_payment" && !inReview.has(ad.id));
   const details = new Map(await Promise.all(toPay.map(async (ad) => [ad.id, await getPaymentDetails(ad.id)] as const)));
   const post = candidate?.author.id === me.id ? candidate : null;
   const running = post && ads.some((ad) => ad.post_id === post.id && isOpenAd(ad.status, ad.ends_at));
@@ -27,7 +30,7 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
         <p className="text-muted">
           Montrez une publication à plus de monde. Chaque demande est validée par une personne, puis affichée avec la mention « Sponsorisé ».
           {" "}
-          {prices ? "Vous payez après l'acceptation, par Mobile Money." : "C'est gratuit pendant la phase d'essai."}
+          {freeOnly ? "Ici, une publicité se fait avec vos jours offerts." : prices ? "Vous payez après l'acceptation, par Mobile Money." : "C'est gratuit pendant la phase d'essai."}
         </p>
         <p>
           <Link href="/parrainage" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">
@@ -43,7 +46,11 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
             {post.body || "Publication avec photo"}
           </p>
           {post.visibility === "public" && !me.is_private && !post.removed_at ? (
-            <SponsorForm postId={post.id} countries={countries()} prices={prices} freeDays={freeDays} />
+            freeOnly && !freeDays ? (
+              <p>Vous n&apos;avez pas de jour offert. Invitez un ami pour en gagner.</p>
+            ) : (
+              <SponsorForm postId={post.id} countries={countries()} prices={freeOnly ? null : prices} freeDays={freeDays} freeOnly={freeOnly} />
+            )
           ) : (
             <p>Seule une publication visible par tout le monde, sur un compte public, peut être sponsorisée.</p>
           )}
@@ -60,8 +67,8 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
                   {ad.post?.body || "Publication avec photo"}
                 </Link>
                 <p className="text-sm text-muted">
-                  {inReview.has(ad.id) ? "Paiement en cours de vérification" : adStatusLabel(ad.status, ad.ends_at)} · {daysLabel(ad.days)} · {ad.country ? countryName(ad.country) : "Tous les pays"}
-                  {ad.amount && ` · ${priceLabel(ad.amount)}`}
+                  {!store && inReview.has(ad.id) ? "Paiement en cours de vérification" : store && ad.status === "awaiting_payment" ? "Acceptée" : adStatusLabel(ad.status, ad.ends_at)} · {daysLabel(ad.days)} · {ad.country ? countryName(ad.country) : "Tous les pays"}
+                  {!store && ad.amount && ` · ${priceLabel(ad.amount)}`}
                 </p>
                 {ad.note && <p className="text-sm">Réponse : {ad.note}</p>}
                 {ad.reach > 0 && (

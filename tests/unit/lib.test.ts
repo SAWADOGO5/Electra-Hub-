@@ -176,3 +176,10 @@ describe("mots de passe volés", () => {
     expect(await isBreached("password")).toBe(false);
   });
 });
+
+describe("application Play Store", () => {
+  it("n'affiche pas l'aide sur le paiement", () => {
+    expect(searchHelp("comment faire une pub")[0]?.web).toBe(true);
+    expect(searchHelp("comment faire une pub", true).some((e) => e.web)).toBe(false);
+  });
+});

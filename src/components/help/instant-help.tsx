@@ -10,11 +10,11 @@ import { buttonClass } from "@/components/ui/button-class";
 const EXAMPLES = ["Je veux vendre mon téléphone", "Mot de passe oublié", "On m'a arnaqué", "Mettre mon compte en privé"];
 
 /** Cherche dans les réponses déjà écrites, sur le téléphone. Ce n'est pas une intelligence artificielle. */
-export function InstantHelp() {
+export function InstantHelp({ store }: { store: boolean }) {
   const [question, setQuestion] = useState("");
   const asked = useDeferredValue(question.trim());
   const ready = asked.length > 2;
-  const [best, ...others] = useMemo(() => (ready ? searchHelp(asked) : []), [asked, ready]);
+  const [best, ...others] = useMemo(() => (ready ? searchHelp(asked, store) : []), [asked, ready, store]);
   return (
     <section aria-labelledby="instant" className="sheet space-y-4 p-4 sm:p-6">
       <div>

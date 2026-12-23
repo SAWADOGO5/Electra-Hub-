@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isConfigured, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
+import { isConfigured, STORE_COOKIE, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
 const PUBLIC_PATHS = [
   "/",
@@ -46,7 +46,11 @@ const policy = (nonce: string) =>
 export async function proxy(request: NextRequest) {
   const csp = policy(btoa(crypto.randomUUID()));
   request.headers.set("Content-Security-Policy", csp);
+  // L'application Play Store s'ouvre sur « /?app=play » ; on s'en souvient pour les pages suivantes.
+  const store = request.nextUrl.searchParams.get("app") === "play";
+  if (store) request.cookies.set(STORE_COOKIE, "play");
   const response = await route(request);
+  if (store) response.cookies.set(STORE_COOKIE, "play", { httpOnly: true, secure: !dev, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365 });
   response.headers.set("Content-Security-Policy", csp);
   return response;
 }
