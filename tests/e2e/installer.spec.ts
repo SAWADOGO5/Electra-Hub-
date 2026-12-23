@@ -11,7 +11,8 @@ test("installer : bouton quand Chrome le propose, étapes sinon", async ({ page,
     window.dispatchEvent(offer);
   });
   await page.getByRole("button", { name: "Installer VELORA" }).click();
-  await expect(page.getByText("C'est fait.")).toBeVisible();
+  // Accepté ne veut pas dire installé : la page ne l'affirme pas.
+  await expect(page.getByText("Installation demandée.")).toBeVisible();
 
   const manifest = await (await request.get("/manifest.webmanifest")).json();
   for (const { src, type } of manifest.icons) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Download } from "lucide-react";
+import { CheckCircle2, Download, Hourglass } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { buttonClass } from "@/components/ui/button-class";
@@ -34,11 +34,11 @@ export function Install() {
   const on = useSyncExternalStore<Device | null>(never, device, () => null);
   const opened = useSyncExternalStore(never, () => window.matchMedia("(display-mode: standalone)").matches, () => false);
   const [offer, setOffer] = useState<InstallEvent>();
-  const [installed, setInstalled] = useState(false);
+  const [accepted, setAccepted] = useState(false);
 
   useEffect(() => {
     const ready = () => setOffer(window.veloraInstall);
-    const done = () => setInstalled(true);
+    const done = () => setAccepted(true);
     ready();
     window.addEventListener("velora-install", ready);
     window.addEventListener("appinstalled", done);
@@ -55,15 +55,36 @@ export function Install() {
     // Chrome n'accepte qu'une demande par événement.
     window.veloraInstall = undefined;
     setOffer(undefined);
-    if (outcome === "accepted") setInstalled(true);
+    if (outcome === "accepted") setAccepted(true);
   }
 
-  if (opened || installed) {
+  if (opened) {
     return (
       <p role="status" className="flex items-center gap-3">
         <CheckCircle2 className="size-6 shrink-0 text-emerald" aria-hidden />
-        {opened ? "Vous utilisez déjà l'application VELORA." : "C'est fait. Cherchez l'icône VELORA parmi vos applications."}
+        Vous utilisez déjà l&apos;application VELORA.
       </p>
+    );
+  }
+  // Accepter ne prouve pas que l'icône est là : le téléphone finit seul, et peut échouer sans prévenir la page.
+  if (accepted) {
+    return (
+      <div className="space-y-3">
+        <p role="status" className="flex items-center gap-3">
+          <Hourglass className="size-6 shrink-0 text-accent" aria-hidden />
+          Installation demandée. Votre téléphone la termine, cela peut prendre une ou deux minutes.
+        </p>
+        {on === "android" && (
+          <>
+            <p>L&apos;icône n&apos;apparaît pas ?</p>
+            <ol className="list-decimal space-y-2 pl-5">
+              <li>Cherchez « VELORA » dans la liste de toutes vos applications.</li>
+              <li>Dans les paramètres du téléphone, ouvrez Applications, Chrome, Autorisations, et autorisez les raccourcis sur l&apos;écran d&apos;accueil si ce choix existe.</li>
+              <li>Revenez ici, touchez ⋮ en haut de Chrome, puis « Ajouter à l&apos;écran d&apos;accueil ».</li>
+            </ol>
+          </>
+        )}
+      </div>
     );
   }
   if (!on) return <div className="min-h-12" />;
