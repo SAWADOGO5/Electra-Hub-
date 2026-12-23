@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Jost } from "next/font/google";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
 import { SITE_URL } from "@/lib/env";
 import "./globals.css";
@@ -18,11 +18,18 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#090807", colorScheme: "dark" };
 
+/** Chrome propose l'installation une seule fois, parfois avant React : on la garde pour /installer. */
+const KEEP_INSTALL = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.veloraInstall=e;dispatchEvent(new Event("velora-install"))})`;
+
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const theme = (await cookies()).get("velora-theme")?.value === "ivoire" ? "ivoire" : "nuit";
+  const nonce = /nonce-([^']+)/.exec((await headers()).get("content-security-policy") ?? "")?.[1];
   return (
     <html lang="fr" data-theme={theme} className={`${body.variable} ${title.variable}`}>
-      <body className="min-h-dvh font-sans antialiased">{children}</body>
+      <body className="min-h-dvh font-sans antialiased">
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: KEEP_INSTALL }} />
+        {children}
+      </body>
     </html>
   );
 }

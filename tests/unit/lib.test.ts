@@ -138,6 +138,7 @@ describe("aide instantanée", () => {
       ["changer ma photo de profil", "Comment changer mon nom, ma photo ou ma couverture ?"],
       ["quelqu'un m'insulte", "Quelqu'un me dérange. Que faire ?"],
       ["mon annonce est refusée", "Pourquoi mon annonce est refusée ou en vérification ?"],
+      ["télécharger l'application", "Comment installer VELORA sur mon téléphone ?"],
       ["on me demande un code", "Quelqu'un me demande un code ou m'envoie un lien bizarre"],
     ];
     expect(cases.map(([q]) => [q, searchHelp(q)[0]?.question])).toEqual(cases);

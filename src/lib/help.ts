@@ -26,6 +26,13 @@ export const HELP: HelpEntry[] = [
       "Sur la page de connexion, touchez « Mot de passe oublié », écrivez votre adresse e-mail, puis touchez « Recevoir le lien ». Ouvrez le lien reçu par e-mail et choisissez un nouveau mot de passe d'au moins 10 caractères.",
   },
   {
+    question: "Comment installer VELORA sur mon téléphone ?",
+    words: "telecharger application appli apk play store icone",
+    link: { href: "/installer", label: "Installer VELORA" },
+    answer:
+      "Ouvrez la page « Installer VELORA » dans Chrome, puis touchez « Installer VELORA ». Sur iPhone, ouvrez-la dans Safari et suivez les étapes affichées. Si vous voyez encore l'ancienne icône, supprimez-la et installez de nouveau. L'application n'est pas encore sur le Play Store : refusez tout fichier APK envoyé par une autre personne.",
+  },
+  {
     question: "Comment publier un texte ou une photo ?",
     link: { href: "/publier", label: "Publier" },
     answer:

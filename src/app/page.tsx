@@ -2,13 +2,9 @@ import Link from "next/link";
 import { LegalLinks } from "@/components/legal/legal";
 import { Wordmark } from "@/components/ui/brand";
 import { buttonClass } from "@/components/ui/button-class";
+import { FEATURES } from "@/lib/features";
 
-const NOW = [
-  ["Publiez", "Du texte et jusqu'à quatre photos, compressées dans votre téléphone pour économiser vos données."],
-  ["Choisissez qui voit", "Tout le monde, vos abonnés, ou vous seul. La règle est appliquée par le serveur, pas par l'écran."],
-  ["Échangez", "Réactions, commentaires, réponses et abonnements. Et un blocage qui bloque vraiment."],
-];
-const NEXT = ["Moments", "Shorts", "Messagerie", "Communautés", "Studio", "Espace pro", "VELORA AI"];
+const NEXT = ["Moments", "Shorts", "Appels", "Studio", "Espace pro"];
 
 /** Méridiens d'un globe, tracés en or : la signature visuelle de VELORA. */
 function Meridians() {
@@ -61,6 +57,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           <Link href="/inscription" className={buttonClass("gold", "px-8")}>
             Créer mon compte
           </Link>
+          <Link href="/installer" className={buttonClass("quiet", "-mt-4")}>
+            Installer l&apos;application
+          </Link>
         </div>
       </section>
 
@@ -68,7 +67,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <div className="mx-auto max-w-5xl">
           <h2 className="font-display text-3xl font-light sm:text-4xl">Disponible dès maintenant</h2>
           <dl className="mt-10 grid gap-10 sm:grid-cols-3">
-            {NOW.map(([title, text]) => (
+            {FEATURES.map(([title, text]) => (
               <div key={title} className="border-t border-[#765618] pt-4">
                 <dt className="font-display text-xl">{title}</dt>
                 <dd className="mt-2 leading-relaxed text-[#4d4639]">{text}</dd>

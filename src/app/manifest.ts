@@ -2,12 +2,20 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/fil",
     name: "VELORA",
     short_name: "VELORA",
     description: "Connect the world. Elevate the experience.",
     lang: "fr",
     start_url: "/fil",
     display: "standalone",
+    categories: ["social", "shopping"],
+    // Appui long sur l'icône.
+    shortcuts: [
+      { name: "Publier", url: "/publier" },
+      { name: "Messages", url: "/messages" },
+      { name: "Marché", url: "/marche" },
+    ],
     background_color: "#090807",
     theme_color: "#090807",
     icons: [

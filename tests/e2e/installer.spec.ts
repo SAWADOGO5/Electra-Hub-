@@ -1,0 +1,33 @@
+import { expect, test } from "@playwright/test";
+
+test("installer : bouton quand Chrome le propose, étapes sinon", async ({ page, request }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Installer l'application" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Installer VELORA" })).toBeVisible();
+  await expect(page.getByText("Ajouter à l'écran d'accueil")).toBeVisible();
+  // Même événement que Chrome sur un vrai téléphone.
+  await page.evaluate(() => {
+    const offer = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), { prompt: async () => {}, userChoice: Promise.resolve({ outcome: "accepted" }) });
+    window.dispatchEvent(offer);
+  });
+  await page.getByRole("button", { name: "Installer VELORA" }).click();
+  await expect(page.getByText("C'est fait.")).toBeVisible();
+
+  const manifest = await (await request.get("/manifest.webmanifest")).json();
+  for (const { src, type } of manifest.icons) {
+    const icon = await request.get(src);
+    expect(icon.headers()["content-type"]).toBe(type);
+  }
+});
+
+test("installer : la fenêtre de Facebook renvoie vers Chrome, l'iPhone vers Safari", async ({ browser }) => {
+  const open = async (userAgent: string) => {
+    const page = await (await browser.newContext({ userAgent })).newPage();
+    await page.goto("/installer");
+    return page;
+  };
+  const facebook = await open("Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36 [FBAN/FB4A;FBAV/500]");
+  await expect(facebook.getByRole("link", { name: "Ouvrir dans Chrome" })).toHaveAttribute("href", /^intent:\/\/localhost:3000\/installer#Intent;scheme=https;package=com\.android\.chrome;end$/);
+  const iphone = await open("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1");
+  await expect(iphone.getByText("Sur l'écran d'accueil")).toBeVisible();
+});

@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, Bookmark, Gift, LifeBuoy, Megaphone, MessageCircle, Phone, Search, Settings, ShieldCheck, SquarePen, Store, UserRoundPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Bell, Bookmark, Download, Gift, LifeBuoy, Megaphone, MessageCircle, Phone, Search, Settings, ShieldCheck, SquarePen, Store, UserRoundPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { SignOutForm } from "@/components/notifications/push";
 import { LegalLinks } from "@/components/legal/legal";
@@ -38,6 +38,7 @@ export default async function MenuPage() {
     { href: "/verification", label: me.is_verified ? "Compte vérifié" : "Vérification", Icon: BadgeCheck, gem: "emerald" },
     ...(me.role ? [{ href: "/moderation", label: "Modération", Icon: ShieldCheck, gem: "sapphire", count: reports } satisfies Card] : []),
     { href: "/parametres", label: "Paramètres", Icon: Settings, gem: "turquoise" },
+    { href: "/installer", label: "Installer l'application", Icon: Download, gem: "emerald" },
     { href: "/aide", label: "Aide et contact", Icon: LifeBuoy, gem: "gold" },
   ];
   return (
