@@ -35,9 +35,25 @@ export default function RulesPage() {
           </li>
         </ul>
       </LegalSection>
+      <LegalSection title="Vendre sur le Marché">
+        <p>Il faut avoir au moins 18 ans et posséder réellement ce que vous vendez, avec de vraies photos. Il est interdit de vendre :</p>
+        <ul>
+          <li>des armes, des munitions ou des explosifs ;</li>
+          <li>des drogues, des médicaments ou des produits de santé non autorisés ;</li>
+          <li>des objets volés, des contrefaçons, de la fausse monnaie ou de faux documents ;</li>
+          <li>des animaux sauvages protégés, ou des objets fabriqués à partir d&apos;eux ;</li>
+          <li>des services sexuels, des organes, ou tout ce qui exploite une personne ;</li>
+          <li>des comptes, des codes ou des données d&apos;autres personnes ;</li>
+          <li>des placements d&apos;argent, des prêts ou des jeux d&apos;argent.</li>
+        </ul>
+        <p>
+          Les avis doivent raconter une expérience réelle. Il est interdit d&apos;en acheter, d&apos;en écrire pour un proche, ou de menacer quelqu&apos;un
+          pour faire changer le sien.
+        </p>
+      </LegalSection>
       <LegalSection title="Signaler un contenu">
         <p>
-          Touchez les trois points près d&apos;une publication, d&apos;un commentaire ou d&apos;un profil, puis choisissez un motif. La personne
+          Touchez les trois points près d&apos;une publication, d&apos;un commentaire, d&apos;une annonce, d&apos;un avis ou d&apos;un profil, puis choisissez un motif. La personne
           signalée ne saura pas que c&apos;est vous. Vous pouvez aussi la bloquer depuis son profil.
         </p>
         <p>En cas de danger immédiat, appelez d&apos;abord la police ou les secours de votre pays. VELORA n&apos;est pas un service d&apos;urgence.</p>

@@ -1,4 +1,4 @@
-import { Lock, MessageCircle, Settings } from "lucide-react";
+import { Lock, MessageCircle, Settings, Store } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PostList } from "@/components/posts/post-list";
@@ -9,7 +9,8 @@ import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/states";
 import { countryName, formatCount } from "@/lib/locale";
 import { profileImageUrl } from "@/lib/media";
-import { getPosts } from "@/lib/queries";
+import { SellerScore } from "@/components/market/score";
+import { getPosts, getSellerSummary } from "@/lib/queries";
 import { PROFILE_COLUMNS, requireMember } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
@@ -30,9 +31,10 @@ export default async function ProfilePage({ params }: Props) {
   const person = data as Profile;
   const isMe = person.id === me.id;
 
-  const [follow, block] = await Promise.all([
+  const [follow, block, shop] = await Promise.all([
     supabase.from("follows").select("status").match({ follower_id: me.id, following_id: person.id }).maybeSingle(),
     supabase.from("blocks").select("blocked_id").match({ blocker_id: me.id, blocked_id: person.id }).maybeSingle(),
+    getSellerSummary(person.id),
   ]);
   const status = follow.data?.status as "pending" | "accepted" | undefined;
   const blocked = Boolean(block.data);
@@ -109,6 +111,17 @@ export default async function ProfilePage({ params }: Props) {
               </div>
             ))}
           </dl>
+          {shop && (shop.listings > 0 || shop.reviews > 0) && (
+            <Link href={`/marche/vendeur/${person.username}`} className="flex min-h-11 items-center gap-3 rounded-xl border border-line px-4 py-3 hover:border-accent">
+              <Store className="size-5 shrink-0 text-accent" aria-hidden />
+              <span className="min-w-0">
+                <span className="block font-semibold">
+                  Marché : {shop.listings} annonce{shop.listings > 1 && "s"}
+                </span>
+                <SellerScore summary={shop} />
+              </span>
+            </Link>
+          )}
           {!isMe && (
             <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
               {!blocked && (

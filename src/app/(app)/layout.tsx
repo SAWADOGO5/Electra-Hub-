@@ -1,4 +1,4 @@
-import { Search, ShieldCheck } from "lucide-react";
+import { Search, ShieldCheck, Store } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Navigation } from "@/components/layout/navigation";
@@ -33,6 +33,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
               {reports > 0 && <span className="text-sm font-semibold">{reports}</span>}
             </Link>
           )}
+          <Link href="/marche" aria-label="Marché" className={icon}>
+            <Store className="size-6" strokeWidth={1.6} aria-hidden />
+          </Link>
           <Link href="/recherche" aria-label="Recherche" className={icon}>
             <Search className="size-6" strokeWidth={1.6} aria-hidden />
           </Link>

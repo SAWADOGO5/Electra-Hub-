@@ -1,3 +1,4 @@
+import { moneyLabel } from "@/lib/market";
 import { describe, expect, it } from "vitest";
 import { friendlyError } from "@/lib/errors";
 import { countries, timeAgo } from "@/lib/locale";
@@ -5,7 +6,7 @@ import { REACTIONS, topReactions, withMine } from "@/components/posts/reactions"
 import { phoneLabel, priceLabel } from "@/lib/promotion";
 import { NOTIFICATION_TEXT, pushMessage, type NotificationType } from "../../supabase/functions/push/message";
 import { toInternational } from "@/lib/phone";
-import { adPaymentSchema, ageOn, paymentSettingsSchema, onboardingSchema, postSchema, reactionSchema, safePath, usernameSchema } from "@/lib/validation";
+import { adPaymentSchema, ageOn, listingSchema, paymentSettingsSchema, onboardingSchema, postSchema, reactionSchema, safePath, usernameSchema } from "@/lib/validation";
 
 describe("validation", () => {
   it("noms d'utilisateur", () => {
@@ -96,5 +97,19 @@ describe("notifications du téléphone", () => {
       url: "/groupes/g1",
     });
     expect(pushMessage({ type: "comment", actor: { username: "awa", display_name: "Awa" }, post_id: "p1" }).url).toBe("/publication/p1");
+  });
+});
+
+describe("prix du Marché", () => {
+  it("affiche la monnaie et la gratuité", () => {
+    expect(moneyLabel(0, "XOF")).toBe("Gratuit");
+    expect(moneyLabel(12500, "XAF")).toBe("12\u00a0500\u00a0FCFA");
+    expect(moneyLabel(20, "EUR")).toBe("20\u00a0€");
+  });
+  it("lit un prix écrit avec des espaces ou des points, et refuse le reste", () => {
+    const price = (v: string) => listingSchema.shape.price.safeParse(v).data;
+    expect(price("12 500")).toBe(12500);
+    expect(price("1.250.000")).toBe(1250000);
+    for (const wrong of ["", "-5", "12,5", "12.50", "cher", "9999999999"]) expect(price(wrong)).toBeUndefined();
   });
 });

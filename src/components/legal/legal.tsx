@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { ContactButtons } from "@/components/help/contact";
 
 /** Date affichée en haut des trois textes : à changer à chaque modification. */
-const UPDATED = "22 décembre 2026";
+const UPDATED = "23 décembre 2026";
 
 export const LEGAL_PAGES = [
   { href: "/conditions", label: "Conditions d'utilisation" },

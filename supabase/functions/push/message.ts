@@ -11,6 +11,8 @@ export const NOTIFICATION_TEXT = {
   message_request: "souhaite vous écrire.",
   group_message: "a écrit dans votre groupe.",
   group_added: "vous a ajouté à un groupe.",
+  review: "a donné son avis sur vous comme vendeur.",
+  review_reply: "a répondu à votre avis.",
   admin_ad: "demande une publicité. À valider.",
   admin_payment: "dit avoir payé sa publicité. À vérifier.",
   verified: "Votre compte est vérifié. Le badge apparaît à côté de votre nom.",
@@ -32,6 +34,8 @@ export function notificationUrl(type: NotificationType, username: string | null 
   if (!username) return isAdNotification(type) ? "/promouvoir" : "/verification";
   if (type === "message" || type === "message_request") return `/messages/${username}`;
   if (type === "referral") return "/parrainage";
+  if (type === "review") return "/marche/mes-annonces";
+  if (type === "review_reply") return "/marche/avis";
   if (postId) return `/publication/${postId}`;
   return type === "follow_request" ? "/demandes" : `/u/${username}`;
 }

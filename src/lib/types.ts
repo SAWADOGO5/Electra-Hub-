@@ -1,4 +1,5 @@
 import type { LogAction, Reason, TargetKind } from "@/lib/moderation";
+import type { Condition, Currency, MarketCategory } from "@/lib/market";
 import type { AdStatus, Category, Operator, PaymentStatus } from "@/lib/promotion";
 
 export type Visibility = "public" | "followers" | "private";
@@ -78,7 +79,9 @@ export type Notification = {
     | "payment_missing"
     | "admin_ad"
     | "admin_payment"
-    | "referral";
+    | "referral"
+    | "review"
+    | "review_reply";
   created_at: string;
   read_at: string | null;
   post_id: string | null;
@@ -208,6 +211,46 @@ export type Conversation = {
 export type ConversationState = { id: string | null; request: boolean; write: "yes" | "request" | "waiting" | "no" };
 export type Badges = { requests: number; unread: number; messages: number };
 export type Referral = { created_at: string; validated_at: string | null; person: Person | null };
+
+export type Listing = {
+  id: string;
+  title: string;
+  description: string;
+  /** Sans décimales ; 0 = gratuit. */
+  price: number;
+  currency: Currency;
+  category: MarketCategory;
+  condition: Condition | null;
+  country: string;
+  city: string;
+  sold_at: string | null;
+  /** Retirée par la modération : seul le vendeur la voit encore. */
+  removed_at: string | null;
+  created_at: string;
+  seller: Person;
+  media: Omit<Media, "alt">[];
+};
+export type SellerSummary = { since: string; listings: number; reviews: number; average: number | null; not_received: number };
+export type Review = {
+  id: string;
+  title: string;
+  rating: number;
+  /** Faux : l'acheteur déclare avoir payé sans rien recevoir. */
+  received: boolean;
+  body: string;
+  reply: string | null;
+  created_at: string;
+  removed_at: string | null;
+  author: Person;
+};
+export type MarketContact = {
+  seller: Person;
+  title: string;
+  created_at: string;
+  /** Le vendeur a répondu : l'avis est ouvert. */
+  answered: boolean;
+  review: (Pick<Review, "id" | "rating" | "received" | "body" | "reply"> & { removed: boolean }) | null;
+};
 
 /** Position dans une liste, pour charger la suite. */
 export type Cursor = { at: string; id: string };

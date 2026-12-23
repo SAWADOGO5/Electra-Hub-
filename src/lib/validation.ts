@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { REASONS, type Reason } from "@/lib/moderation";
 import { COUNTRY_CODES, LANGUAGES } from "@/lib/locale";
+import { CONDITIONS, CURRENCIES, MARKET_CATEGORIES, type Condition, type Currency, type MarketCategory } from "@/lib/market";
 
-export const LIMITS = { post: 5000, comment: 2000, message: 2000, voice: 180, bio: 300, name: 60, images: 4, password: 10 } as const;
+export const LIMITS = { post: 5000, comment: 2000, message: 2000, voice: 180, bio: 300, name: 60, images: 4, title: 80, listing: 2000, contact: 500, review: 1000, password: 10 } as const;
 
 /** Nombre de messages chargés à la fois dans une conversation. */
 export const MESSAGES_PAGE = 40;
@@ -100,17 +101,54 @@ export const groupCodeSchema = z.string().regex(/^[0-9a-f]{32}$/);
 /** Numéro tel qu'il est écrit ; « toInternational » le vérifie ensuite. */
 export const phoneSchema = z.string().trim().max(30);
 
+const codes = <T extends string>(labels: Record<T, string>) => Object.keys(labels) as [T, ...T[]];
+export const marketCategorySchema = z.enum(codes<MarketCategory>(MARKET_CATEGORIES), "Choisissez une catégorie.");
+export const listingSchema = z.object({
+  title: z.string().trim().min(3, "Donnez un titre d'au moins 3 lettres.").max(LIMITS.title, "80 caractères maximum."),
+  description: z.string().trim().max(LIMITS.listing, "2 000 caractères maximum."),
+  price: z
+    .string()
+    // Le point sépare les milliers (12.500) ; « 12.50 » est refusé plutôt que lu 1250.
+    .transform((v) => v.replace(/\s/g, "").replace(/^\d{1,3}(\.\d{3})+$/, (n) => n.replaceAll(".", "")))
+    .pipe(z.string().regex(/^\d{1,10}$/, "Écrivez le prix en chiffres, sans virgule. 0 = gratuit."))
+    .transform(Number)
+    .refine((v) => v <= 1_000_000_000, "Ce prix est trop élevé."),
+  currency: z.enum(codes<Currency>(CURRENCIES), "Choisissez une monnaie."),
+  category: marketCategorySchema,
+  condition: z.union([z.literal("").transform(() => null), z.enum(codes<Condition>(CONDITIONS))]),
+  country,
+  city: z.string().trim().min(2, "Indiquez la ville.").max(LIMITS.name, "60 caractères maximum."),
+});
+export const listingMediaSchema = z
+  .array(z.object({ path: z.string().max(200), width: z.int().min(1).max(10000), height: z.int().min(1).max(10000) }))
+  .min(1)
+  .max(LIMITS.images);
+export const contactSchema = z.object({
+  listing: z.uuid(),
+  body: z.string().trim().min(1, "Écrivez votre message.").max(LIMITS.contact, "500 caractères maximum."),
+});
+export const reviewSchema = z.object({
+  seller: z.uuid(),
+  rating: z.int("Choisissez une note.").min(1, "Choisissez une note.").max(5),
+  received: z.boolean(),
+  body: z.string().trim().max(LIMITS.review, "1 000 caractères maximum."),
+});
+export const replySchema = z.object({
+  id: z.uuid(),
+  body: z.string().trim().min(1, "Écrivez votre réponse.").max(LIMITS.review, "1 000 caractères maximum."),
+});
+
 /** Code du lien de parrainage ; tout autre texte est ignoré. */
 export const invitationSchema = z.string().regex(/^[0-9a-f]{10}$/);
 export const reactionSchema = z.enum(["like", "love", "care", "fire", "bravo", "party", "laugh", "wow", "thanks", "support", "sad", "angry"]);
 const reasonSchema = z.enum(Object.keys(REASONS) as [Reason, ...Reason[]]);
 export const reportSchema = z.object({
-  target: z.enum(["post_id", "comment_id", "profile_id", "message_id"]),
+  target: z.enum(["post_id", "comment_id", "profile_id", "message_id", "listing_id", "review_id"]),
   id: z.uuid(),
   reason: reasonSchema,
 });
 export const moderationSchema = z.object({
-  kind: z.enum(["post", "comment", "profile", "message"]),
+  kind: z.enum(["post", "comment", "profile", "message", "listing", "review"]),
   id: z.uuid(),
   action: z.enum(["dismiss", "remove", "restore", "suspend", "unsuspend"]),
   reason: reasonSchema.nullable(),

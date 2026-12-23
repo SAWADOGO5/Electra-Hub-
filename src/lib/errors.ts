@@ -25,6 +25,8 @@ const MESSAGES: Record<string, string> = {
   group_full: "Ce groupe est complet : 100 membres au maximum.",
   last_admin: "Nommez d'abord un autre administrateur.",
   link_off: "Ce lien ne marche plus. Demandez-en un nouveau.",
+  requests_off: "Pour vendre, activez d'abord « Demandes de message » dans Paramètres : les acheteurs doivent pouvoir vous écrire.",
+  cannot_review: "Vous pourrez laisser un avis quand ce vendeur aura répondu à votre message.",
   adults_only: "Cette fonction est réservée aux personnes de 18 ans ou plus.",
   content_gone: "Ce contenu n'existe plus.",
   protected_member: "Ce membre fait partie de l'équipe : vous ne pouvez pas le sanctionner.",

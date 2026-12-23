@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { groupCodeSchema, MESSAGES_PAGE } from "@/lib/validation";
 import type { Category } from "@/lib/promotion";
-import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Group, GroupDetails, GroupPreview, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral } from "@/lib/types";
+import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Group, GroupDetails, GroupPreview, Listing, MarketContact, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
@@ -356,4 +356,66 @@ export async function getPrivateChoices(me: string): Promise<{ adsByCountry: boo
   const supabase = await createClient();
   const { data } = await supabase.from("profile_private").select("ads_by_country,message_requests").eq("user_id", me).maybeSingle();
   return { adsByCountry: data?.ads_by_country === true, messageRequests: data?.message_requests === true };
+}
+
+const LISTING = `id,title,description,price,currency,category,condition,country,city,sold_at,removed_at,created_at,seller:profiles!listings_seller_id_fkey(${PERSON}),media:listing_media(path,width,height,position)`;
+const toListings = (rows: unknown) =>
+  (rows as Listing[]).filter((l) => l.seller).map((l) => ({ ...l, media: [...l.media].sort((a, b) => a.position - b.position) }));
+
+const MARKET_PAGE = 20;
+export type MarketFilter = { query?: string; category?: string | null; country?: string | null; seller?: string };
+/** Les plus récentes d'abord. Sans « seller », les articles vendus sont exclus. */
+export async function getListings({ query = "", category, country, seller }: MarketFilter, before: Cursor | null = null): Promise<Page<Listing>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .rpc("market_listings", {
+      p_query: query,
+      p_category: category ?? null,
+      p_country: country ?? null,
+      p_seller: seller ?? null,
+      p_before: before?.at ?? null,
+      p_before_id: before?.id ?? null,
+    })
+    .select(LISTING);
+  if (error) throw new Error("Marché indisponible");
+  const rows = data as unknown as Listing[];
+  const last = rows.at(-1);
+  return { items: toListings(rows), next: rows.length === MARKET_PAGE && last ? { at: last.created_at, id: last.id } : null };
+}
+
+export async function getListing(id: string): Promise<Listing | null> {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("listings").select(LISTING).eq("id", id).maybeSingle();
+  if (error) throw new Error("Annonce indisponible");
+  return data ? (toListings([data])[0] ?? null) : null;
+}
+
+/** Vide si le vendeur est bloqué ou suspendu. */
+export async function getSellerSummary(seller: string): Promise<SellerSummary | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("seller_summary", { p_seller: seller });
+  if (error) throw new Error("Vendeur indisponible");
+  return data as SellerSummary | null;
+}
+
+/** Les 50 derniers avis reçus par ce vendeur. */
+export async function getReviews(seller: string): Promise<Review[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("reviews")
+    .select(`id,title,rating,received,body,reply,created_at,removed_at,author:profiles!reviews_author_id_fkey(${PERSON})`)
+    .eq("seller_id", seller)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error) throw new Error("Avis indisponibles");
+  return data as unknown as Review[];
+}
+
+/** Les vendeurs que j'ai contactés, et mes avis. */
+export async function getMarketContacts(): Promise<MarketContact[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_market_contacts");
+  if (error) throw new Error("Avis indisponibles");
+  return data as MarketContact[];
 }

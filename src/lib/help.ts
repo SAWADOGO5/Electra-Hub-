@@ -35,6 +35,21 @@ export const HELP: { question: string; answer: string }[] = [
       "Ouvrez « Messages », puis touchez « Par numéro ». Écrivez le numéro et touchez « Chercher ». La personne doit avoir ajouté son numéro au même endroit, dans « Se faire trouver ». Les numéros ne sont pas vérifiés par SMS : assurez-vous que c'est bien la bonne personne. Votre propre numéro ne s'affiche jamais sur votre profil.",
   },
   {
+    question: "Comment vendre un article ?",
+    answer:
+      "Touchez l'icône de magasin en haut de l'écran, ou Menu, puis « Marché ». Touchez « Vendre », ajoutez de une à quatre photos, écrivez le titre, le prix et la ville, puis touchez « Mettre en vente ». C'est gratuit, à partir de 18 ans. Pour changer le prix, marquer l'article comme vendu ou supprimer l'annonce, ouvrez « Mes annonces » et touchez l'article.",
+  },
+  {
+    question: "Comment acheter sans me faire arnaquer ?",
+    answer:
+      "Sur l'annonce, regardez les avis du vendeur et sa date d'arrivée, puis touchez « Contacter le vendeur ». Voyez l'article dans un lieu public avant de payer. N'envoyez pas d'argent à l'avance à un inconnu et ne donnez jamais votre code secret. Le badge vert confirme l'identité, pas la qualité des articles. VELORA ne reçoit pas l'argent des ventes et ne peut pas rembourser.",
+  },
+  {
+    question: "Comment donner un avis sur un vendeur ?",
+    answer:
+      "Ouvrez « Marché », puis « Donner un avis ». Vous y trouvez les vendeurs contactés depuis une annonce. L'avis s'ouvre quand le vendeur a répondu à votre message sur VELORA. Si vous avez payé sans rien recevoir, choisissez « J'ai payé, mais je n'ai rien reçu » : l'équipe sera prévenue. Le vendeur ne peut pas effacer votre avis, même s'il vous bloque.",
+  },
+  {
     question: "Comment envoyer un message vocal ?",
     answer:
       "Dans une conversation acceptée, touchez le micro à droite, puis « Autoriser » la première fois. Parlez, puis touchez la flèche pour envoyer, ou la poubelle pour annuler. Un message vocal dure 3 minutes au maximum. Si le micro est bloqué, touchez l'icône à gauche de l'adresse du site, puis Autorisations.",

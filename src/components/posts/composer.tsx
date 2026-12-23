@@ -2,7 +2,7 @@
 
 import { ImagePlus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { createPost } from "@/actions/posts";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/field";
@@ -10,6 +10,7 @@ import { showToast } from "@/components/ui/toast";
 import { playSound } from "@/lib/sounds";
 import type { Visibility } from "@/lib/types";
 import { uploadImage } from "@/lib/upload";
+import { usePictures } from "@/lib/use-pictures";
 import { LIMITS } from "@/lib/validation";
 
 const PUBLISHED: Record<Visibility, string> = {
@@ -18,30 +19,14 @@ const PUBLISHED: Record<Visibility, string> = {
   private: "Publié. Vous seul pouvez le voir.",
 };
 
-type Picture = { file: File; preview: string; alt: string };
-
 export function Composer({ me }: { me: string }) {
   const router = useRouter();
   const [body, setBody] = useState("");
   const [visibility, setVisibility] = useState<Visibility>("public");
-  const [pictures, setPictures] = useState<Picture[]>([]);
   const [step, setStep] = useState("");
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
-
-  // Libère la mémoire des aperçus en quittant la page.
-  const previews = useRef<string[]>([]);
-  useEffect(() => () => previews.current.forEach((url) => URL.revokeObjectURL(url)), []);
-
-  function pick(files: FileList | null) {
-    const images = [...(files ?? [])].filter((f) => f.type.startsWith("image/"));
-    const room = LIMITS.images - pictures.length;
-    setError(images.length > room ? `${LIMITS.images} photos maximum : les suivantes n'ont pas été ajoutées.` : "");
-    const added = images.slice(0, room).map((file) => ({ file, preview: URL.createObjectURL(file), alt: "" }));
-    previews.current.push(...added.map((p) => p.preview));
-    setPictures([...pictures, ...added]);
-    if (input.current) input.current.value = "";
-  }
+  const { pictures, setPictures, pick } = usePictures(LIMITS.images, setError);
 
   async function publish() {
     setError("");
@@ -123,7 +108,7 @@ export function Composer({ me }: { me: string }) {
 
       {error && <Notice>{error}</Notice>}
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-        <input ref={input} type="file" accept="image/*" multiple hidden aria-label="Ajouter des photos" onChange={(e) => pick(e.target.files)} />
+        <input ref={input} type="file" accept="image/*" multiple hidden aria-label="Ajouter des photos" onChange={(e) => pick(e.target)} />
         <Button variant="line" disabled={pictures.length >= LIMITS.images} onClick={() => input.current?.click()}>
           <ImagePlus className="size-5" aria-hidden />
           Photo

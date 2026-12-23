@@ -21,7 +21,7 @@ export async function GET() {
     }
   }
 
-  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, notifications, verifications, sponsorships, adPayments, devices, messages, invited, invitedBy, adDays, groups] = await Promise.all([
+  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, notifications, verifications, sponsorships, adPayments, devices, messages, invited, invitedBy, adDays, groups, listings, marketContacts, reviews] = await Promise.all([
     supabase.auth.getUser(),
     all("profile_private", "birth_date,ads_by_country,message_requests,invite_code,phone", "user_id", ["user_id"]),
     all("posts", "id,body,visibility,created_at,removed_at,media:post_media(path,alt)", "author_id", ["created_at", "id"]),
@@ -30,7 +30,7 @@ export async function GET() {
     all("follows", "following_id,status,created_at", "follower_id", ["following_id"]),
     all("follows", "follower_id,status,created_at", "following_id", ["follower_id"]),
     all("blocks", "blocked_id,created_at", "blocker_id", ["blocked_id"]),
-    all("reports", "post_id,comment_id,profile_id,message_id,reason,outcome,created_at", "reporter_id", ["created_at", "id"]),
+    all("reports", "post_id,comment_id,profile_id,message_id,listing_id,review_id,reason,outcome,created_at", "reporter_id", ["created_at", "id"]),
     all("saves", "post_id,created_at", "user_id", ["post_id"]),
     all("notifications", "type,actor_id,post_id,comment_id,created_at,read_at", "user_id", ["created_at", "id"]),
     all("verification_requests", "category,evidence,status,note,created_at,decided_at", "user_id", ["created_at", "id"]),
@@ -42,6 +42,9 @@ export async function GET() {
     all("referrals", "referrer_id,created_at", "referred_id", ["referred_id"]),
     all("ad_day_entries", "days,reason,created_at", "user_id", ["id"]),
     all("group_members", "group_id,is_admin,muted,joined_at", "user_id", ["group_id"]),
+    all("listings", "id,title,description,price,currency,category,condition,country,city,sold_at,removed_at,created_at,media:listing_media(path)", "seller_id", ["created_at", "id"]),
+    all("market_contacts", "seller_id,listing_id,title,created_at", "buyer_id", ["seller_id"]),
+    all("reviews", "id,seller_id,title,rating,received,body,reply,created_at,removed_at", "author_id", ["created_at", "id"]),
   ]);
 
   const content = {
@@ -66,6 +69,9 @@ export async function GET() {
     invited_by: invitedBy[0] ?? null,
     free_ad_days: adDays,
     groups,
+    listings,
+    market_contacts: marketContacts,
+    reviews_written: reviews,
   };
   return new Response(JSON.stringify(content, null, 2), {
     headers: {

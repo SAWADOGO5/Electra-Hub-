@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, Bookmark, Gift, LifeBuoy, Megaphone, MessageCircle, Phone, Search, Settings, ShieldCheck, SquarePen, UserRoundPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Bell, Bookmark, Gift, LifeBuoy, Megaphone, MessageCircle, Phone, Search, Settings, ShieldCheck, SquarePen, Store, UserRoundPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { SignOutForm } from "@/components/notifications/push";
 import { LegalLinks } from "@/components/legal/legal";
@@ -23,6 +23,7 @@ export default async function MenuPage() {
   ]);
   // Uniquement des fonctions qui marchent : ajouter une carte quand la page existe.
   const cards: Card[] = [
+    { href: "/marche", label: "Marché", Icon: Store, gem: "gold" },
     { href: "/messages", label: "Messages", Icon: MessageCircle, gem: "emerald", count: messages },
     { href: "/groupes/nouveau", label: "Nouveau groupe", Icon: UsersRound, gem: "sapphire" },
     { href: "/numero", label: "Trouver par numéro", Icon: Phone, gem: "turquoise" },

@@ -52,6 +52,14 @@ export default function TermsPage() {
         </p>
         <p>Publiez uniquement ce que vous avez le droit de publier. Vous êtes responsable de vos contenus.</p>
       </LegalSection>
+      <LegalSection title="Marché et avis">
+        <ul>
+          <li>La vente se fait directement entre l&apos;acheteur et le vendeur. VELORA n&apos;est ni vendeur ni intermédiaire de paiement, et ne reçoit pas l&apos;argent.</li>
+          <li>VELORA ne contrôle pas les articles avant leur mise en ligne, ne garantit pas la vente et ne peut pas rembourser un achat.</li>
+          <li>Le vendeur respecte la loi de son pays, y compris pour les impôts et les autorisations de vendre.</li>
+          <li>Les avis expriment l&apos;opinion de leurs auteurs. VELORA ne vérifie pas l&apos;achat, mais peut retirer un avis contraire aux règles.</li>
+        </ul>
+      </LegalSection>
       <LegalSection title="Retrait et suspension">
         <p>
           Un contenu contraire aux <Link href="/regles" className="text-accent underline underline-offset-4">règles de la communauté</Link>{" "}

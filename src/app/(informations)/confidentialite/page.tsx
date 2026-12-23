@@ -74,6 +74,15 @@ export default function PrivacyPage() {
           <li>Un numéro que vous cherchez n&apos;est pas conservé. Si vous ouvrez vos contacts, VELORA reçoit seulement celui que vous choisissez.</li>
         </ul>
       </LegalSection>
+      <LegalSection title="Marché et avis">
+        <ul>
+          <li>Une annonce est visible par tous les membres de VELORA, même si votre compte est privé : photos, texte, prix, ville, nom et date d&apos;arrivée sur VELORA.</li>
+          <li>Un avis est public avec votre nom. Il reste visible si le vendeur vous bloque ou supprime son annonce. Vous pouvez le modifier ou le supprimer.</li>
+          <li>Nous retenons quels vendeurs vous avez contactés depuis une annonce, pour vous permettre de donner un avis. Vous seul voyez cette liste.</li>
+          <li>Déclarer « J&apos;ai payé, mais je n&apos;ai rien reçu » prévient aussi l&apos;équipe de modération.</li>
+          <li>Supprimer votre compte efface vos annonces, les avis que vous avez écrits et ceux que vous avez reçus.</li>
+        </ul>
+      </LegalSection>
       <LegalSection title="Invitations">
         <p>
           Si vous créez votre compte avec le lien d&apos;un membre, nous retenons qui vous a invité. Cette personne voit votre profil dans sa
