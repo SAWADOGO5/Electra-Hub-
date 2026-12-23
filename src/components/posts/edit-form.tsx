@@ -1,17 +1,21 @@
 "use client";
 
+import { ImagePlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { editPost } from "@/actions/posts";
 import { Button } from "@/components/ui/button";
 import { buttonClass } from "@/components/ui/button-class";
 import { Notice } from "@/components/ui/field";
 import { showToast } from "@/components/ui/toast";
+import { postImageUrl } from "@/lib/media";
 import type { Post } from "@/lib/types";
+import { uploadImage } from "@/lib/upload";
+import { usePictures } from "@/lib/use-pictures";
 import { LIMITS } from "@/lib/validation";
 import { AudienceFields } from "./audience-fields";
-import { Photos } from "./photos";
+import { PhotoField } from "./photo-field";
 import { SharedNews, SharedOriginal } from "./shared";
 
 export function EditForm({ post }: { post: Post }) {
@@ -19,19 +23,39 @@ export function EditForm({ post }: { post: Post }) {
   const [body, setBody] = useState(post.body);
   const [visibility, setVisibility] = useState(post.visibility);
   const [comments, setComments] = useState(post.comments_from);
-  const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState("");
   const [error, setError] = useState("");
-  const alone = !post.media.length && !post.is_share && !post.link_url;
+  const input = useRef<HTMLInputElement>(null);
+  const [kept, setKept] = useState(post.media);
+  const { pictures, setPictures, pick } = usePictures(LIMITS.images, setError, kept.length);
+  // Déjà envoyées : un nouvel essai ne renvoie pas tout.
+  const sent = useRef(new Map<File, Awaited<ReturnType<typeof uploadImage>>>());
+  // Un partage montre déjà un contenu : on n'y ajoute pas de photos.
+  const shares = post.is_share || Boolean(post.link_url);
+  const count = kept.length + pictures.length;
 
   async function save() {
-    setBusy(true);
-    const result = await editPost({ id: post.id, body, visibility, comments }).catch(() => ({ ok: false, message: "Connexion interrompue. Votre texte est conservé : réessayez." }));
-    if (!result.ok) {
-      setBusy(false);
-      return setError(result.message ?? "");
+    setError("");
+    try {
+      const media = kept.map(({ path, width, height, alt }) => ({ path, width, height, alt }));
+      for (const [i, { file, alt }] of pictures.entries()) {
+        setStep(`Envoi de la photo ${i + 1} sur ${pictures.length}…`);
+        if (!sent.current.has(file)) sent.current.set(file, await uploadImage("post-media", post.author.id, file, 1600));
+        media.push({ ...sent.current.get(file)!, alt });
+      }
+      setStep("Enregistrement…");
+      const result = await editPost({ id: post.id, body, visibility, comments, media: shares ? null : media });
+      if (result.ok) {
+        showToast({ text: "Modifications enregistrées." });
+        router.replace(`/publication/${post.id}`);
+        return;
+      }
+      setError(result.message ?? "");
+    } catch (cause) {
+      console.error("Envoi impossible", cause);
+      setError("L'envoi a échoué. Vos changements sont encore à l'écran : vérifiez votre connexion, ou essayez une autre photo.");
     }
-    showToast({ text: "Modifications enregistrées." });
-    router.replace(`/publication/${post.id}`);
+    setStep("");
   }
 
   return (
@@ -59,23 +83,55 @@ export function EditForm({ post }: { post: Post }) {
       ) : (
         post.is_share && <SharedOriginal post={post.original} />
       )}
-      {post.media.length > 0 && (
-        <div className="space-y-2">
-          <Photos media={post.media} author={post.author.display_name} />
-          <p className="text-sm text-muted">Les photos restent les mêmes. Pour les changer, faites une nouvelle publication.</p>
-        </div>
+      {count > 0 && (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {kept.map((photo, i) => (
+            <PhotoField
+              key={photo.path}
+              number={i + 1}
+              src={postImageUrl(photo.path)}
+              alt={photo.alt}
+              onAlt={(alt) => setKept(kept.map((p) => (p === photo ? { ...p, alt } : p)))}
+              onRemove={() => setKept(kept.filter((p) => p !== photo))}
+            />
+          ))}
+          {pictures.map((picture, i) => (
+            <PhotoField
+              key={picture.preview}
+              number={kept.length + i + 1}
+              src={picture.preview}
+              alt={picture.alt}
+              onAlt={(alt) => setPictures(pictures.map((p) => (p === picture ? { ...p, alt } : p)))}
+              onRemove={() => setPictures(pictures.filter((p) => p !== picture))}
+            />
+          ))}
+        </ul>
+      )}
+      {!shares && (
+        <>
+          <input ref={input} type="file" accept="image/*" multiple hidden aria-label="Ajouter des photos" onChange={(e) => pick(e.target)} />
+          <Button variant="line" disabled={count >= LIMITS.images} onClick={() => input.current?.click()}>
+            <ImagePlus className="size-5" aria-hidden />
+            Photo
+          </Button>
+        </>
       )}
       <AudienceFields visibility={visibility} onVisibility={setVisibility} comments={comments} onComments={setComments} />
-      <p className="text-sm text-muted">Si vous changez le texte, la mention « Modifiée » s&apos;affiche sous la date.</p>
+      <p className="text-sm text-muted">Si vous changez le texte ou les photos, la mention « Modifiée » s&apos;affiche sous la date. Une photo retirée est effacée.</p>
       {error && <Notice>{error}</Notice>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" pending={busy} disabled={alone && !body.trim()}>
+        <Button type="submit" pending={Boolean(step)} disabled={!shares && !count && !body.trim()}>
           Enregistrer
         </Button>
         <Link href={`/publication/${post.id}`} className={buttonClass("quiet")}>
           Annuler
         </Link>
       </div>
+      {step && (
+        <p role="status" className="text-sm text-muted">
+          {step}
+        </p>
+      )}
     </form>
   );
 }

@@ -60,6 +60,16 @@ export const profileSchema = z.object({
 });
 const visibilitySchema = z.enum(["public", "followers", "private"]);
 const commentsFromSchema = z.enum(["everyone", "followers", "nobody"]);
+const postMediaSchema = z
+  .array(
+    z.object({
+      path: z.string().max(200),
+      width: z.int().min(1).max(10000),
+      height: z.int().min(1).max(10000),
+      alt: z.string().trim().max(300),
+    }),
+  )
+  .max(LIMITS.images, "4 photos maximum.");
 export const postSchema = z
   .object({
     comments: commentsFromSchema,
@@ -68,16 +78,7 @@ export const postSchema = z
     link: z.url().max(1000).nullable(),
     body: z.string().trim().max(LIMITS.post, "5 000 caractères maximum."),
     visibility: visibilitySchema,
-    media: z
-      .array(
-        z.object({
-          path: z.string().max(200),
-          width: z.int().min(1).max(10000),
-          height: z.int().min(1).max(10000),
-          alt: z.string().trim().max(300),
-        }),
-      )
-      .max(LIMITS.images, "4 photos maximum."),
+    media: postMediaSchema,
   })
   .refine((p) => p.body || p.media.length || p.shared || p.link, "Écrivez quelque chose ou ajoutez une photo.");
 export const editSchema = z.object({
@@ -85,6 +86,8 @@ export const editSchema = z.object({
   body: z.string().trim().max(LIMITS.post, "5 000 caractères maximum."),
   visibility: visibilitySchema,
   comments: commentsFromSchema,
+  /** Liste complète des photos ; « null » : elles ne changent pas. */
+  media: postMediaSchema.nullable(),
 });
 /** Réglages modifiables depuis Paramètres : une clé inconnue est refusée. */
 export const settingsSchema = z

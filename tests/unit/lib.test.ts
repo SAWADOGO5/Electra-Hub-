@@ -138,6 +138,7 @@ describe("aide instantanée", () => {
       ["envoyer un vocal", "Comment envoyer un message vocal ?"],
       ["comment faire une pub", "Comment faire une publicité et la payer ?"],
       ["changer ma photo de profil", "Comment changer mon nom, ma photo ou ma couverture ?"],
+      ["modifier les photos de ma publication", "Comment modifier une publication ?"],
       ["quelqu'un m'insulte", "Quelqu'un me dérange. Que faire ?"],
       ["mon annonce est refusée", "Pourquoi mon annonce est refusée ou en vérification ?"],
       ["télécharger l'application", "Comment installer VELORA sur mon téléphone ?"],

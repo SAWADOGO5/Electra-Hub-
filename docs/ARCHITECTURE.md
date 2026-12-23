@@ -91,10 +91,10 @@ Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supa
 | 2 | Comptes, profils, base, paramètres | Fait |
 | 3 | Publications, fil, commentaires, réactions, abonnements | Fait, sauf la liste ci-dessous |
 | 3 bis | Modération minimale (traiter les signalements, retirer, suspendre) | Fait |
-| 3 ter | Conditions, confidentialité, règles de la communauté | En ligne, version provisoire : responsable à indiquer, relecture par un juriste |
+| 3 ter | Conditions, confidentialité, règles de la communauté | En ligne, version provisoire : responsable indiqué, relecture par un juriste à faire |
 | 3 quater | Accueil et menu en cartes, enregistrements, notifications dans l'application | Fait |
 | 3 quinquies | Badge de vérification, publications sponsorisées (gratuites, activées par l'administrateur) | Fait |
-| 3 octies | Partage, modification, épinglage, commentaires limités, corbeille, réglages en base, appareils connectés | Fait |
+| 3 octies | Partage, modification (texte et photos), épinglage, commentaires limités, corbeille, réglages en base, appareils connectés | Fait |
 | 3 septies | Messages privés à deux, parrainage | Fait |
 | 3 sexies | E-mails pour tous, puis stories photo | **À faire ensuite** |
 | 4 | Moments, puis Shorts, puis Studio | Non commencé |

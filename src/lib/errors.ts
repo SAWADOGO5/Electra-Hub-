@@ -8,7 +8,7 @@ const MESSAGES: Record<string, string> = {
   not_shareable: "Seule une publication visible par tout le monde peut être partagée. Celle-ci ne l'est pas, ou n'existe plus.",
   news_gone: "Cette actualité n'est plus disponible.",
   post_removed: "Cette publication a été retirée par la modération : elle ne peut pas être modifiée.",
-  sponsored_locked: "Le texte d'une publication sponsorisée ne peut pas changer tant que sa publicité est demandée ou en cours.",
+  sponsored_locked: "Le texte et les photos d'une publication sponsorisée ne peuvent pas changer tant que sa publicité est demandée ou en cours.",
   invalid_media: "Un fichier n'a pas pu être vérifié. Retirez-le puis ajoutez-le de nouveau.",
   invalid_parent: "Le commentaire auquel vous répondez n'existe plus.",
   suspended: "Votre compte est suspendu : cette action n'est pas possible.",

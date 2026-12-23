@@ -44,7 +44,10 @@ export default function PrivacyPage() {
             Quand quelqu&apos;un partage votre publication, elle reste liée à la vôtre : si vous la rendez privée, la placez dans la corbeille ou la
             supprimez, elle disparaît aussi du partage. Vous êtes prévenu des partages publics.
           </li>
-          <li>Si vous modifiez le texte d&apos;une publication, la mention « Modifiée » s&apos;affiche. L&apos;ancien texte n&apos;est pas conservé.</li>
+          <li>
+            Si vous modifiez le texte ou les photos d&apos;une publication, la mention « Modifiée » s&apos;affiche. L&apos;ancien texte et les photos
+            retirées ne sont pas conservés.
+          </li>
           <li>
             Une publication placée dans la corbeille n&apos;est visible que par vous. Elle est effacée avec ses photos après 30 jours, ou tout de suite si vous le demandez.
           </li>

@@ -109,7 +109,7 @@ export const HELP: HelpEntry[] = [
     question: "Comment modifier une publication ?",
     words: "corriger changer texte epingler",
     answer:
-      "Touchez les trois points sur votre publication, puis « Modifier la publication ». Vous pouvez changer le texte, qui la voit et qui la commente ; les photos restent les mêmes. La mention « Modifiée » s'affiche si le texte change. Le texte d'une publication sponsorisée ne peut pas changer pendant sa publicité. Dans le même menu, « Épingler sur mon profil » la place en haut de votre profil.",
+      "Touchez les trois points sur votre publication, puis « Modifier la publication ». Vous pouvez changer le texte, qui la voit et qui la commente. Pour les photos, touchez la croix pour en retirer une, ou « Photo » pour en ajouter (quatre au maximum), puis « Enregistrer ». La mention « Modifiée » s'affiche si le texte ou les photos changent. Le texte et les photos d'une publication sponsorisée ne peuvent pas changer pendant sa publicité. Dans le même menu, « Épingler sur mon profil » la place en haut de votre profil.",
   },
   {
     question: "Comment supprimer une publication, ou la récupérer ?",

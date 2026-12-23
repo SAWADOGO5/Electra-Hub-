@@ -31,10 +31,12 @@ export async function editPost(input: unknown): Promise<ActionState> {
   await requireMember();
   const parsed = editSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]!.message };
-  const { id, body, visibility, comments } = parsed.data;
+  const { id, body, visibility, comments, media } = parsed.data;
   const supabase = await createClient();
-  const { error } = await supabase.rpc("edit_post", { p_id: id, p_body: body, p_visibility: visibility, p_comments: comments });
+  const { data: unused, error } = await supabase.rpc("edit_post", { p_id: id, p_body: body, p_visibility: visibility, p_comments: comments, p_media: media });
   if (error) return { ok: false, message: friendlyError(error) };
+  // Les photos retirées sont vraiment effacées.
+  if (unused?.length) await supabase.storage.from("post-media").remove(unused as string[]);
   revalidatePath("/", "layout");
   return { ok: true };
 }

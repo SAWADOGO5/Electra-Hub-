@@ -53,13 +53,17 @@ export function LegalSection({ title, children }: { title: string; children: Rea
   );
 }
 
-/** Le nom du responsable n'est pas encore connu : on le dit au lieu d'en inventer un. */
+/** Nom donné par le propriétaire du projet. */
+const OWNER = "Mahamadi SAWADOGO";
+
 export function ContactSection() {
   return (
     <LegalSection title="Nous contacter">
+      <p>
+        Personne responsable de VELORA et de vos données : <strong>{OWNER}</strong>.
+      </p>
       <p>Pour toute question sur VELORA ou sur vos données, écrivez-nous ou appelez-nous.</p>
       <ContactButtons />
-      <p>VELORA est en phase d&apos;essai. Le nom du responsable sera affiché ici avant l&apos;ouverture au grand public.</p>
     </LegalSection>
   );
 }

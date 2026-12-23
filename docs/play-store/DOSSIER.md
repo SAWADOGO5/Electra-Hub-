@@ -100,7 +100,7 @@ Les captures montrent la vraie application avec des comptes nommés « exemple �
 
 1. **Adresse du site.** L'application Android est liée à une adresse. Mieux vaut acheter le nom de domaine avant : en changer après oblige à publier une nouvelle version.
 2. **Paiement des publicités.** Réglé : l'application Play Store n'affiche ni prix ni paiement de publicité. Il faut pour cela lui donner exactement cette adresse de départ : `/?app=play`. Les jours offerts y restent utilisables. Sur le même téléphone, Chrome cache aussi le paiement, car il partage sa mémoire avec l'application. Le paiement se fait alors depuis un autre appareil.
-3. **Identité.** Les pages légales n'ont pas encore le nom du responsable, et sont marquées « version provisoire ».
+3. **Identité.** Les pages légales portent le nom du responsable (Mahamadi SAWADOGO). Elles restent marquées « version provisoire ».
 
 ## 6. Fabriquer l'application (plus tard)
 

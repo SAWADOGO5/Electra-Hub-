@@ -43,6 +43,39 @@ describe("modifier une publication", () => {
     expect((await edit(awa, ad, "Autre chose")).error?.message).toBe("sponsored_locked");
     expect((await edit(awa, ad, "Ma publicité", { p_comments: "nobody" })).error).toBeNull();
   });
+  it("photos : garder, ajouter, retirer, et rien d'autre que ses propres fichiers", async () => {
+    const photo = async (m: Member) => {
+      const path = `${m.id}/${randomUUID()}.webp`;
+      expect((await m.db.storage.from("post-media").upload(path, new Blob([new Uint8Array([1])], { type: "image/webp" }))).error).toBeNull();
+      return { path, width: 10, height: 10, alt: "" };
+    };
+    const [a, b, c, other, elsewhere] = await Promise.all([photo(awa), photo(awa), photo(awa), photo(issa), photo(awa)]);
+    const id = await createPost(awa, "", "public", [a, b]);
+    await createPost(awa, "Autre publication", "public", [elsewhere]);
+    const paths = async () => (await issa.db.from("post_media").select("path,alt").eq("post_id", id).order("position")).data;
+    const withMedia = (m: Member, p_media: unknown, body = "") => edit(m, id, body, { p_media });
+
+    expect((await withMedia(issa, [])).error?.message).toBe("content_gone");
+    for (const bad of [[a, other], [a, a], [a, elsewhere], [{ ...a, path: `${awa.id}/absente.webp` }], [{}], {}, [a, b, c, a, b]])
+      expect((await withMedia(awa, bad)).error?.message).toBe("invalid_media");
+    expect((await withMedia(awa, [])).error?.message).toBe("empty_post");
+    // Décrire une photo n'est pas la changer.
+    expect((await withMedia(awa, [{ ...a, alt: "Marché" }, b])).data).toEqual([]);
+    expect((await read(awa, id)).edited_at).toBeNull();
+    // Sans liste, les photos restent.
+    expect((await edit(awa, id, "")).error).toBeNull();
+    expect(await paths()).toEqual([{ path: a.path, alt: "Marché" }, { path: b.path, alt: "" }]);
+
+    expect((await withMedia(awa, [b, c])).data).toEqual([a.path]);
+    expect(await paths()).toEqual([{ path: b.path, alt: "" }, { path: c.path, alt: "" }]);
+    expect((await read(awa, id)).edited_at).not.toBeNull();
+    // La photo retirée n'est plus lisible par les autres.
+    expect((await issa.db.storage.from("post-media").download(a.path)).error).not.toBeNull();
+
+    expect((await awa.db.rpc("request_sponsorship", { p_post: id, p_country: null, p_days: 3 })).error).toBeNull();
+    expect((await withMedia(awa, [b])).error?.message).toBe("sponsored_locked");
+    expect((await withMedia(awa, [b, c])).error).toBeNull();
+  });
   it("un texte modifié repasse par la détection automatique", async () => {
     const id = await createPost(awa, "Bonjour");
     await edit(awa, id, "Je vends de la cocaïne, contactez-moi sur WhatsApp");

@@ -1,6 +1,6 @@
 "use client";
 
-import { ImagePlus, X } from "lucide-react";
+import { ImagePlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { createPost } from "@/actions/posts";
@@ -13,6 +13,7 @@ import { uploadImage } from "@/lib/upload";
 import { usePictures } from "@/lib/use-pictures";
 import { LIMITS } from "@/lib/validation";
 import { AudienceFields } from "./audience-fields";
+import { PhotoField } from "./photo-field";
 import { SharedNews, SharedOriginal } from "./shared";
 
 const PUBLISHED: Record<Visibility, string> = {
@@ -99,28 +100,14 @@ export function Composer({ me, defaults, shared = null }: Props) {
       {pictures.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
           {pictures.map((picture, i) => (
-            <li key={picture.preview} className="space-y-2">
-              <div className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={picture.preview} alt="" className="aspect-video w-full rounded-xl bg-raised object-cover" />
-                <button
-                  type="button"
-                  aria-label={`Retirer la photo ${i + 1}`}
-                  onClick={() => setPictures(pictures.filter((p) => p !== picture))}
-                  className="absolute right-2 top-2 grid size-11 place-items-center rounded-full bg-night/80 text-ivory"
-                >
-                  <X className="size-5" aria-hidden />
-                </button>
-              </div>
-              <input
-                aria-label={`Description de la photo ${i + 1}`}
-                placeholder="Décrire la photo (pour les personnes aveugles)"
-                maxLength={300}
-                value={picture.alt}
-                onChange={(e) => setPictures(pictures.map((p) => (p === picture ? { ...p, alt: e.target.value } : p)))}
-                className="field text-sm"
-              />
-            </li>
+            <PhotoField
+              key={picture.preview}
+              number={i + 1}
+              src={picture.preview}
+              alt={picture.alt}
+              onAlt={(alt) => setPictures(pictures.map((p) => (p === picture ? { ...p, alt } : p)))}
+              onRemove={() => setPictures(pictures.filter((p) => p !== picture))}
+            />
           ))}
         </ul>
       )}

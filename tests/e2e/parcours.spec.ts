@@ -664,3 +664,36 @@ test("réglages gardés dans la base, d'un appareil à l'autre", async ({ page }
   await signIn(second, awa, "Encore-une-phrase-2026");
   await phone.close();
 });
+
+test("modifier les photos d'une publication", async ({ page }) => {
+  const awa = await createMember("awa");
+  await signIn(page, awa);
+  const file = (name: string) => ({ name, mimeType: "image/png", buffer: png });
+  await page.goto("/publier");
+  await page.getByLabel("Ajouter des photos").setInputFiles([file("un.png"), file("deux.png")]);
+  await page.getByLabel("Description de la photo 1").fill("Première");
+  await page.getByLabel("Description de la photo 2").fill("Deuxième");
+  await page.getByRole("button", { name: "Publier" }).click();
+  await expect(page).toHaveURL(/\/fil/);
+  const { data } = await admin.from("posts").select("id,media:post_media(path,position)").eq("author_id", awa.id).single();
+  const first = (data as unknown as { media: { path: string; position: number }[] }).media.find((m) => m.position === 0)!.path;
+
+  await page.goto(`/publication/${data!.id}/modifier`);
+  await expect(page.getByLabel("Description de la photo 1")).toHaveValue("Première");
+  await page.getByRole("button", { name: "Retirer la photo 1" }).click();
+  await expect(page.getByLabel("Description de la photo 1")).toHaveValue("Deuxième");
+  await page.getByLabel("Ajouter des photos").setInputFiles(["a", "b", "c", "d"].map((n) => file(`${n}.png`)));
+  await expect(page.getByText("4 photos maximum : les suivantes n'ont pas été ajoutées.")).toBeVisible();
+  await page.getByRole("button", { name: "Retirer la photo 4" }).click();
+  await page.getByRole("button", { name: "Retirer la photo 3" }).click();
+  await page.getByLabel("Description de la photo 2").fill("Nouvelle");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+
+  const post = page.getByRole("article");
+  await expect(post.getByRole("img", { name: "Nouvelle" })).toBeVisible();
+  await expect(post.getByRole("img", { name: "Deuxième" })).toBeVisible();
+  await expect(post.getByRole("img", { name: "Première" })).toHaveCount(0);
+  await expect(post).toContainText("Modifiée");
+  // Le fichier retiré est vraiment effacé.
+  await expect.poll(async () => (await admin.storage.from("post-media").download(first)).error).not.toBeNull();
+});
