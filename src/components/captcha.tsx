@@ -26,8 +26,9 @@ const load = () =>
 /**
  * « Je ne suis pas un robot ». Ajoute au formulaire un champ caché que Supabase vérifie.
  * « attempt » change après chaque envoi : une preuve ne sert qu'une fois.
+ * « onReady » dit si le formulaire peut partir. En cas de panne de Cloudflare il le peut aussi : Supabase décide.
  */
-export function Captcha({ siteKey, attempt }: { siteKey: string; attempt: unknown }) {
+export function Captcha({ siteKey, attempt, onReady }: { siteKey: string; attempt: unknown; onReady: (ready: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const widget = useRef<string>(undefined);
   const [failed, setFailed] = useState(false);
@@ -35,22 +36,39 @@ export function Captcha({ siteKey, attempt }: { siteKey: string; attempt: unknow
   useEffect(() => {
     if (!siteKey) return;
     let gone = false;
+    const broken = () => {
+      setFailed(true);
+      onReady(true);
+    };
     load()
       .then((turnstile) => {
         if (gone || !box.current) return;
-        widget.current = turnstile.render(box.current, { sitekey: siteKey, language: "fr", theme: "auto", size: "flexible", callback: () => setFailed(false), "error-callback": () => setFailed(true) });
+        widget.current = turnstile.render(box.current, {
+          sitekey: siteKey,
+          language: "fr",
+          theme: "auto",
+          size: "flexible",
+          callback: () => {
+            setFailed(false);
+            onReady(true);
+          },
+          "expired-callback": () => onReady(false),
+          "error-callback": broken,
+        });
       })
-      .catch(() => !gone && setFailed(true));
+      .catch(() => !gone && broken());
     return () => {
       gone = true;
       if (widget.current) window.turnstile?.remove(widget.current);
       widget.current = undefined;
     };
-  }, [siteKey]);
+  }, [siteKey, onReady]);
 
   useEffect(() => {
-    if (widget.current) window.turnstile?.reset(widget.current);
-  }, [attempt]);
+    if (!widget.current) return;
+    onReady(false);
+    window.turnstile?.reset(widget.current);
+  }, [attempt, onReady]);
 
   if (!siteKey) return null;
   return (

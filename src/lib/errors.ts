@@ -33,7 +33,7 @@ const MESSAGES: Record<string, string> = {
   content_gone: "Ce contenu n'existe plus.",
   protected_member: "Ce membre fait partie de l'équipe : vous ne pouvez pas le sanctionner.",
   // Codes de Supabase Auth
-  captcha_failed: "La vérification anti-robot n'a pas abouti. Attendez la coche verte, puis réessayez.",
+  captcha_failed: "La vérification anti-robot a été refusée. Attendez une nouvelle coche verte, puis réessayez. Si cela continue, écrivez-nous depuis « Besoin d'aide ? ».",
   invalid_credentials: "Adresse e-mail ou mot de passe incorrect.",
   email_not_confirmed: "Confirmez d'abord votre adresse e-mail grâce au lien que nous vous avons envoyé.",
   over_email_send_rate_limit: "Trop d'e-mails envoyés. Réessayez dans une heure.",

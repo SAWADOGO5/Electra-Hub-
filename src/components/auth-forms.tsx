@@ -10,6 +10,7 @@ import { Field, Notice, Select } from "@/components/ui/field";
 import type { ActionState } from "@/lib/types";
 
 const START: ActionState = { ok: false };
+const WAITING = "Vérification anti-robot…";
 
 function Email({ error }: { error?: string | undefined }) {
   // Mémorisée pour ne pas devoir la retaper après une erreur.
@@ -31,6 +32,8 @@ function Email({ error }: { error?: string | undefined }) {
 
 function Password({ label = "Mot de passe", isNew = false, error }: { label?: string; isNew?: boolean; error?: string | undefined }) {
   const [visible, setVisible] = useState(false);
+  // Gardé après une erreur, comme l'adresse : React vide sinon le champ.
+  const [value, setValue] = useState("");
   return (
     <div>
       <Field
@@ -39,6 +42,8 @@ function Password({ label = "Mot de passe", isNew = false, error }: { label?: st
         type={visible ? "text" : "password"}
         autoComplete={isNew ? "new-password" : "current-password"}
         required
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
         minLength={isNew ? 10 : undefined}
         hint={isNew ? "Au moins 10 caractères. Une courte phrase est plus sûre qu'un mot compliqué." : ""}
         error={error}
@@ -52,14 +57,17 @@ function Password({ label = "Mot de passe", isNew = false, error }: { label?: st
 
 export function SignInForm({ next, captcha }: { next: string; captcha: string }) {
   const [state, action] = useActionState(signIn, START);
+  const [ready, setReady] = useState(!captcha);
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="suite" value={next} />
       <Email />
       <Password />
       {state.message && <Notice>{state.message}</Notice>}
-      <Captcha siteKey={captcha} attempt={state} />
-      <SubmitButton className="w-full">Se connecter</SubmitButton>
+      <Captcha siteKey={captcha} attempt={state} onReady={setReady} />
+      <SubmitButton className="w-full" disabled={!ready}>
+        {ready ? "Se connecter" : WAITING}
+      </SubmitButton>
     </form>
   );
 }
@@ -78,6 +86,7 @@ function CheckInbox({ email, children }: { email: string; children: string }) {
 
 export function SignUpForm({ invitation, captcha }: { invitation?: string | undefined; captcha: string }) {
   const [state, action] = useActionState(signUp, START);
+  const [ready, setReady] = useState(!captcha);
   if (state.ok) return <CheckInbox email={state.message ?? ""}>Ouvrez le lien de confirmation envoyé à</CheckInbox>;
   return (
     <form action={action} className="space-y-4">
@@ -101,21 +110,26 @@ export function SignUpForm({ invitation, captcha }: { invitation?: string | unde
         </Link>
         .
       </p>
-      <Captcha siteKey={captcha} attempt={state} />
-      <SubmitButton className="w-full">Créer mon compte</SubmitButton>
+      <Captcha siteKey={captcha} attempt={state} onReady={setReady} />
+      <SubmitButton className="w-full" disabled={!ready}>
+        {ready ? "Créer mon compte" : WAITING}
+      </SubmitButton>
     </form>
   );
 }
 
 export function ForgotForm({ captcha }: { captcha: string }) {
   const [state, action] = useActionState(requestPasswordReset, START);
+  const [ready, setReady] = useState(!captcha);
   if (state.ok) return <CheckInbox email={state.message ?? ""}>Si un compte existe, un lien a été envoyé à</CheckInbox>;
   return (
     <form action={action} className="space-y-4">
       <Email error={state.fields?.email} />
       {state.message && <Notice>{state.message}</Notice>}
-      <Captcha siteKey={captcha} attempt={state} />
-      <SubmitButton className="w-full">Recevoir le lien</SubmitButton>
+      <Captcha siteKey={captcha} attempt={state} onReady={setReady} />
+      <SubmitButton className="w-full" disabled={!ready}>
+        {ready ? "Recevoir le lien" : WAITING}
+      </SubmitButton>
     </form>
   );
 }

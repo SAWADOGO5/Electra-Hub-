@@ -91,7 +91,7 @@ test.describe("anti-robot, quand la clé de site est réglée", () => {
       route.fulfill({
         contentType: "text/javascript",
         body: `let n = 0; window.turnstile = {
-          render(box, o) { box.innerHTML = '<p>robot ' + o.sitekey + '</p><input type="hidden" name="cf-turnstile-response" value="preuve-0">'; window.box = box; return "w"; },
+          render(box, o) { box.innerHTML = '<p>robot ' + o.sitekey + '</p><input type="hidden" name="cf-turnstile-response" value="preuve-0">'; window.box = box; window.robot = o; return "w"; },
           reset() { window.box.querySelector("input").value = "preuve-" + ++n; }, remove() {} };`,
       }),
     );
@@ -101,10 +101,16 @@ test.describe("anti-robot, quand la clé de site est réglée", () => {
     }
     await page.getByLabel("Adresse e-mail").fill("personne@velora.test");
     await page.getByLabel("Mot de passe", { exact: true }).fill("Mauvais-mot-de-passe");
+    // Rien ne part avant la coche verte.
+    await expect(page.getByRole("button", { name: "Vérification anti-robot…" })).toBeDisabled();
+    await page.evaluate(() => (window as unknown as { robot: { callback: () => void } }).robot.callback());
     const sent = page.waitForRequest((r) => r.method() === "POST" && r.url().includes("/connexion"));
     await page.getByRole("button", { name: "Se connecter" }).click();
     expect((await sent).postData()).toContain("preuve-0");
     await expect(page.getByText("Adresse e-mail ou mot de passe incorrect.")).toBeVisible();
     await expect(page.locator("[name=cf-turnstile-response]")).toHaveValue("preuve-1");
+    // Nouvelle preuve attendue, et la saisie est gardée.
+    await expect(page.getByRole("button", { name: "Vérification anti-robot…" })).toBeDisabled();
+    await expect(page.getByLabel("Mot de passe", { exact: true })).toHaveValue("Mauvais-mot-de-passe");
   });
 });

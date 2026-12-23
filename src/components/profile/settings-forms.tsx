@@ -147,6 +147,7 @@ export function Preferences({ isPrivate, adsByCountry, messageRequests, theme }:
 export function DeleteAccountForm({ captcha }: { captcha: string }) {
   const [open, setOpen] = useState(false);
   const [state, action] = useActionState(deleteAccount, START);
+  const [ready, setReady] = useState(!captcha);
   if (!open) {
     return (
       <Button variant="danger" onClick={() => setOpen(true)}>
@@ -169,10 +170,18 @@ export function DeleteAccountForm({ captcha }: { captcha: string }) {
         error={state.fields?.password}
       />
       {state.message && <Notice>{state.message}</Notice>}
-      <Captcha siteKey={captcha} attempt={state} />
+      <Captcha siteKey={captcha} attempt={state} onReady={setReady} />
       <div className="flex flex-wrap gap-2">
-        <SubmitButton variant="danger">Supprimer définitivement</SubmitButton>
-        <Button variant="quiet" onClick={() => setOpen(false)}>
+        <SubmitButton variant="danger" disabled={!ready}>
+          Supprimer définitivement
+        </SubmitButton>
+        <Button
+          variant="quiet"
+          onClick={() => {
+            setOpen(false);
+            setReady(!captcha);
+          }}
+        >
           Annuler
         </Button>
       </div>
