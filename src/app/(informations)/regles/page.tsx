@@ -25,13 +25,14 @@ export default function RulesPage() {
             sans limite de durée.
           </li>
           <li>
-            <strong>Arnaque :</strong> faux investissements, faux concours, usurpation d&apos;identité, ou demande de code secret.
+            <strong>Arnaque :</strong> faux investissements, faux concours, usurpation d&apos;identité, ou demande de code secret, ou lien vers un faux site.
           </li>
           <li>
             <strong>Spam :</strong> messages répétés, faux comptes, ou abonnements achetés.
           </li>
           <li>
-            <strong>Activité illégale :</strong> vendre ou promouvoir ce que la loi interdit.
+            <strong>Activité illégale :</strong> vendre, proposer ou promouvoir ce que la loi interdit, partout sur VELORA : annonces,
+            publications, commentaires, groupes et messages.
           </li>
         </ul>
       </LegalSection>
@@ -46,6 +47,10 @@ export default function RulesPage() {
           <li>des comptes, des codes ou des données d&apos;autres personnes ;</li>
           <li>des placements d&apos;argent, des prêts ou des jeux d&apos;argent.</li>
         </ul>
+        <p>
+          Une annonce qui nomme clairement un produit interdit est refusée. Si un mot laisse un doute, l&apos;annonce reste cachée jusqu&apos;à ce
+          qu&apos;une personne de l&apos;équipe la lise. Ce contrôle ne voit pas tout : signalez ce qui vous paraît illégal.
+        </p>
         <p>
           Les avis doivent raconter une expérience réelle. Il est interdit d&apos;en acheter, d&apos;en écrire pour un proche, ou de menacer quelqu&apos;un
           pour faire changer le sien.

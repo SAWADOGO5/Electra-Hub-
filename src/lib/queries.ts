@@ -358,7 +358,7 @@ export async function getPrivateChoices(me: string): Promise<{ adsByCountry: boo
   return { adsByCountry: data?.ads_by_country === true, messageRequests: data?.message_requests === true };
 }
 
-const LISTING = `id,title,description,price,currency,category,condition,country,city,sold_at,removed_at,created_at,seller:profiles!listings_seller_id_fkey(${PERSON}),media:listing_media(path,width,height,position)`;
+const LISTING = `id,title,description,price,currency,category,condition,country,city,sold_at,removed_at,pending,created_at,seller:profiles!listings_seller_id_fkey(${PERSON}),media:listing_media(path,width,height,position)`;
 const toListings = (rows: unknown) =>
   (rows as Listing[]).filter((l) => l.seller).map((l) => ({ ...l, media: [...l.media].sort((a, b) => a.position - b.position) }));
 

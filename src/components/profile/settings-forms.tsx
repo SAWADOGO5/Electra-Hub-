@@ -2,6 +2,7 @@
 
 import { useActionState, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { deleteAccount, setAdsByCountry, setMessageRequests, setPrivacy, setProfileImage, setTheme, updateProfile } from "@/actions/profile";
+import { Captcha } from "@/components/captcha";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { Field, Notice, Select, TextArea } from "@/components/ui/field";
 import { Toggle } from "@/components/ui/toggle";
@@ -143,7 +144,7 @@ export function Preferences({ isPrivate, adsByCountry, messageRequests, theme }:
   );
 }
 
-export function DeleteAccountForm() {
+export function DeleteAccountForm({ captcha }: { captcha: string }) {
   const [open, setOpen] = useState(false);
   const [state, action] = useActionState(deleteAccount, START);
   if (!open) {
@@ -168,6 +169,7 @@ export function DeleteAccountForm() {
         error={state.fields?.password}
       />
       {state.message && <Notice>{state.message}</Notice>}
+      <Captcha siteKey={captcha} attempt={state} />
       <div className="flex flex-wrap gap-2">
         <SubmitButton variant="danger">Supprimer définitivement</SubmitButton>
         <Button variant="quiet" onClick={() => setOpen(false)}>

@@ -15,16 +15,49 @@ const PUBLIC_PATHS = [
 ];
 const GUEST_ONLY = ["/", "/connexion", "/inscription"];
 
+const dev = process.env.NODE_ENV === "development";
+const CAPTCHA = "https://challenges.cloudflare.com";
+
+/**
+ * Liste blanche de ce que le navigateur a le droit de charger. Le code « nonce » change
+ * à chaque page : un script injecté par un pirate ne le connaît pas et ne s'exécute pas.
+ */
+const policy = (nonce: string) =>
+  [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
+    "worker-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' blob: data: ${SUPABASE_URL}`,
+    "media-src 'self' blob:",
+    "font-src 'self'",
+    `connect-src 'self' ${SUPABASE_URL}${dev ? " ws:" : ""}`,
+    `frame-src ${CAPTCHA}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+
+/** Next.js lit le « nonce » dans la demande et le pose sur ses propres scripts. */
+export async function proxy(request: NextRequest) {
+  const csp = policy(btoa(crypto.randomUUID()));
+  request.headers.set("Content-Security-Policy", csp);
+  const response = await route(request);
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
+}
+
 /**
  * S'exécute avant chaque page : renouvelle la session et oriente le visiteur.
  * Ce n'est qu'un confort de navigation ; la vraie protection est dans la base.
  */
-export async function proxy(request: NextRequest) {
+async function route(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!isConfigured) {
     return pathname === "/" || pathname === "/configuration"
-      ? NextResponse.next()
+      ? NextResponse.next({ request })
       : NextResponse.redirect(new URL("/configuration", request.url));
   }
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SignInForm } from "@/components/auth-forms";
 import { Notice } from "@/components/ui/field";
+import { TURNSTILE_SITE_KEY } from "@/lib/env";
 import { safePath } from "@/lib/validation";
 
 export const metadata = { title: "Connexion" };
@@ -12,7 +13,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       <h1 className="font-display text-3xl font-light">Bon retour</h1>
       {info === "confirme" && <Notice tone="success">Votre adresse est confirmée. Connectez-vous pour continuer.</Notice>}
       {info === "lien" && <Notice>Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.</Notice>}
-      <SignInForm next={safePath(suite)} />
+      <SignInForm captcha={TURNSTILE_SITE_KEY} next={safePath(suite)} />
       <div className="flex flex-wrap justify-between gap-x-6 text-accent">
         <Link href="/inscription" className="py-2.5">
           Créer un compte

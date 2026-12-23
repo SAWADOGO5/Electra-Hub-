@@ -7,7 +7,7 @@ import { friendlyError } from "@/lib/errors";
 import { getUserId, requireMember } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
-import { fieldErrors, invitationSchema, onboardingSchema, profileSchema } from "@/lib/validation";
+import { captchaToken, fieldErrors, invitationSchema, onboardingSchema, profileSchema } from "@/lib/validation";
 
 async function savePrivate(choice: { ads_by_country: boolean } | { message_requests: boolean }) {
   const id = await getUserId();
@@ -117,7 +117,9 @@ export async function deleteAccount(_: ActionState, form: FormData): Promise<Act
   const check = await supabase.auth.signInWithPassword({
     email: auth.user.email,
     password: String(form.get("password") ?? ""),
+    options: captchaToken(form),
   });
+  if (check.error?.code === "captcha_failed") return { ok: false, message: friendlyError(check.error) };
   if (check.error) return { ok: false, fields: { password: "Mot de passe incorrect." } };
 
   for (const bucket of ["profile-images", "post-media", "message-media"]) {

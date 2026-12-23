@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { admin, createMember, createPost, PASSWORD, type Member } from "../helpers";
 
 const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
-const png = readFileSync("public/icons/icon-192.png");
+const png = readFileSync("public/icons/velora-192.png");
 
 /** Récupère le lien du dernier e-mail reçu (boîte de test locale). */
 async function emailLink(to: string): Promise<string> {

@@ -36,7 +36,13 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           ))}
         </ul>
         <div className="space-y-4 p-4 sm:p-5">
-          {listing.removed_at && <p className="text-danger">Annonce retirée par la modération. Vous seul la voyez.</p>}
+          {listing.pending && (
+            <p role="status" className="rounded-xl border border-amber/40 bg-amber/10 p-3">
+              <strong>Annonce en vérification.</strong> Un mot de votre texte peut désigner un produit interdit. L&apos;équipe la lira avant de la montrer aux
+              autres membres.
+            </p>
+          )}
+          {listing.removed_at && !listing.pending && <p className="text-danger">Annonce retirée par la modération. Vous seul la voyez.</p>}
           <div className="space-y-1">
             <p className="font-display text-2xl text-accent">{listing.sold_at ? "Vendu" : moneyLabel(listing.price, listing.currency)}</p>
             <h1 dir="auto" className="break-words text-xl font-semibold">

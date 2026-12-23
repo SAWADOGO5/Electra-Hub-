@@ -61,6 +61,18 @@ Sans cette étape, les liens reçus par e-mail mènent au mauvais endroit.
 3. **Authentication** → **Sign In / Providers** → **Email** : longueur minimale du mot de passe à **10**.
 4. Rédigez les conditions d'utilisation et la politique de confidentialité avec un juriste.
 
+## « Je ne suis pas un robot » (Cloudflare Turnstile, gratuit)
+
+L'ordre compte : activé dans Supabase avant le site, il bloquerait toutes les connexions.
+
+1. Sur dash.cloudflare.com, créez un compte, puis **Turnstile** → **Add widget**. Nom : `VELORA`. Hostname : l'adresse du site,
+   sans `https://`. Mode : **Managed**. Vous obtenez une **Site Key** (publique) et une **Secret Key**.
+2. Vercel → **Settings** → **Environment Variables** : `TURNSTILE_SITE_KEY` = la Site Key. Puis **Redeploy**.
+3. Vérifiez que la case s'affiche sur la page de connexion.
+4. Supabase → **Authentication** → **Attack Protection** → **Enable CAPTCHA protection** → **Turnstile**, collez la Secret Key, **Save**.
+   La Secret Key ne se colle nulle part ailleurs.
+5. Essayez de vous connecter. En cas de blocage, désactivez l'option de l'étape 4 : tout refonctionne aussitôt.
+
 ## En cas de problème
 
 | Ce que vous voyez | Que faire |

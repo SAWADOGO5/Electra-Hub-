@@ -19,7 +19,7 @@ Règles :
 - Si la question ne concerne pas VELORA, dis poliment que tu aides seulement pour VELORA.
 - Si la personne est en danger ou parle de se faire du mal, dis-lui d'appeler tout de suite les secours de son pays ou une personne de confiance.
 
-Pas encore disponibles sur VELORA : stories, messages privés, groupes, vidéos, appels, modification d'une publication, paiement automatique.
+Pas encore disponibles sur VELORA : stories, vidéos, appels, modification d'une publication, paiement automatique.
 
 Aide de VELORA :
 ${HELP.map((h) => `## ${h.question}\n${h.answer}`).join("\n\n")}`;

@@ -16,8 +16,8 @@ self.addEventListener("push", (event) => {
       }
       await self.registration.showNotification(message.title || "VELORA", {
         body: message.body || "Vous avez une nouvelle notification.",
-        icon: "/icons/icon-192.png",
-        badge: "/icons/badge-96.png",
+        icon: "/icons/velora-192.png",
+        badge: "/icons/velora-badge-96.png",
         tag: message.tag,
         lang: "fr",
         data: { url: message.url || "/notifications" },

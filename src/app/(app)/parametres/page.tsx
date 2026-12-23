@@ -1,3 +1,4 @@
+import { TURNSTILE_SITE_KEY } from "@/lib/env";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { PushSettings, SignOutForm } from "@/components/notifications/push";
@@ -66,7 +67,7 @@ export default async function SettingsPage() {
         </SignOutForm>
       </Section>
       <Section title="Supprimer le compte">
-        <DeleteAccountForm />
+        <DeleteAccountForm captcha={TURNSTILE_SITE_KEY} />
       </Section>
       <LegalLinks className="px-1" />
     </div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Assistant } from "@/components/help/assistant";
 import { ContactButtons } from "@/components/help/contact";
+import { InstantHelp } from "@/components/help/instant-help";
 import { buttonClass } from "@/components/ui/button-class";
 import { isAssistantReady } from "@/lib/assistant";
 import { HELP } from "@/lib/help";
@@ -33,6 +34,7 @@ export default function HelpPage() {
         <h1 className="font-display text-3xl font-light sm:text-4xl">Aide et contact</h1>
         <p className="text-lg text-muted">Une difficulté sur VELORA ? Trouvez la réponse ici, ou parlez-nous.</p>
       </header>
+      <InstantHelp />
       <Suspense fallback={null}>
         <AssistantSection />
       </Suspense>

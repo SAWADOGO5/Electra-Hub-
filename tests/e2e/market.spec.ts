@@ -21,7 +21,7 @@ test("Marché : vendre, contacter, donner un avis, répondre, vendu", async ({ p
   await page.getByLabel("Ville").fill("Ouagadougou");
   await page.getByRole("button", { name: "Mettre en vente" }).click();
   await expect(page.getByText("Ajoutez au moins une photo de l'article.")).toBeVisible();
-  await page.getByLabel("Photos de l'article").setInputFiles("public/icons/icon-512.png");
+  await page.getByLabel("Photos de l'article").setInputFiles("public/icons/velora-512.png");
   await page.getByRole("button", { name: "Mettre en vente" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await expect(page.getByText("12 500 FCFA")).toBeVisible();

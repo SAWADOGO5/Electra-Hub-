@@ -226,6 +226,8 @@ export type Listing = {
   sold_at: string | null;
   /** Retirée par la modération : seul le vendeur la voit encore. */
   removed_at: string | null;
+  /** Cachée en attendant la décision de la modération. */
+  pending: boolean;
   created_at: string;
   seller: Person;
   media: Omit<Media, "alt">[];

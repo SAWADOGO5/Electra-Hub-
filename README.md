@@ -14,7 +14,7 @@ Réseau social premium, pensé en Afrique et ouvert au monde.
 Fonctionne et testé : comptes, profils, publications (texte et photos), fil, réactions, commentaires, abonnements,
 blocage, signalement, recherche de membres, export et suppression des données.
 
-comptes privés, notifications (dont téléphone), modération, badge, publicités payées à la main, aide et assistant,
+comptes privés, notifications (dont téléphone), modération, badge, publicités payées à la main, aide instantanée et assistant, filtre des produits interdits,
 messages privés et groupes (texte, photos, voix), recherche par numéro de téléphone, Marché avec avis sur les vendeurs, parrainage récompensé en jours de publicité.
 
 Pas encore construit : Moments, Shorts, Studio, appels, espace professionnel, paiement automatique.

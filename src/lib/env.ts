@@ -8,3 +8,9 @@ export const SITE_URL = (
   (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
   "http://localhost:3000"
 ).replace(/\/$/, "");
+
+/**
+ * Clé de site Cloudflare Turnstile (« je ne suis pas un robot »). Publique par nature ;
+ * la clé secrète, elle, se colle seulement dans Supabase. Vide = vérification non affichée.
+ */
+export const TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY ?? "";

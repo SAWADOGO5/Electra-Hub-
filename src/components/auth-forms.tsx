@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { requestPasswordReset, signIn, signUp, updatePassword } from "@/actions/auth";
 import { completeProfile } from "@/actions/profile";
+import { Captcha } from "@/components/captcha";
 import { SubmitButton } from "@/components/ui/button";
 import { Field, Notice, Select } from "@/components/ui/field";
 import type { ActionState } from "@/lib/types";
@@ -49,7 +50,7 @@ function Password({ label = "Mot de passe", isNew = false, error }: { label?: st
   );
 }
 
-export function SignInForm({ next }: { next: string }) {
+export function SignInForm({ next, captcha }: { next: string; captcha: string }) {
   const [state, action] = useActionState(signIn, START);
   return (
     <form action={action} className="space-y-4">
@@ -57,6 +58,7 @@ export function SignInForm({ next }: { next: string }) {
       <Email />
       <Password />
       {state.message && <Notice>{state.message}</Notice>}
+      <Captcha siteKey={captcha} attempt={state} />
       <SubmitButton className="w-full">Se connecter</SubmitButton>
     </form>
   );
@@ -74,7 +76,7 @@ function CheckInbox({ email, children }: { email: string; children: string }) {
   );
 }
 
-export function SignUpForm({ invitation }: { invitation?: string | undefined }) {
+export function SignUpForm({ invitation, captcha }: { invitation?: string | undefined; captcha: string }) {
   const [state, action] = useActionState(signUp, START);
   if (state.ok) return <CheckInbox email={state.message ?? ""}>Ouvrez le lien de confirmation envoyé à</CheckInbox>;
   return (
@@ -99,18 +101,20 @@ export function SignUpForm({ invitation }: { invitation?: string | undefined }) 
         </Link>
         .
       </p>
+      <Captcha siteKey={captcha} attempt={state} />
       <SubmitButton className="w-full">Créer mon compte</SubmitButton>
     </form>
   );
 }
 
-export function ForgotForm() {
+export function ForgotForm({ captcha }: { captcha: string }) {
   const [state, action] = useActionState(requestPasswordReset, START);
   if (state.ok) return <CheckInbox email={state.message ?? ""}>Si un compte existe, un lien a été envoyé à</CheckInbox>;
   return (
     <form action={action} className="space-y-4">
       <Email error={state.fields?.email} />
       {state.message && <Notice>{state.message}</Notice>}
+      <Captcha siteKey={captcha} attempt={state} />
       <SubmitButton className="w-full">Recevoir le lien</SubmitButton>
     </form>
   );

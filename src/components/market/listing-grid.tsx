@@ -15,7 +15,7 @@ export function ListingGrid({ items }: { items: Listing[] }) {
                 <img src={postImageUrl(l.media[0].path)} alt="" loading="lazy" decoding="async" className={`aspect-square w-full bg-raised object-cover ${l.sold_at ? "opacity-50" : ""}`} />
               )}
               {(l.removed_at || l.sold_at) && (
-                <span className="absolute left-2 top-2 rounded-full bg-night px-3 py-1 text-sm font-semibold text-ivory">{l.removed_at ? "Retirée" : "Vendu"}</span>
+                <span className="absolute left-2 top-2 rounded-full bg-night px-3 py-1 text-sm font-semibold text-ivory">{l.pending ? "En vérification" : l.removed_at ? "Retirée" : "Vendu"}</span>
               )}
             </span>
             <span className="block space-y-0.5 p-3">

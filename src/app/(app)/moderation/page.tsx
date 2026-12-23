@@ -79,6 +79,8 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
         <ul className="space-y-4">
           {queue.map((item) => {
             const reasons = tally(item.reasons);
+            // Une annonce cachée et encore à traiter attend une autorisation.
+            const held = item.kind === "listing" && item.removed;
             return (
               <li key={item.id} className="sheet space-y-4 p-4 sm:p-5">
                 <p className="text-sm text-muted">
@@ -92,7 +94,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
                   <p className="text-sm text-danger">
                     {[
                       item.author_suspended && "Compte déjà suspendu",
-                      item.removed && "Contenu déjà retiré",
+                      held ? "Annonce cachée en attendant votre décision" : item.removed && "Contenu déjà retiré",
                       item.author_removed > 0 && `${item.author_removed} sanction${item.author_removed > 1 ? "s" : ""} auparavant`,
                     ]
                       .filter(Boolean)
@@ -125,7 +127,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
                     </div>
                   </details>
                 )}
-                <Decision kind={item.kind} id={item.id} username={item.author.username} suggested={reasons[0]?.[0] ?? "other"} removed={item.removed} />
+                <Decision kind={item.kind} id={item.id} username={item.author.username} suggested={reasons[0]?.[0] ?? "other"} removed={item.removed && !held} held={held} />
               </li>
             );
           })}

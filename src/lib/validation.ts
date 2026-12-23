@@ -14,6 +14,12 @@ export const passwordSchema = z
   .min(LIMITS.password, `Au moins ${LIMITS.password} caractères.`)
   .max(72, "72 caractères maximum.");
 
+/** Preuve anti-robot ajoutée au formulaire par Turnstile ; Supabase la vérifie. */
+export function captchaToken(form: FormData): { captchaToken?: string } {
+  const token = form.get("cf-turnstile-response");
+  return typeof token === "string" && token ? { captchaToken: token.slice(0, 2048) } : {};
+}
+
 export const usernameSchema = z
   .string()
   .trim()

@@ -2,6 +2,7 @@
 export const REASONS = {
   spam: "Spam",
   scam: "Arnaque",
+  illegal: "Produit ou service interdit",
   harassment: "Harcèlement",
   hate: "Haine",
   violence: "Violence",

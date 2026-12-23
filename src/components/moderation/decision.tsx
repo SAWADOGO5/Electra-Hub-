@@ -42,7 +42,7 @@ export function UndoButton({ action, label, question, ...target }: Target & { ac
 }
 
 /** Choix du motif et de la sanction pour un contenu signalé. */
-export function Decision({ username, suggested, removed, ...target }: Target & { username: string; suggested: Reason; removed: boolean }) {
+export function Decision({ username, suggested, removed, held, ...target }: Target & { username: string; suggested: Reason; removed: boolean; held: boolean }) {
   const { pending, run, alert } = useModeration(target);
   const [reason, setReason] = useState<Reason>(suggested);
   const [days, setDays] = useState("7");
@@ -77,7 +77,7 @@ export function Decision({ username, suggested, removed, ...target }: Target & {
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="line" pending={pending} onClick={() => run("dismiss")}>
-          Rien à signaler
+          {held ? "Autoriser l'annonce" : "Rien à signaler"}
         </Button>
         {canRemove && (
           <Button variant="danger" pending={pending} onClick={() => run("remove", "Retirer ce contenu ? Seul son auteur pourra encore le voir.", { reason })}>

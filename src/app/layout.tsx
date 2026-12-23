@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Le réseau social premium, pensé en Afrique et ouvert au monde.",
   applicationName: "VELORA",
   appleWebApp: { capable: true, title: "VELORA", statusBarStyle: "black" },
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
+  icons: { icon: "/icons/velora-192.png", apple: "/icons/velora-apple-180.png" },
 };
 export const viewport: Viewport = { themeColor: "#090807", colorScheme: "dark" };
 

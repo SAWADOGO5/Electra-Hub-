@@ -1,4 +1,5 @@
 import { ContactSection, LegalPage, LegalSection } from "@/components/legal/legal";
+import { TURNSTILE_SITE_KEY } from "@/lib/env";
 
 export const metadata = { title: "Confidentialité" };
 
@@ -37,7 +38,8 @@ export default function PrivacyPage() {
           <li>Votre photo de profil et votre couverture peuvent être ouvertes par toute personne qui possède leur adresse exacte.</li>
           <li>Vous seul voyez vos enregistrements et vos notifications.</li>
           <li>
-            La page de modération montre seulement les contenus signalés. Elle n&apos;indique pas qui les a signalés.
+            La page de modération montre seulement les contenus signalés, par un membre ou automatiquement : une publication, un commentaire ou une
+            présentation qui semble vendre un produit interdit est signalé tout seul. Les messages privés ne sont jamais analysés. Elle n&apos;indique pas qui les a signalés.
           </li>
           <li>
             La personne qui administre la base de données peut techniquement y accéder. Les contenus ne sont pas chiffrés de bout en bout.
@@ -77,6 +79,7 @@ export default function PrivacyPage() {
       <LegalSection title="Marché et avis">
         <ul>
           <li>Une annonce est visible par tous les membres de VELORA, même si votre compte est privé : photos, texte, prix, ville, nom et date d&apos;arrivée sur VELORA.</li>
+          <li>Le texte des annonces est contrôlé automatiquement pour refuser les produits interdits. Une annonce douteuse est lue par une personne avant d&apos;être visible.</li>
           <li>Un avis est public avec votre nom. Il reste visible si le vendeur vous bloque ou supprime son annonce. Vous pouvez le modifier ou le supprimer.</li>
           <li>Nous retenons quels vendeurs vous avez contactés depuis une annonce, pour vous permettre de donner un avis. Vous seul voyez cette liste.</li>
           <li>Déclarer « J&apos;ai payé, mais je n&apos;ai rien reçu » prévient aussi l&apos;équipe de modération.</li>
@@ -99,6 +102,7 @@ export default function PrivacyPage() {
       </LegalSection>
       <LegalSection title="Assistant et contact">
         <ul>
+          <li>L&apos;aide instantanée cherche dans des réponses déjà écrites, sur votre appareil. Ce que vous y écrivez n&apos;est pas envoyé.</li>
           <li>
             Quand vous posez une question à l&apos;assistant, votre texte et vos derniers échanges passent par Vercel, puis par le fournisseur du
             modèle d&apos;intelligence artificielle : Anthropic, ou un hébergeur de ce modèle comme Amazon ou Google. Votre nom et votre adresse
@@ -129,6 +133,21 @@ export default function PrivacyPage() {
           d&apos;inscription et de mot de passe oublié partent d&apos;une adresse Gmail : Google reçoit donc votre adresse e-mail et le contenu de
           ces messages. Ces trois entreprises américaines traitent les données pour faire fonctionner VELORA.
         </p>
+      </LegalSection>
+      <LegalSection title="Protection contre les pirates et les robots">
+        <ul>
+          <li>
+            Quand vous choisissez un mot de passe, nous vérifions s&apos;il figure dans des listes volées, grâce au service Have I Been Pwned. Il reçoit
+            seulement cinq caractères d&apos;une empreinte du mot de passe : ni le mot de passe, ni votre adresse e-mail.
+          </li>
+          <li>Vercel, notre hébergeur, analyse les visites pour bloquer les robots et les attaques.</li>
+          {TURNSTILE_SITE_KEY && (
+            <li>
+              Les pages de connexion et d&apos;inscription utilisent Cloudflare Turnstile pour vérifier que vous n&apos;êtes pas un robot. Cloudflare reçoit
+              votre adresse IP et des informations techniques sur votre navigateur.
+            </li>
+          )}
+        </ul>
       </LegalSection>
       <LegalSection title="Cookies">
         <p>Deux cookies seulement : l&apos;un garde votre connexion, l&apos;autre retient votre thème. Aucun ne vous suit sur d&apos;autres sites. Votre choix pour les sons reste seulement sur votre appareil.</p>

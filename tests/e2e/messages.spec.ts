@@ -32,7 +32,7 @@ test("messages : demande, acceptation, réception sans recharger, photo, suppres
 
   // Sans recharger la page.
   await expect(page.getByText("Bienvenue Awa")).toBeVisible({ timeout: 12_000 });
-  await page.getByLabel("Ajouter une photo").setInputFiles("public/icons/icon-192.png");
+  await page.getByLabel("Ajouter une photo").setInputFiles("public/icons/velora-192.png");
   await page.getByRole("button", { name: "Envoyer le message" }).click();
   const photo = phone.getByAltText("Photo", { exact: true });
   await expect(photo).toBeVisible({ timeout: 12_000 });

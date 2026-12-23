@@ -1,3 +1,4 @@
+import { TURNSTILE_SITE_KEY } from "@/lib/env";
 import { redirect } from "next/navigation";
 import { SignOutForm } from "@/components/notifications/push";
 import { DeleteAccountForm } from "@/components/profile/settings-forms";
@@ -30,7 +31,7 @@ export default async function SuspendedPage() {
           <SubmitButton variant="line">Se déconnecter</SubmitButton>
         </SignOutForm>
       </div>
-      <DeleteAccountForm />
+      <DeleteAccountForm captcha={TURNSTILE_SITE_KEY} />
     </>
   );
 }

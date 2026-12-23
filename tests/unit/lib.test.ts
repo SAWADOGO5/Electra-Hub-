@@ -1,5 +1,9 @@
 import { moneyLabel } from "@/lib/market";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { isBreached } from "@/lib/breached";
+import { HELP } from "@/lib/help";
+import { searchHelp } from "@/lib/help-search";
+import { isOwnLink, linkThrough, linkWarnings, parseLink } from "@/lib/links";
 import { friendlyError } from "@/lib/errors";
 import { countries, timeAgo } from "@/lib/locale";
 import { REACTIONS, topReactions, withMine } from "@/components/posts/reactions";
@@ -111,5 +115,58 @@ describe("prix du Marché", () => {
     expect(price("12 500")).toBe(12500);
     expect(price("1.250.000")).toBe(1250000);
     for (const wrong of ["", "-5", "12,5", "12.50", "cher", "9999999999"]) expect(price(wrong)).toBeUndefined();
+  });
+});
+
+describe("aide instantanée", () => {
+  it("comprend les mots des membres, sans accents et avec des fautes", () => {
+    const cases: [string, string][] = [
+      ["Je veux vendre mon téléphone", "Comment vendre un article ?"],
+      ["mot de passe oublier", "J'ai oublié mon mot de passe"],
+      ["j'arrive pas a me connecter", "J'ai oublié mon mot de passe"],
+      ["On m'a arnaqué", "Comment acheter sans me faire arnaquer ?"],
+      ["Mettre mon compte en privé", "Comment rendre mon compte privé ?"],
+      ["je ne reçois pas l'email", "Je n'ai pas reçu l'e-mail d'inscription"],
+      ["suprimer mon compte", "Comment récupérer mes données ou supprimer mon compte ?"],
+      ["envoyer un vocal", "Comment envoyer un message vocal ?"],
+      ["comment faire une pub", "Comment faire une publicité et la payer ?"],
+      ["changer ma photo de profil", "Comment changer mon nom, ma photo ou ma couverture ?"],
+      ["quelqu'un m'insulte", "Quelqu'un me dérange. Que faire ?"],
+      ["mon annonce est refusée", "Pourquoi mon annonce est refusée ou en vérification ?"],
+      ["on me demande un code", "Quelqu'un me demande un code ou m'envoie un lien bizarre"],
+    ];
+    expect(cases.map(([q]) => [q, searchHelp(q)[0]?.question])).toEqual(cases);
+  });
+  it("retrouve chaque question, et se tait quand elle ne sait pas", () => {
+    for (const { question } of HELP) expect(searchHelp(question)[0]?.question).toBe(question);
+    for (const q of ["", "???", "bonjour", "quelle est la capitale du Mali", "recette du tô"]) expect(searchHelp(q)).toEqual([]);
+  });
+});
+
+describe("liens écrits par les membres", () => {
+  const warn = (v: string) => linkWarnings(parseLink(v)!).length;
+  it("passent par la page d'alerte, sauf vers VELORA", () => {
+    expect(linkThrough("https://evil.com/a?b=1")).toBe("/lien?vers=https%3A%2F%2Fevil.com%2Fa%3Fb%3D1");
+    expect(isOwnLink(parseLink("http://localhost:3000/marche")!)).toBe(true);
+    for (const v of ["http://localhost:3000@evil.com/", "http://localhost.evil.com:3000/", "https://localhost:3000/"]) expect(isOwnLink(parseLink(v)!)).toBe(false);
+  });
+  it("signale les adresses trompeuses et refuse le code", () => {
+    for (const v of ["https://velora-gagner.com", "https://orange.com@evil.com", "http://192.168.1.1/x", "https://xn--fcebook-8va.com", "https://bit.ly/x", "http://site.bf"]) expect(warn(v)).toBeGreaterThan(0);
+    expect(warn("https://lefaso.net/")).toBe(0);
+    for (const v of ["javascript:alert(1)", "data:text/html,x", "bonjour", ["https://a.b"], undefined]) expect(parseLink(v)).toBeNull();
+  });
+});
+
+describe("mots de passe volés", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("n'envoie que cinq caractères de l'empreinte, et laisse passer en cas de panne", async () => {
+    // Empreinte SHA-1 de « password ».
+    const fetch = vi.fn(async (url: string) => new Response(url.endsWith("5BAA6") ? "0018A45C4D1DEF81644B54AB7F969B88D65:0\r\n1E4C9B93F3F0682250B6CF8331B7EE68FD8:42" : ""));
+    vi.stubGlobal("fetch", fetch);
+    expect(await isBreached("password")).toBe(true);
+    expect(fetch.mock.calls[0]![0]).toBe("https://api.pwnedpasswords.com/range/5BAA6");
+    expect(await isBreached("autre phrase longue")).toBe(false);
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 503 }));
+    expect(await isBreached("password")).toBe(false);
   });
 });

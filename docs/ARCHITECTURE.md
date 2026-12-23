@@ -130,6 +130,7 @@ navigateur. La clé secrète du prestataire reste dans Vercel. Hébergement Verc
 ### Aide et assistant
 
 `/aide` est ouverte à tous : questions fréquentes (`src/lib/help.ts`), contact WhatsApp et téléphone, assistant pour les membres.
+L'aide instantanée (`src/lib/help-search.ts`) cherche dans ces réponses, sur l'appareil, sans IA ni envoi.
 L'assistant (`src/lib/assistant.ts`) utilise ces mêmes réponses comme seule source. Il passe par Vercel AI Gateway, où le site
 s'identifie avec le jeton OIDC de Vercel : aucune clé. Il s'affiche seulement si un essai réel a réussi depuis moins de dix minutes.
 Coût maîtrisé par `use_assistant()` (15 questions par heure et par membre, 500 par jour au total) et par le crédit AI Gateway.
@@ -145,7 +146,11 @@ Hors de Vercel : `AI_GATEWAY_API_KEY` ; `AI_GATEWAY_URL` sert aux tests, avec un
 - Une photo de profil appartient à un espace public : la suspension masque le profil, pas l'adresse directe de l'image.
 - Une photo déjà affichée reste jusqu'à 7 jours dans la mémoire du téléphone qui l'a vue.
 - Une photo envoyée dont la publication échoue reste dans le stockage : un nettoyage automatique est à prévoir.
-- La politique CSP autorise les scripts intégrés, nécessaires à Next.js sans jeton ; à durcir en phase 7.
+- La politique CSP est dans `src/proxy.ts`, avec un « nonce » par page : un script injecté ne s'exécute pas. Toute page doit donc rester dynamique.
+- Liens écrits par un membre : toujours `linkThrough()` ; `/lien` montre le vrai nom du site et ne redirige jamais seule vers l'extérieur.
+- Mots de passe volés : `src/lib/breached.ts` (Have I Been Pwned, 5 caractères de l'empreinte).
+- Anti-robot : `components/captcha.tsx` s'affiche si `TURNSTILE_SITE_KEY` est réglée ; Supabase vérifie la preuve. Pare-feu Vercel « Bot Protection » en plus.
+- Produits interdits : `private.forbidden_level()` (`block` refusé, `check` caché jusqu'à la décision). Ajouter un mot = nouvelle migration et un test dans `forbidden.test.ts`. Les messages privés ne sont pas analysés.
 - « Des millions d'utilisateurs » demandera un fil précalculé, un cache et des copies de lecture. Le modèle de données le permet, mais aucun test de charge n'a été fait.
 
 ## 6. Coûts (décembre 2026, à vérifier sur les pages officielles)

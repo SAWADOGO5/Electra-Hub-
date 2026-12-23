@@ -47,7 +47,7 @@ test("groupe : créer, discuter, inviter par lien, régler, retirer", async ({ p
   await expect(phone.getByText("Seuls les administrateurs du groupe peuvent écrire.")).toBeVisible({ timeout: 12_000 });
 
   page.on("dialog", (dialog) => dialog.accept());
-  await page.getByLabel("Photo du groupe").setInputFiles("public/icons/icon-192.png");
+  await page.getByLabel("Photo du groupe").setInputFiles("public/icons/velora-192.png");
   await expect(page.getByText("Photo mise à jour.")).toBeVisible();
   await page.getByRole("listitem").filter({ hasText: "issa Test" }).getByRole("button", { name: "Retirer", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Membres (2)" })).toBeVisible();
