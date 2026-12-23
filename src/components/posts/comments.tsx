@@ -1,21 +1,66 @@
 "use client";
 
+import { Mic, SendHorizontal, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useState } from "react";
-import { addComment, deleteComment } from "@/actions/posts";
+import { useActionState, useRef, useState } from "react";
+import { addComment, addVoiceComment, deleteComment } from "@/actions/posts";
+import { clock, VoicePlayer } from "@/components/messages/voice-player";
 import { Avatar, PersonName } from "@/components/profile/avatar";
-import { SubmitButton } from "@/components/ui/button";
+import { Button, SubmitButton } from "@/components/ui/button";
 import { Notice } from "@/components/ui/field";
 import { timeAgo } from "@/lib/locale";
+import { postImageUrl } from "@/lib/media";
 import { playSound } from "@/lib/sounds";
 import type { ActionState, Comment, CommentsFrom } from "@/lib/types";
 import { LIMITS } from "@/lib/validation";
+import { uploadVoice, useRecorder, type Voice } from "@/lib/voice";
 import { ItemMenu } from "./post-menu";
 
 type Props = { postId: string; postAuthorId: string; me: string; comments: Comment[]; canComment: boolean; from: CommentsFrom };
 
-function CommentForm({ postId, parentId, onDone }: { postId: string; parentId?: string; onDone?: () => void }) {
+function CommentForm({ me, postId, parentId, onDone }: { me: string; postId: string; parentId?: string; onDone?: () => void }) {
   const [text, setText] = useState("");
+  const [voice, setVoice] = useState<Voice | null>(null);
+  const [sending, setSending] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
+  const sendOnStop = useRef(false);
+  const recorder = useRecorder((recorded) => {
+    setVoice(recorded);
+    // Après une minute, l'enregistrement s'arrête seul et attend l'envoi.
+    if (sendOnStop.current) void sendVoice(recorded);
+  }, LIMITS.voiceComment);
+
+  async function record() {
+    setVoiceError("");
+    sendOnStop.current = false;
+    setVoiceError((await recorder.start()) ?? "");
+  }
+  function dropVoice() {
+    if (voice) URL.revokeObjectURL(voice.url);
+    setVoice(null);
+    setVoiceError("");
+  }
+  async function sendVoice(spoken: Voice) {
+    setSending(true);
+    setVoiceError("");
+    try {
+      const { path, seconds } = await uploadVoice(me, spoken, "post-media");
+      const result = await addVoiceComment({ post_id: postId, parent_id: parentId ?? null, media_path: path, media_seconds: seconds });
+      if (result.ok) {
+        URL.revokeObjectURL(spoken.url);
+        setVoice(null);
+        void playSound("comment");
+        onDone?.();
+      } else {
+        setVoiceError(result.message ?? "");
+      }
+    } catch (cause) {
+      console.error("Envoi impossible", cause);
+      setVoiceError("L'envoi a échoué. Votre enregistrement est conservé : vérifiez votre connexion et réessayez.");
+    }
+    setSending(false);
+  }
+
   const [state, action] = useActionState(async (previous: ActionState, form: FormData) => {
     const result = await addComment(previous, form).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
     if (result.ok) {
@@ -26,6 +71,47 @@ function CommentForm({ postId, parentId, onDone }: { postId: string; parentId?: 
     return result;
   }, { ok: false });
   const id = `comment-${parentId ?? "new"}`;
+  if (recorder.seconds !== null || voice) {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label={voice ? "Supprimer l'enregistrement" : "Annuler l'enregistrement"}
+            disabled={sending}
+            onClick={voice ? dropVoice : recorder.cancel}
+            className="grid size-11 shrink-0 place-items-center rounded-full text-danger"
+          >
+            <Trash2 className="size-6" strokeWidth={1.6} aria-hidden />
+          </button>
+          {voice ? (
+            <div className="min-w-0 flex-1">
+              <VoicePlayer src={voice.url} seconds={voice.seconds} />
+            </div>
+          ) : (
+            <p role="status" className="flex flex-1 items-center gap-2">
+              <span className="size-3 animate-pulse rounded-full bg-ruby" aria-hidden />
+              <span className="tabular-nums">
+                {clock(recorder.seconds ?? 0)} / {clock(LIMITS.voiceComment)}
+              </span>
+            </p>
+          )}
+          <Button
+            pending={sending}
+            aria-label="Envoyer le commentaire vocal"
+            onClick={() => {
+              if (voice) return void sendVoice(voice);
+              sendOnStop.current = true;
+              recorder.stop();
+            }}
+          >
+            {!sending && <SendHorizontal className="size-5" aria-hidden />}
+          </Button>
+        </div>
+        {voiceError && <Notice>{voiceError}</Notice>}
+      </div>
+    );
+  }
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="post_id" value={postId} />
@@ -47,9 +133,16 @@ function CommentForm({ postId, parentId, onDone }: { postId: string; parentId?: 
           placeholder={parentId ? "Votre réponse" : "Votre commentaire"}
           className="field max-h-48 resize-none field-sizing-content"
         />
-        <SubmitButton disabled={!text.trim()}>Envoyer</SubmitButton>
+        {text.trim() ? (
+          <SubmitButton>Envoyer</SubmitButton>
+        ) : (
+          <Button aria-label="Enregistrer un commentaire vocal" onClick={record}>
+            <Mic className="size-5" aria-hidden />
+          </Button>
+        )}
       </div>
       {!state.ok && state.message && <Notice>{state.message}</Notice>}
+      {voiceError && <Notice>{voiceError}</Notice>}
     </form>
   );
 }
@@ -68,9 +161,15 @@ function CommentItem({ comment, me, postId, postAuthorId }: { comment: Comment }
               {timeAgo(comment.created_at)}
             </time>
           </Link>
-          <p dir="auto" className="whitespace-pre-wrap break-words leading-relaxed">
-            {comment.body}
-          </p>
+          {comment.media_path && comment.media_seconds ? (
+            <div className="max-w-72 pt-1">
+              <VoicePlayer src={postImageUrl(comment.media_path)} seconds={comment.media_seconds} />
+            </div>
+          ) : (
+            <p dir="auto" className="whitespace-pre-wrap break-words leading-relaxed">
+              {comment.body}
+            </p>
+          )}
           {comment.removed_at && <p className="text-sm text-danger">Retiré par la modération. Vous seul le voyez.</p>}
         </div>
         <ItemMenu
@@ -93,7 +192,7 @@ export function Comments({ comments, canComment, from, ...context }: Props) {
         Commentaires
       </h2>
       {canComment ? (
-        <CommentForm postId={context.postId} />
+        <CommentForm me={context.me} postId={context.postId} />
       ) : (
         <p className="rounded-xl border border-line px-4 py-3 text-muted">
           {from === "followers" ? "Seuls les abonnés de l'auteur peuvent commenter." : "L'auteur a fermé les commentaires."}
@@ -111,7 +210,7 @@ export function Comments({ comments, canComment, from, ...context }: Props) {
                   <CommentItem key={reply.id} comment={reply} {...context} />
                 ))}
               {replyTo === root.id ? (
-                <CommentForm postId={context.postId} parentId={root.id} onDone={() => setReplyTo(null)} />
+                <CommentForm me={context.me} postId={context.postId} parentId={root.id} onDone={() => setReplyTo(null)} />
               ) : (
                 canComment && (
                   <button type="button" onClick={() => setReplyTo(root.id)} className="min-h-11 text-sm font-semibold text-accent">

@@ -140,7 +140,7 @@ export async function deleteAccount(_: ActionState, form: FormData): Promise<Act
   const check = await checkPassword(form);
   if (!check.ok) return check;
 
-  for (const bucket of ["profile-images", "post-media", "message-media"]) {
+  for (const bucket of ["profile-images", "post-media", "post-videos", "message-media"]) {
     for (;;) {
       const { data: files, error } = await supabase.storage.from(bucket).list(id, { limit: 100 });
       if (error) return { ok: false, message: friendlyError(error) };

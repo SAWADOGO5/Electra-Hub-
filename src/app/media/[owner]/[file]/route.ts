@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-const TYPES = { webp: "image/webp", jpg: "image/jpeg", webm: "audio/webm", m4a: "audio/mp4" } as const;
+const TYPES = { webp: "image/webp", jpg: "image/jpeg", webm: "audio/webm", m4a: "audio/mp4", mp4: "video/mp4" } as const;
 
 /**
  * Sert une photo de publication, ou une photo ou un message vocal de conversation
@@ -11,8 +11,14 @@ const TYPES = { webp: "image/webp", jpg: "image/jpeg", webm: "audio/webm", m4a: 
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ owner: string; file: string }> }) {
   const { owner, file } = await params;
-  if (!/^[0-9a-f-]{36}$/.test(owner) || !/^[0-9a-f-]{36}\.(webp|jpg|webm|m4a)$/.test(file)) return new Response(null, { status: 404 });
+  if (!/^[0-9a-f-]{36}$/.test(owner) || !/^[0-9a-f-]{36}\.(webp|jpg|webm|m4a|mp4)$/.test(file)) return new Response(null, { status: 404 });
   const supabase = await createClient();
+  if (request.nextUrl.searchParams.has("video")) {
+    // Une vidéo est trop lourde pour passer par notre serveur : le membre autorisé reçoit une adresse valable une heure.
+    const { data } = await supabase.storage.from("post-videos").createSignedUrl(`${owner}/${file}`, 3600);
+    if (!data) return new Response(null, { status: 404 });
+    return new Response(null, { status: 302, headers: { Location: data.signedUrl, "Cache-Control": "private, max-age=3000" } });
+  }
   const { data, error } = await supabase.storage.from(request.nextUrl.searchParams.has("message") ? "message-media" : "post-media").download(`${owner}/${file}`);
   if (error) return new Response(null, { status: 404 });
   // Les iPhone lisent un son par morceaux et refusent un serveur qui ne sait pas le faire.

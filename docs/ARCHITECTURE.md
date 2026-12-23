@@ -47,6 +47,8 @@ Plus tard : service vidéo · service d'appels · modèle d'IA · prestataire de
 | `conversations`, `messages` | Messages privés à deux ; écrits uniquement par des fonctions, relus toutes les 4 secondes quand la conversation est à l'écran. Le navigateur lit directement Supabase (`sync_conversation`) |
 | `groups`, `group_members` | Groupes de 100 membres au plus. Leurs messages sont dans `messages` (`group_id`), relus par `sync_group` |
 | `listings`, `listing_media` | Annonces du Marché, 18 ans et plus. Photos dans « post-media ». Écrites par `save_listing` |
+| `stories`, `story_views` | Stories et qui les a vues. Écrites par `create_story` et `see_story` ; illisibles après `expires_at` |
+| `post_media.video_path` | Réel : une publication dont l'image est l'aperçu d'une vidéo du dossier privé « post-videos » |
 | `market_contacts` | Qui a écrit à quel vendeur depuis une annonce ; ouvre le droit à un avis quand le vendeur répond |
 | `reviews` | Un avis par acheteur et par vendeur, que le vendeur ne peut pas effacer. « Jamais reçu » crée un signalement |
 | `profile_private.phone` | Numéro facultatif, non vérifié, cherché en entier par `find_by_phone` ; 40 recherches par jour |
@@ -96,14 +98,14 @@ Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supa
 | 3 quinquies | Badge de vérification, publications sponsorisées (gratuites, activées par l'administrateur) | Fait |
 | 3 octies | Partage, modification (texte et photos), épinglage, commentaires limités, corbeille, réglages en base, appareils connectés | Fait |
 | 3 septies | Messages privés à deux, parrainage | Fait |
-| 3 sexies | E-mails pour tous, puis stories photo | **À faire ensuite** |
+| 3 sexies | Commentaires vocaux, stories (photo ou texte, 24 h), réels (vidéo d'une minute), images des actualités | **Fait** |
 | 4 | Moments, puis Shorts, puis Studio | Non commencé |
 | 5 | Messagerie, groupes | Fait (sans appels) |
 | 5 bis | Marché et avis | Fait (paiement direct entre membres) |
 | 6 | Espace pro, IA, paiements, appels | Non commencé |
 | 7 | Administration complète, audit de sécurité externe, montée en charge | Non commencé |
 
-Reste de la phase 3 : mentions, hashtags, vidéos dans les publications, recherche de publications, classement personnalisé (le fil est chronologique) et interface en d'autres langues.
+Reste de la phase 3 : mentions, hashtags, vidéos dans les stories, recherche de publications, classement personnalisé (le fil est chronologique) et interface en d'autres langues.
 
 ## 5. Risques
 
@@ -169,7 +171,7 @@ Hors de Vercel : `AI_GATEWAY_API_KEY` ; `AI_GATEWAY_URL` sert aux tests, avec un
 | --- | --- | --- | --- |
 | Essais entre proches | Gratuit, **usage non commercial seulement** | Gratuit : 500 Mo de base, **mise en pause après 1 semaine sans activité** | 0 $ |
 | Lancement | Pro : 20 $ | Pro : 25 $ | environ 45 $, plus le nom de domaine et les e-mails |
-| Avec vidéo | — | — | Dépend des minutes vues : à chiffrer avant la phase 4 |
+| Avec vidéo | — | — | Un réel d'une minute pèse environ 7 Mo, envoyés à chaque lecture. Surveiller le stockage et le trafic dans Supabase |
 
 Sources : [Supabase](https://supabase.com/pricing), [Vercel Hobby](https://vercel.com/docs/plans/hobby),
 [Vercel tarifs](https://vercel.com/pricing).
@@ -183,3 +185,15 @@ Sources : [Supabase](https://supabase.com/pricing), [Vercel Hobby](https://verce
 ## Application Play Store
 
 `/?app=play` pose un cookie lu par `isStoreApp()` : prix et paiement des publicités sont cachés, et refusés par les Server Actions.
+
+## Réels, stories et nettoyage
+
+- La vidéo est coupée à 60 secondes et réduite dans le téléphone (`src/lib/video.ts`, WebCodecs par `mediabunny`), sans position GPS. 25 Mo et 10 vidéos par jour au plus.
+- `/media/…?video` vérifie le droit de voir puis redirige vers une adresse Supabase valable une heure : la vidéo ne passe jamais par Vercel.
+- Chaque nuit, `{purge: true}` vide la corbeille, efface les stories passées et les fichiers sans utilité (`media_cleanup`). **Toute nouvelle table qui utilise « post-media » ou « post-videos » doit y être ajoutée**, sinon ses fichiers seraient effacés.
+
+## Images des actualités
+
+- Après chaque lecture des titres, la fonction « push » reçoit `{images: true}` et cherche dans les fichiers publics de GDELT l'image que le média prévoit pour les partages. Seule son adresse est gardée.
+- `/actualites/image` prépare une petite vignette ; le média ne voit pas les membres.
+- Retirer les images d'un média : `update private.news_media set images = false where domain = '…'`, puis `update public.news set image = null where source = '…'`.

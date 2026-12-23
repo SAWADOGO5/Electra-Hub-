@@ -5,7 +5,7 @@ import { Ads, Verifications } from "@/components/moderation/requests";
 import { PersonRow } from "@/components/profile/person-row";
 import { EmptyState } from "@/components/ui/states";
 import { timeAgo } from "@/lib/locale";
-import { messageMediaUrl, postImageUrl } from "@/lib/media";
+import { messageMediaUrl, postImageUrl, videoUrl } from "@/lib/media";
 import { ACTION_LABELS, KIND_LABELS, REASONS, suspensionEnd, type Reason } from "@/lib/moderation";
 import { getAdminRequests, getModeration } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
@@ -13,6 +13,8 @@ import { requireMember } from "@/lib/session";
 export const metadata = { title: "Modération" };
 
 const isVoice = (path: string) => /\.(webm|m4a)$/.test(path);
+/** Une vidéo a une taille d'image, un message vocal n'en a pas. */
+const isVideo = (m: { path: string; width: number | null }) => /\.(mp4|webm)$/.test(m.path) && Boolean(m.width);
 
 /** Motifs du plus cité au moins cité. */
 function tally(reasons: Reason[]): [Reason, number][] {
@@ -112,14 +114,18 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
                 {item.media.length > 0 && (
                   <details>
                     <summary className="min-h-11 py-2.5 font-semibold text-accent">
-                      {item.media.some((m) => isVoice(m.path))
+                      {item.media.some((m) => isVideo(m))
+                        ? "Voir la vidéo"
+                        : item.media.some((m) => isVoice(m.path))
                         ? "Écouter le message vocal"
                         : `Voir ${item.media.length > 1 ? `les ${item.media.length} photos` : "la photo"}`}
                     </summary>
                     <div className="mt-2 grid gap-2">
                       {item.media.map((m) =>
-                        isVoice(m.path) ? (
-                          <audio key={m.path} src={messageMediaUrl(m.path)} controls preload="none" className="w-full" />
+                        isVideo(m) ? (
+                          <video key={m.path} src={videoUrl(m.path)} controls playsInline preload="none" className="max-h-[70dvh] w-full rounded-xl bg-night" />
+                        ) : isVoice(m.path) ? (
+                          <audio key={m.path} src={item.kind === "message" ? messageMediaUrl(m.path) : postImageUrl(m.path)} controls preload="none" className="w-full" />
                         ) : (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img key={m.path} src={item.kind === "message" ? messageMediaUrl(m.path) : postImageUrl(m.path)} alt={m.alt || "Photo signalée"} width={m.width} height={m.height} loading="lazy" className="h-auto w-full rounded-xl bg-raised" />
@@ -162,7 +168,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
               <li key={entry.id} className="space-y-1 py-3">
                 <p className="font-semibold">
                   {ACTION_LABELS[entry.action]}
-                  {entry.reason && ` : ${REASONS[entry.reason].toLowerCase()}`}
+                  {entry.reason && ` : ${(REASONS[entry.reason] ?? "Autre raison").toLowerCase()}`}
                 </p>
                 <p className="text-sm text-muted">
                   {KIND_LABELS[entry.kind]} de{" "}

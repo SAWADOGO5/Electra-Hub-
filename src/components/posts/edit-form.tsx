@@ -16,6 +16,7 @@ import { usePictures } from "@/lib/use-pictures";
 import { LIMITS } from "@/lib/validation";
 import { AudienceFields } from "./audience-fields";
 import { PhotoField } from "./photo-field";
+import { Photos } from "./photos";
 import { SharedNews, SharedOriginal } from "./shared";
 
 export function EditForm({ post }: { post: Post }) {
@@ -30,8 +31,9 @@ export function EditForm({ post }: { post: Post }) {
   const { pictures, setPictures, pick } = usePictures(LIMITS.images, setError, kept.length);
   // Déjà envoyées : un nouvel essai ne renvoie pas tout.
   const sent = useRef(new Map<File, Awaited<ReturnType<typeof uploadImage>>>());
-  // Un partage montre déjà un contenu : on n'y ajoute pas de photos.
-  const shares = post.is_share || Boolean(post.link_url);
+  // Un partage montre déjà un contenu, et la vidéo d'un réel ne change pas : pas de photos à choisir.
+  const video = Boolean(post.media[0]?.video_path);
+  const shares = post.is_share || Boolean(post.link_url) || video;
   const count = kept.length + pictures.length;
 
   async function save() {
@@ -83,7 +85,8 @@ export function EditForm({ post }: { post: Post }) {
       ) : (
         post.is_share && <SharedOriginal post={post.original} />
       )}
-      {count > 0 && (
+      {video && <Photos media={post.media} author={post.author.display_name} />}
+      {!video && count > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
           {kept.map((photo, i) => (
             <PhotoField
@@ -117,7 +120,11 @@ export function EditForm({ post }: { post: Post }) {
         </>
       )}
       <AudienceFields visibility={visibility} onVisibility={setVisibility} comments={comments} onComments={setComments} />
-      <p className="text-sm text-muted">Si vous changez le texte ou les photos, la mention « Modifiée » s&apos;affiche sous la date. Une photo retirée est effacée.</p>
+      <p className="text-sm text-muted">
+        {video
+          ? "Si vous changez le texte, la mention « Modifiée » s'affiche sous la date. La vidéo ne peut pas être remplacée."
+          : "Si vous changez le texte ou les photos, la mention « Modifiée » s'affiche sous la date. Une photo retirée est effacée."}
+      </p>
       {error && <Notice>{error}</Notice>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={Boolean(step)} disabled={!shares && !count && !body.trim()}>

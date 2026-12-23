@@ -25,20 +25,60 @@ async function rpc(name: string, args: Record<string, unknown>) {
   return response.status === 204 ? null : await response.json();
 }
 
-/** Efface les publications restées 30 jours dans la corbeille : les photos d'abord, puis les lignes. */
+async function removeFiles(bucket: string, paths: string[]) {
+  const response = await fetch(`${Deno.env.get("SUPABASE_URL")}/storage/v1/object/${bucket}`, {
+    method: "DELETE",
+    headers: HEADERS,
+    body: JSON.stringify({ prefixes: paths }),
+  });
+  if (!response.ok) throw new Error(`fichiers : ${response.status}`);
+}
+
+/** Efface les publications restées 30 jours dans la corbeille : les photos d'abord, puis les lignes ; leurs vidéos partent avec cleanUp. */
 async function emptyTrash(secret: string): Promise<number> {
   const due = (await rpc("trash_due", { p_secret: secret })) as { id: string; paths: string[] }[];
   const paths = due.flatMap((p) => p.paths);
-  if (paths.length) {
-    const response = await fetch(`${Deno.env.get("SUPABASE_URL")}/storage/v1/object/post-media`, {
-      method: "DELETE",
-      headers: HEADERS,
-      body: JSON.stringify({ prefixes: paths }),
-    });
-    // En cas d'échec, rien n'est effacé dans la base : nouvel essai le lendemain.
-    if (!response.ok) throw new Error(`photos : ${response.status}`);
-  }
+  // En cas d'échec, rien n'est effacé dans la base : nouvel essai le lendemain.
+  if (paths.length) await removeFiles("post-media", paths);
   return due.length ? await rpc("trash_purge", { p_secret: secret, p_ids: due.map((p) => p.id) }) : 0;
+}
+
+/** Efface les stories passées et les fichiers que plus rien n'utilise. */
+async function cleanUp(secret: string): Promise<number> {
+  const unused = (await rpc("media_cleanup", { p_secret: secret })) as Record<string, string[]>;
+  for (const [bucket, paths] of Object.entries(unused)) await removeFiles(bucket, paths);
+  return Object.values(unused).flat().length;
+}
+
+/**
+ * Cherche l'image des dernières actualités dans les fichiers publics du projet GDELT
+ * (un fichier par minute). Rien sur les membres n'est envoyé.
+ */
+async function findImages(secret: string): Promise<number> {
+  const due = (await rpc("news_images_due", { p_secret: secret })) as { minute: string; urls: string[] }[];
+  let saved = 0;
+  for (const { minute, urls } of due) {
+    const found = new Map(urls.map((url) => [url, ""]));
+    const response = await fetch(`https://storage.googleapis.com/data.gdeltproject.org/gdeltv3/gal/${minute}.gal.json.gz`, { signal: AbortSignal.timeout(8_000) });
+    if (response.ok) {
+      const text = await new Response(response.body!.pipeThrough(new DecompressionStream("gzip"))).text();
+      for (const line of text.split("\n")) {
+        const url = /"url": ?"([^"]+)"/.exec(line)?.[1];
+        if (!url || !found.has(url)) continue;
+        try {
+          found.set(url, String(JSON.parse(line).image ?? ""));
+        } catch {
+          // Ligne abîmée : l'article reste sans image.
+        }
+      }
+    } else {
+      await response.body?.cancel();
+      // Fichier pas encore publié : nouvel essai au prochain passage. Absent : on n'insiste pas.
+      if (response.status !== 404) continue;
+    }
+    saved += await rpc("news_images_save", { p_secret: secret, p_items: [...found].map(([url, image]) => ({ url, image })) });
+  }
+  return saved;
 }
 
 async function send(device: Device, payload: string, keys: { publicKey: string; privateKey: string }): Promise<number> {
@@ -62,8 +102,9 @@ Deno.serve(async (request) => {
   const secret = request.headers.get("x-velora-hook") ?? "";
   if (request.method !== "POST" || !/^[0-9a-f]{64}$/.test(secret)) return new Response("Interdit", { status: 403 });
   try {
-    const { notification = null, welcome = null, message: privateMessage = null, purge = false } = await request.json();
-    if (purge === true) return Response.json({ deleted: await emptyTrash(secret) });
+    const { notification = null, welcome = null, message: privateMessage = null, purge = false, images = false } = await request.json();
+    if (purge === true) return Response.json({ deleted: await emptyTrash(secret), files: await cleanUp(secret) });
+    if (images === true) return Response.json({ images: await findImages(secret) });
     const ask = () => rpc("push_job", { p_secret: secret, p_notification: notification, p_welcome: welcome, p_message: privateMessage });
     let job = await ask();
     if (!job.public_key) {

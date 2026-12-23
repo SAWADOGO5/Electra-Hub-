@@ -16,7 +16,7 @@ const FORMATS = [
  * Enregistre la voix. Le micro n'est ouvert qu'entre « start » et « stop » ou
  * « cancel », et il est toujours relâché si l'on quitte la page.
  */
-export function useRecorder(onVoice: (voice: Voice) => void) {
+export function useRecorder(onVoice: (voice: Voice) => void, max: number = LIMITS.voice) {
   const [seconds, setSeconds] = useState<number | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const keep = useRef(false);
@@ -60,13 +60,13 @@ export function useRecorder(onVoice: (voice: Voice) => void) {
     const timer = setInterval(() => {
       setSeconds(Math.floor(elapsed()));
       // Au maximum, l'enregistrement s'arrête et attend l'envoi.
-      if (elapsed() >= LIMITS.voice && active.state === "recording") active.stop();
+      if (elapsed() >= max && active.state === "recording") active.stop();
     }, 250);
     // Vrai par défaut : une coupure (appel téléphonique, casque retiré) ne perd rien.
     keep.current = true;
     active.ondataavailable = (event) => event.data.size && parts.push(event.data);
     active.onstop = () => {
-      const length = Math.min(LIMITS.voice, Math.max(1, Math.round(elapsed())));
+      const length = Math.min(max, Math.max(1, Math.round(elapsed())));
       clearInterval(timer);
       release();
       recorder.current = null;
@@ -87,9 +87,9 @@ export function useRecorder(onVoice: (voice: Voice) => void) {
   return { seconds, start, stop: () => finish(true), cancel: () => finish(false) };
 }
 
-export async function uploadVoice(userId: string, { blob, seconds }: Voice) {
+export async function uploadVoice(userId: string, { blob, seconds }: Voice, bucket: "message-media" | "post-media" = "message-media") {
   const path = `${userId}/${crypto.randomUUID()}.${FORMATS.find((f) => f.type === blob.type)!.extension}`;
-  const { error } = await createClient().storage.from("message-media").upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
+  const { error } = await createClient().storage.from(bucket).upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
   if (error) throw error;
   return { path, seconds };
 }

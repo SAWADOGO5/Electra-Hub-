@@ -66,4 +66,17 @@ describe("actualités", () => {
     }
     expect((await visitor().from("news").select("url")).error?.code).toBe("42501");
   });
+  it("l'image se lit, mais les fonctions qui la cherchent sont fermées", async () => {
+    const args = { p_secret: "0".repeat(64) };
+    for (const [name, more] of [["news_images_due", {}], ["news_images_save", { p_items: [] }]] as const) {
+      expect((await awa.db.rpc(name, { ...args, ...more })).error?.code).toBe("42501");
+      expect((await admin.rpc(name, { ...args, ...more })).error?.message).toBe("forbidden");
+    }
+    const url = `https://www.footmercato.net/article/${id()}`;
+    await read(`Un titre avec une image ${id()}`, url);
+    for (const image of ["http://exemple.com/a.jpg", "https://127.0.0.1/a.jpg", "https://localhost/a.jpg", "javascript:alert(1)"])
+      expect((await admin.from("news").update({ image }).eq("url", url)).error?.code, image).toBe("23514");
+    expect((await admin.from("news").update({ image: "https://exemple.com/a.jpg" }).eq("url", url)).error).toBeNull();
+    expect((await awa.db.from("news").select("image").eq("url", url).single()).data).toEqual({ image: "https://exemple.com/a.jpg" });
+  });
 });

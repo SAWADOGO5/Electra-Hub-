@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, Bookmark, Gift, LifeBuoy, Megaphone, MessageCircle, Newspaper, Phone, Search, Settings, ShieldCheck, SquarePen, Store, UserRoundPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Bell, Bookmark, CirclePlus, Clapperboard, Gift, LifeBuoy, Megaphone, MessageCircle, Newspaper, Phone, Search, Settings, ShieldCheck, SquarePen, Store, UserRoundPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { SignOutForm } from "@/components/notifications/push";
 import { LegalLinks } from "@/components/legal/legal";
@@ -24,6 +24,8 @@ export default async function MenuPage() {
   // Uniquement des fonctions qui marchent : ajouter une carte quand la page existe.
   const cards: Card[] = [
     { href: "/marche", label: "Marché", Icon: Store, gem: "gold" },
+    { href: "/reels", label: "Réels", Icon: Clapperboard, gem: "sapphire" },
+    { href: "/story/nouvelle", label: "Créer une story", Icon: CirclePlus, gem: "amethyst" },
     { href: "/fil?vue=actualites", label: "Actualités", Icon: Newspaper, gem: "ruby" },
     { href: "/messages", label: "Messages", Icon: MessageCircle, gem: "emerald", count: messages },
     { href: "/groupes/nouveau", label: "Nouveau groupe", Icon: UsersRound, gem: "sapphire" },
@@ -92,7 +94,7 @@ export default async function MenuPage() {
 
       <section className="space-y-1 px-1 text-sm text-muted">
         <h2 className="text-text">En préparation</h2>
-        <p>Stories, appels, vidéos et paiement automatique. Ces fonctions ne sont pas encore ouvertes.</p>
+        <p>Appels et paiement automatique. Ces fonctions ne sont pas encore ouvertes.</p>
       </section>
 
       <SignOutForm>

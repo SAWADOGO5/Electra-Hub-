@@ -3,11 +3,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { News, NewsPreview } from "@/components/news/news";
 import { PostList } from "@/components/posts/post-list";
+import { ReelStrip } from "@/components/reels/reel-strip";
+import { StoryBar } from "@/components/stories/story-bar";
 import { Avatar } from "@/components/profile/avatar";
 import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/states";
 import { isTopic } from "@/lib/news";
-import { getPosts, getSponsored } from "@/lib/queries";
+import { getPosts, getSponsored, getStoryBar } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 export const metadata = { title: "Accueil" };
@@ -18,7 +20,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   const following = vue === "abonnements";
   const news = vue === "actualites";
   const source = { kind: following ? "following" : "discover" } as const;
-  const [first, sponsored] = news ? [null, null] : await Promise.all([getPosts(source), getSponsored()]);
+  const [first, sponsored, stories] = news ? [null, null, null] : await Promise.all([getPosts(source), getSponsored(), getStoryBar()]);
   const tabs = [
     { href: "/fil", label: "Découvrir", active: !following && !news },
     { href: "/fil?vue=abonnements", label: "Abonnements", active: following },
@@ -36,6 +38,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
           <ImagePlus className="size-6" strokeWidth={1.6} aria-hidden />
         </Link>
       </div>
+      {stories && <StoryBar me={me} authors={stories} />}
       <nav aria-label="Choix du fil" className="flex gap-6 px-1">
         {tabs.map((tab) => (
           <Link
@@ -51,6 +54,11 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
       {!following && !news && (
         <Suspense fallback={null}>
           <NewsPreview />
+        </Suspense>
+      )}
+      {!following && !news && (
+        <Suspense fallback={null}>
+          <ReelStrip me={me.id} />
         </Suspense>
       )}
       {!first ? (

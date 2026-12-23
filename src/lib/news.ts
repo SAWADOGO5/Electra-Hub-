@@ -6,12 +6,12 @@ export const TOPICS = { football: "Football", sport: "Sport", afrique: "Afrique"
 export type Topic = keyof typeof TOPICS;
 export const isTopic = (value: unknown): value is Topic => typeof value === "string" && Object.hasOwn(TOPICS, value);
 
-export type Article = { url: string; title: string; source: string; published_at: string };
+export type Article = { url: string; title: string; source: string; published_at: string; image: string | null };
 
 /** Les vrais titres relevés par la base chez les médias. Jamais d'actualité inventée. */
 export async function getNews(topic: Topic, limit = 30): Promise<Article[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("news").select("url,title,source,published_at").eq("topic", topic).order("published_at", { ascending: false }).limit(limit);
+  const { data, error } = await supabase.from("news").select("url,title,source,published_at,image").eq("topic", topic).order("published_at", { ascending: false }).limit(limit);
   if (error) {
     // Les actualités sont un plus : leur panne ne doit pas bloquer le fil.
     console.error("Actualités indisponibles", error.code);
@@ -22,6 +22,6 @@ export async function getNews(topic: Topic, limit = 30): Promise<Article[]> {
 
 export async function getArticle(url: string): Promise<Article | null> {
   const supabase = await createClient();
-  const { data } = await supabase.from("news").select("url,title,source,published_at").eq("url", url).maybeSingle();
+  const { data } = await supabase.from("news").select("url,title,source,published_at,image").eq("url", url).maybeSingle();
   return data;
 }

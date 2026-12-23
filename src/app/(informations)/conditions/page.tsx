@@ -54,7 +54,7 @@ export default function TermsPage() {
       </LegalSection>
       <LegalSection title="Actualités">
         <p>
-          Les titres de l&apos;onglet « Actualités » viennent de médias et sont choisis automatiquement. VELORA ne les écrit pas et ne les vérifie pas.
+          Les titres et les images de l&apos;onglet « Actualités » viennent de médias et sont choisis automatiquement. L&apos;image reste la propriété du média et renvoie vers son article ; un média peut nous en demander le retrait. VELORA ne les écrit pas et ne les vérifie pas.
           Chaque article s&apos;ouvre sur le site du média, qui a ses propres règles. Un média peut nous demander de ne plus afficher ses titres.
         </p>
       </LegalSection>

@@ -32,7 +32,7 @@ const policy = (nonce: string) =>
     "worker-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' blob: data: ${SUPABASE_URL}`,
-    "media-src 'self' blob:",
+    `media-src 'self' blob: ${SUPABASE_URL}`,
     "font-src 'self'",
     `connect-src 'self' ${SUPABASE_URL}${dev ? " ws:" : ""}`,
     `frame-src ${CAPTCHA}`,

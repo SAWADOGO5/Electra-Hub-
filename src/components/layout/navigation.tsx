@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Bookmark, Gift, House, LayoutGrid, LifeBuoy, MessageCircle, Plus, Search, Settings, ShieldCheck, Store, UserRound, UserRoundPlus } from "lucide-react";
+import { Bell, Bookmark, Clapperboard, Gift, House, LayoutGrid, LifeBuoy, MessageCircle, Plus, Search, Settings, ShieldCheck, Store, UserRound, UserRoundPlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -91,6 +91,7 @@ export function Navigation({ username, reports, ...counts }: Props) {
   ];
   // Sur téléphone, ces pages s'ouvrent depuis l'en-tête ou le menu.
   const secondary = [
+    { href: "/reels", label: "Réels", Icon: Clapperboard },
     { href: "/marche", label: "Marché", Icon: Store },
     { href: "/recherche", label: "Recherche", Icon: Search },
     { href: "/demandes", label: requests ? `Demandes (${requests})` : "Demandes", Icon: UserRoundPlus },

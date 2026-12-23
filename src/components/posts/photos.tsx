@@ -5,11 +5,13 @@ import { useState } from "react";
 import { useDataSaver } from "@/components/settings-context";
 import { postImageUrl } from "@/lib/media";
 import type { Media } from "@/lib/types";
+import { PostVideo } from "./post-video";
 
 export function Photos({ media, author }: { media: Media[]; author: string }) {
   const saver = useDataSaver();
   const [shown, setShown] = useState(false);
   if (!media.length) return null;
+  if (media[0]?.video_path) return <PostVideo media={media[0]} author={author} />;
   if (saver && !shown) {
     return (
       <button type="button" onClick={() => setShown(true)} className="flex min-h-20 w-full items-center justify-center gap-3 border-y border-line bg-raised px-4 font-semibold text-accent">

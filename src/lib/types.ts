@@ -1,4 +1,5 @@
 import type { Display } from "@/lib/display";
+import type { Gem } from "@/components/ui/gems";
 import type { LogAction, Reason, TargetKind } from "@/lib/moderation";
 import type { Condition, Currency, MarketCategory } from "@/lib/market";
 import type { AdStatus, Category, Operator, PaymentStatus } from "@/lib/promotion";
@@ -45,7 +46,16 @@ export type Account = Profile & { role: "moderator" | "admin" | null; suspension
 /** Le strict nécessaire pour afficher un membre dans une liste. */
 export type Person = Pick<Profile, "id" | "username" | "display_name" | "avatar_path" | "is_verified">;
 
-export type Media = { path: string; width: number; height: number; alt: string; position: number };
+export type Media = {
+  /** Photo ; pour un réel, l'image d'aperçu de la vidéo. */
+  path: string;
+  width: number;
+  height: number;
+  alt: string;
+  position: number;
+  video_path: string | null;
+  video_seconds: number | null;
+};
 
 export type Post = {
   id: string;
@@ -126,7 +136,7 @@ export type Notification = {
   /** Vide quand la notification vient de VELORA. */
   actor: Person | null;
   post: { body: string } | null;
-  comment: { body: string } | null;
+  comment: { body: string; media_seconds: number | null } | null;
 };
 
 export type Comment = {
@@ -134,10 +144,26 @@ export type Comment = {
   parent_id: string | null;
   body: string;
   created_at: string;
+  /** Commentaire vocal ; le texte est alors vide. */
+  media_path: string | null;
+  media_seconds: number | null;
   /** Retiré par la modération : seul l'auteur le voit encore. */
   removed_at: string | null;
   author: Person;
 };
+
+/** Une photo, ou un texte sur un fond coloré. Disparaît après 24 heures. */
+export type Story = {
+  id: string;
+  body: string;
+  color: Gem | null;
+  visibility: Visibility;
+  media_path: string | null;
+  created_at: string;
+  removed_at: string | null;
+  seen: boolean;
+};
+export type StoryAuthor = Person & { unseen: boolean };
 
 export type Moderation = {
   queue: {
@@ -147,7 +173,7 @@ export type Moderation = {
     first_at: string;
     removed: boolean;
     body: string;
-    media: Omit<Media, "position">[];
+    media: Pick<Media, "path" | "width" | "height" | "alt">[];
     author: Person;
     author_suspended: boolean;
     author_removed: number;
@@ -189,7 +215,7 @@ export type MyAd = Ad & { note: string; post: { body: string } | null; payments:
 export type AdminRequests = {
   verifications: { id: string; category: Category; evidence: string; created_at: string; member_since: string; person: Person }[];
   verified: Person[];
-  ads: (Ad & { person: Person; body: string; allowed: boolean; payment: { id: string; operator: Operator; reference: string; created_at: string } | null; media: Omit<Media, "position">[] })[];
+  ads: (Ad & { person: Person; body: string; allowed: boolean; payment: { id: string; operator: Operator; reference: string; created_at: string } | null; media: Pick<Media, "path" | "width" | "height" | "alt">[] })[];
 };
 
 /** Annonce dans un groupe ; l'auteur est la personne concernée. */
@@ -267,7 +293,7 @@ export type Listing = {
   pending: boolean;
   created_at: string;
   seller: Person;
-  media: Omit<Media, "alt">[];
+  media: Pick<Media, "path" | "width" | "height" | "position">[];
 };
 export type SellerSummary = { since: string; listings: number; reviews: number; average: number | null; not_received: number };
 export type Review = {

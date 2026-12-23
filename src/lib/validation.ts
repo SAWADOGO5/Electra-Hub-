@@ -3,7 +3,7 @@ import { REASONS, type Reason } from "@/lib/moderation";
 import { COUNTRY_CODES, LANGUAGES } from "@/lib/locale";
 import { CONDITIONS, CURRENCIES, MARKET_CATEGORIES, type Condition, type Currency, type MarketCategory } from "@/lib/market";
 
-export const LIMITS = { post: 5000, comment: 2000, message: 2000, voice: 180, bio: 300, name: 60, images: 4, title: 80, listing: 2000, contact: 500, review: 1000, password: 10 } as const;
+export const LIMITS = { post: 5000, comment: 2000, message: 2000, voice: 180, voiceComment: 60, reel: 60, reelBytes: 25 * 1024 * 1024, story: 300, bio: 300, name: 60, images: 4, title: 80, listing: 2000, contact: 500, review: 1000, password: 10 } as const;
 
 /** Nombre de messages chargés à la fois dans une conversation. */
 export const MESSAGES_PAGE = 40;
@@ -81,6 +81,18 @@ export const postSchema = z
     media: postMediaSchema,
   })
   .refine((p) => p.body || p.media.length || p.shared || p.link, "Écrivez quelque chose ou ajoutez une photo.");
+export const reelSchema = z.object({
+  body: z.string().trim().max(LIMITS.post, "5 000 caractères maximum."),
+  visibility: visibilitySchema,
+  comments: commentsFromSchema,
+  video: z.object({
+    path: z.string().max(200),
+    width: z.int().min(1).max(10000),
+    height: z.int().min(1).max(10000),
+    video: z.string().max(200),
+    seconds: z.int().min(1).max(LIMITS.reel),
+  }),
+});
 export const editSchema = z.object({
   id: z.uuid(),
   body: z.string().trim().max(LIMITS.post, "5 000 caractères maximum."),
@@ -89,6 +101,20 @@ export const editSchema = z.object({
   /** Liste complète des photos ; « null » : elles ne changent pas. */
   media: postMediaSchema.nullable(),
 });
+export const voiceCommentSchema = z.object({
+  post_id: z.uuid(),
+  parent_id: z.uuid().nullable(),
+  media_path: z.string().max(200),
+  media_seconds: z.int().min(1).max(LIMITS.voiceComment),
+});
+export const storySchema = z
+  .object({
+    body: z.string().trim().max(LIMITS.story, "300 caractères maximum."),
+    visibility: z.enum(["public", "followers"]),
+    color: z.enum(["gold", "emerald", "sapphire", "ruby", "amethyst", "amber", "turquoise"]),
+    media: z.object({ path: z.string().max(200), width: z.int().min(1).max(10000), height: z.int().min(1).max(10000) }).nullable(),
+  })
+  .refine((s) => s.body || s.media, "Écrivez quelque chose ou choisissez une photo.");
 /** Réglages modifiables depuis Paramètres : une clé inconnue est refusée. */
 export const settingsSchema = z
   .strictObject({
@@ -184,7 +210,7 @@ export const invitationSchema = z.string().regex(/^[0-9a-f]{10}$/);
 export const reactionSchema = z.enum(["like", "love", "care", "fire", "bravo", "party", "laugh", "wow", "thanks", "support", "sad", "angry"]);
 const reasonSchema = z.enum(Object.keys(REASONS) as [Reason, ...Reason[]]);
 export const reportSchema = z.object({
-  target: z.enum(["post_id", "comment_id", "profile_id", "message_id", "listing_id", "review_id"]),
+  target: z.enum(["post_id", "comment_id", "profile_id", "message_id", "listing_id", "review_id", "story_id"]),
   id: z.uuid(),
   reason: reasonSchema,
 });

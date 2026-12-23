@@ -3,7 +3,6 @@
 import { Lock, Megaphone, Pin, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { savePost } from "@/actions/posts";
 import { Avatar, PersonName } from "@/components/profile/avatar";
 import { timeAgo } from "@/lib/locale";
 import type { Post } from "@/lib/types";
@@ -12,6 +11,7 @@ import { PostOptions } from "./post-options";
 import { ReactionBar } from "./reaction-bar";
 import { SharedNews, SharedOriginal } from "./shared";
 import { TrashActions } from "./trash";
+import { useSaved } from "./use-saved";
 
 const LONG = 600;
 
@@ -27,22 +27,10 @@ type Props = {
 
 export function PostCard({ post, me, full = false, sponsored = false, showPin = false, onDeleted }: Props) {
   const [expanded, setExpanded] = useState(full);
-  const [saved, setSaved] = useState(post.is_saved);
-  const [error, setError] = useState("");
+  const { saved, toggleSaved, error } = useSaved(post);
   const { author } = post;
   const mine = author.id === me;
   const cut = !expanded && post.body.length > LONG;
-
-  // Affichage immédiat, puis retour en arrière si le serveur refuse.
-  async function toggleSaved() {
-    setError("");
-    setSaved(!saved);
-    const result = await savePost(post.id, !saved).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
-    if (!result.ok) {
-      setSaved(saved);
-      setError(result.message ?? "");
-    }
-  }
 
   return (
     <article className="sheet animate-rise overflow-hidden">

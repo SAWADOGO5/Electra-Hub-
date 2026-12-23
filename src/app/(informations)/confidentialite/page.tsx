@@ -18,7 +18,7 @@ export default function PrivacyPage() {
             <strong>Pour votre profil :</strong> nom, nom d&apos;utilisateur, pays, langue, présentation et photos.
           </li>
           <li>
-            <strong>Votre activité :</strong> publications, commentaires, réactions, abonnements,
+            <strong>Votre activité :</strong> publications, réels, stories, commentaires écrits et vocaux, réactions, abonnements,
             enregistrements, partages, notifications, messages privés, blocages, signalements et invitations.
           </li>
           <li>
@@ -32,7 +32,7 @@ export default function PrivacyPage() {
         </ul>
         <p>
           Vos photos sont réduites dans votre téléphone avant l&apos;envoi, ce qui efface les informations cachées qu&apos;elles contiennent, dont
-          le lieu de prise de vue.
+          le lieu de prise de vue. Vos vidéos sont aussi préparées dans votre téléphone, et ces informations cachées sont retirées.
         </p>
       </LegalSection>
       <LegalSection title="Qui peut voir quoi">
@@ -51,6 +51,12 @@ export default function PrivacyPage() {
           <li>
             Une publication placée dans la corbeille n&apos;est visible que par vous. Elle est effacée avec ses photos après 30 jours, ou tout de suite si vous le demandez.
           </li>
+          <li>
+            Une story est visible 24 heures par les personnes que vous choisissez, puis effacée avec sa photo la nuit suivante. Si elle est
+            signalée, elle est gardée, cachée, jusqu&apos;à la décision de l&apos;équipe.
+          </li>
+          <li>Quand vous regardez la story d&apos;un membre, il voit votre nom dans la liste des personnes qui l&apos;ont vue.</li>
+          <li>Un commentaire vocal s&apos;écoute par les personnes qui peuvent voir la publication. Le micro s&apos;ouvre seulement quand vous touchez son bouton.</li>
           <li>Vous seul voyez la liste des appareils où votre compte est ouvert : navigateur, système et dernière activité.</li>
           <li>Votre photo de profil et votre couverture peuvent être ouvertes par toute personne qui possède leur adresse exacte.</li>
           <li>Vous seul voyez vos enregistrements et vos notifications.</li>
@@ -179,7 +185,7 @@ export default function PrivacyPage() {
           Exception : la trace d&apos;un paiement (montant, opérateur, numéro de transaction, date) est gardée pour la comptabilité, sans votre
           nom.
         </p>
-        <p>Une photo déjà vue ou un message vocal déjà écouté peut rester jusqu&apos;à sept jours dans la mémoire du téléphone de la personne qui l&apos;a reçu.</p>
+        <p>Une photo ou une vidéo déjà vue, ou un message vocal déjà écouté peut rester jusqu&apos;à sept jours dans la mémoire du téléphone de la personne qui l&apos;a reçu.</p>
       </LegalSection>
       <LegalSection title="Vos droits">
         <p>Tout se trouve dans Paramètres :</p>

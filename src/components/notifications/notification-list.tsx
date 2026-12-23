@@ -51,7 +51,7 @@ export function NotificationList({ items }: { items: Notification[] }) {
     <ul className="divide-y divide-line">
       {items.map((n) => {
         const isNew = fresh.has(n.id) || !n.read_at;
-        const excerpt = n.comment?.body ?? n.post?.body;
+        const excerpt = n.comment?.media_seconds ? "Commentaire vocal" : (n.comment?.body ?? n.post?.body);
         return (
           <li key={n.id}>
             <Link href={target(n)} className={`flex gap-3 px-4 py-3 ${isNew ? "bg-raised" : ""}`}>

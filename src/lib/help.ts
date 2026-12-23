@@ -48,6 +48,26 @@ export const HELP: HelpEntry[] = [
       "Touchez « Publier » en bas de l'écran. Écrivez votre texte, ajoutez jusqu'à quatre photos si vous voulez, choisissez qui peut voir (tout le monde, abonnés uniquement, ou vous uniquement), puis touchez « Publier ».",
   },
   {
+    question: "Comment publier une vidéo (réel) ?",
+    words: "reel reels videos film filmer clip court",
+    link: { href: "/reels/nouveau", label: "Créer un réel" },
+    answer:
+      "Touchez « Publier », puis « Vidéo ». Touchez « Choisir une vidéo » : VELORA l'allège dans votre téléphone, gardez la page ouverte. Ajoutez une description si vous voulez, choisissez qui peut voir, puis touchez « Publier le réel ». Une vidéo dure une minute au maximum : si elle est plus longue, seule la première minute est gardée. Vous pouvez envoyer 10 vidéos par jour. Pour regarder les réels, ouvrez Menu, puis « Réels », et faites glisser vers le haut.",
+  },
+  {
+    question: "Comment ajouter une story ?",
+    words: "storie stories statut 24 heures",
+    link: { href: "/story/nouvelle", label: "Créer une story" },
+    answer:
+      "Sur l'accueil, touchez « Créer une story ». Écrivez un texte sur un fond coloré, ou touchez « Choisir une photo ». Choisissez qui peut voir, puis touchez « Publier la story ». Elle disparaît après 24 heures. Ouvrez votre story et touchez « Qui a vu ? » pour connaître les personnes qui l'ont regardée, ou la corbeille pour la supprimer. Les vidéos ne sont pas encore possibles dans les stories.",
+  },
+  {
+    question: "Comment laisser un commentaire vocal ?",
+    words: "commenter voix micro parler audio",
+    answer:
+      "Touchez l'icône de commentaire sous une publication, puis le bouton avec un micro. Autorisez le micro si le téléphone le demande. Parlez, une minute au maximum, puis touchez la flèche pour envoyer, ou la corbeille pour annuler. Pour supprimer un commentaire envoyé, touchez les trois points à côté.",
+  },
+  {
     question: "Comment envoyer un message privé ?",
     words: "appel appeler video",
     link: { href: "/messages", label: "Ouvrir Messages" },

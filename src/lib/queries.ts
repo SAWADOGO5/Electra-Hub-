@@ -2,11 +2,11 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { groupCodeSchema, MESSAGES_PAGE } from "@/lib/validation";
 import type { Category } from "@/lib/promotion";
-import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary } from "@/lib/types";
+import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary, Story, StoryAuthor } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
-const SHARED = `id,body,created_at,link_url,link_title,link_source,author:profiles!posts_author_id_fkey(${PERSON}),media:post_media(path,width,height,alt,position)`;
+const SHARED = `id,body,created_at,link_url,link_title,link_source,author:profiles!posts_author_id_fkey(${PERSON}),media:post_media(path,width,height,alt,position,video_path,video_seconds)`;
 const POST = `${SHARED},visibility,reactions_count,comments_count,shares_count,removed_at,edited_at,pinned_at,trashed_at,comments_from,can_comment,is_share,original(${SHARED}),my_reaction,reaction_counts,is_saved`;
 
 const inOrder = (media: Media[]) => [...media].sort((a, b) => a.position - b.position);
@@ -16,7 +16,7 @@ const toPost = (row: Post): Post => ({
   original: row.original?.author ? { ...row.original, media: inOrder(row.original.media) } : null,
 });
 
-export type FeedSource = { kind: "discover" } | { kind: "following" } | { kind: "saved" } | { kind: "trash" } | { kind: "author"; authorId: string };
+export type FeedSource = { kind: "discover" } | { kind: "following" } | { kind: "reels" } | { kind: "saved" } | { kind: "trash" } | { kind: "author"; authorId: string };
 export type Page<T> = { items: T[]; next: Cursor | null };
 
 function toPage(rows: Post[]): Page<Post> {
@@ -94,13 +94,47 @@ export async function getComments(postId: string): Promise<Comment[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("comments")
-    .select(`id,parent_id,body,created_at,removed_at,author:profiles!comments_author_id_fkey(${PERSON})`)
+    .select(`id,parent_id,body,media_path,media_seconds,created_at,removed_at,author:profiles!comments_author_id_fkey(${PERSON})`)
     .eq("post_id", postId)
     .order("created_at")
     .order("id")
     .limit(COMMENTS_MAX);
   if (error) throw new Error("Commentaires indisponibles");
   return (data as unknown as Comment[]).filter((c) => c.author);
+}
+
+/** Une panne ici ne doit jamais bloquer le fil. */
+export async function getStoryBar(): Promise<StoryAuthor[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("story_bar");
+  if (error) console.error("Stories indisponibles", error.code);
+  return (data as StoryAuthor[] | null) ?? [];
+}
+
+/** Stories visibles d'un membre, de la plus ancienne à la plus récente. */
+export async function getStories(authorId: string, me: string): Promise<Story[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("stories")
+    .select("id,body,color,visibility,media_path,created_at,removed_at,story_views(viewer_id)")
+    .eq("author_id", authorId)
+    .eq("story_views.viewer_id", me)
+    .order("created_at");
+  if (error) throw new Error("Stories indisponibles");
+  return (data as unknown as (Story & { story_views: unknown[] })[]).map(({ story_views, ...story }) => ({ ...story, seen: story_views.length > 0 }));
+}
+
+/** Qui a vu cette story ; la base ne répond qu'à son auteur. */
+export async function getStoryViewers(storyId: string): Promise<Person[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("story_views")
+    .select(`person:profiles!story_views_viewer_id_fkey(${PERSON})`)
+    .eq("story_id", storyId)
+    .order("seen_at", { ascending: false })
+    .limit(200);
+  if (error) throw new Error("Vues indisponibles");
+  return (data as unknown as { person: Person | null }[]).flatMap((r) => (r.person ? [r.person] : []));
 }
 
 export async function searchPeople(query: string): Promise<Person[]> {
@@ -177,7 +211,7 @@ export async function getNotifications(me: string): Promise<Notification[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("notifications")
-    .select(`id,type,created_at,read_at,post_id,actor_id,actor:profiles!notifications_actor_id_fkey(${PERSON}),post:posts(body),comment:comments(body)`)
+    .select(`id,type,created_at,read_at,post_id,actor_id,actor:profiles!notifications_actor_id_fkey(${PERSON}),post:posts(body),comment:comments(body,media_seconds)`)
     .eq("user_id", me)
     .order("created_at", { ascending: false })
     .order("id")

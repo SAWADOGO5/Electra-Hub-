@@ -1,10 +1,12 @@
 "use client";
 
-import { ImagePlus } from "lucide-react";
+import { Clapperboard, ImagePlus } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { createPost } from "@/actions/posts";
 import { Button } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button-class";
 import { Notice } from "@/components/ui/field";
 import { showToast } from "@/components/ui/toast";
 import { playSound } from "@/lib/sounds";
@@ -121,6 +123,12 @@ export function Composer({ me, defaults, shared = null }: Props) {
             <ImagePlus className="size-5" aria-hidden />
             Photo
           </Button>
+          {empty && (
+            <Link href="/reels/nouveau" className={buttonClass("line", "ml-2")}>
+              <Clapperboard className="size-5" aria-hidden />
+              Vidéo
+            </Link>
+          )}
         </>
       )}
       <AudienceFields visibility={visibility} onVisibility={setVisibility} comments={comments} onComments={setComments} />
