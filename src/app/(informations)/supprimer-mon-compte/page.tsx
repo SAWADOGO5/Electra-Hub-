@@ -12,8 +12,8 @@ export default function DeleteAccountPage() {
       <LegalSection title="Le faire vous-même">
         <ol className="list-decimal space-y-2 pl-5">
           <li>Connectez-vous et ouvrez Paramètres avec le bouton ci-dessous.</li>
-          <li>Pour garder une copie, touchez d&apos;abord « Télécharger mes données ».</li>
-          <li>Tout en bas, touchez « Supprimer mon compte ».</li>
+          <li>Pour garder une copie, touchez d&apos;abord « Compte et sécurité », puis « Télécharger mes données ».</li>
+          <li>Tout en bas de Paramètres, touchez « Supprimer mon compte », deux fois.</li>
           <li>Écrivez votre mot de passe, puis touchez « Supprimer définitivement ».</li>
         </ol>
         <Link href="/parametres" className={buttonClass("line")}>

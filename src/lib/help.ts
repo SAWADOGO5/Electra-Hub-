@@ -95,9 +95,9 @@ export const HELP: HelpEntry[] = [
   },
   {
     question: "Comment ne plus recevoir de messages d'inconnus ?",
-    link: { href: "/parametres", label: "Ouvrir Paramètres" },
+    link: { href: "/parametres/confidentialite", label: "Ouvrir Paramètres" },
     answer:
-      "Ouvrez Menu, puis Paramètres, et désactivez « Demandes de message ». Seules les personnes que vous suivez pourront alors commencer une conversation. Pour arrêter une personne précise, ouvrez son profil et touchez « Bloquer ».",
+      "Ouvrez Menu, Paramètres, puis « Confidentialité », et désactivez « Demandes de message ». Seules les personnes que vous suivez pourront alors commencer une conversation. Pour arrêter une personne précise, ouvrez son profil et touchez « Bloquer ».",
   },
   {
     question: "Qu'est-ce que je gagne en invitant des amis ?",
@@ -106,21 +106,56 @@ export const HELP: HelpEntry[] = [
       "Ouvrez Menu, puis « Inviter des amis », et envoyez votre lien. Quand un ami s'inscrit avec ce lien et publie pour la première fois, vous gagnez 1 jour de publicité. Pour l'utiliser, touchez « Sponsoriser » sous votre publication et cochez « Utiliser mes jours offerts ». Ces jours ne sont pas de l'argent et ne se retirent pas. Maximum : 30 invitations récompensées en 30 jours.",
   },
   {
-    question: "Comment supprimer une publication ?",
+    question: "Comment modifier une publication ?",
+    words: "corriger changer texte epingler",
     answer:
-      "Touchez les trois points sur votre publication, puis « Supprimer ». C'est définitif. Une publication ne peut pas encore être modifiée : il faut la supprimer et la refaire.",
+      "Touchez les trois points sur votre publication, puis « Modifier la publication ». Vous pouvez changer le texte, qui la voit et qui la commente ; les photos restent les mêmes. La mention « Modifiée » s'affiche si le texte change. Le texte d'une publication sponsorisée ne peut pas changer pendant sa publicité. Dans le même menu, « Épingler sur mon profil » la place en haut de votre profil.",
+  },
+  {
+    question: "Comment supprimer une publication, ou la récupérer ?",
+    words: "corbeille effacer restaurer",
+    link: { href: "/corbeille", label: "Ouvrir la corbeille" },
+    answer:
+      "Touchez les trois points sur votre publication, puis « Mettre à la corbeille ». Plus personne ne la voit, sauf vous. Pendant 30 jours, vous pouvez la restaurer depuis la corbeille, dans Paramètres. Ensuite elle s'efface définitivement. « Supprimer définitivement » l'efface tout de suite.",
+  },
+  {
+    question: "Comment partager une publication ou une actualité ?",
+    words: "repartager envoyer whatsapp lien",
+    answer:
+      "Touchez « Partager » sous la publication. « Partager dans mon fil » la publie chez vous, avec votre avis si vous voulez, et montre toujours l'auteur. Vous pouvez aussi l'envoyer par WhatsApp ou copier le lien : il s'ouvre pour les personnes qui ont un compte VELORA. Seules les publications visibles par tout le monde se partagent dans le fil. Sous chaque titre des Actualités, « Partager » fait la même chose.",
+  },
+  {
+    question: "Comment choisir qui peut commenter ?",
+    words: "fermer bloquer commentaires",
+    link: { href: "/parametres/publications", label: "Choix par défaut" },
+    answer:
+      "Touchez les trois points sur votre publication, puis « Qui peut commenter ? » : tout le monde, mes abonnés ou personne. Vous pouvez toujours commenter vous-même. Le choix de départ de vos prochaines publications se règle dans Paramètres, « Publications ».",
+  },
+  {
+    question: "Comment déconnecter un autre téléphone, ou changer mon mot de passe ?",
+    words: "appareil vole perdu pirate securite session",
+    link: { href: "/parametres/compte", label: "Compte et sécurité" },
+    answer:
+      "Ouvrez Menu, Paramètres, puis « Compte et sécurité ». La liste montre les appareils où votre compte est ouvert. Touchez « Déconnecter » à côté de celui que vous ne reconnaissez pas : son accès se coupe au plus tard dans une heure. Changer votre mot de passe déconnecte aussi tous les autres appareils.",
+  },
+  {
+    question: "Comment agrandir le texte ou consommer moins d'Internet ?",
+    words: "taille lettre petit contraste forfait donnees economiser theme ivoire",
+    link: { href: "/parametres/affichage", label: "Affichage" },
+    answer:
+      "Ouvrez Menu, puis Paramètres. « Affichage et accessibilité » règle le thème, la taille du texte, le contraste et les animations. « Données mobiles » contient l'économiseur : les photos des publications se chargent seulement quand vous les touchez.",
   },
   {
     question: "Comment changer mon nom, ma photo ou ma couverture ?",
-    link: { href: "/parametres", label: "Ouvrir Paramètres" },
+    link: { href: "/parametres/profil", label: "Ouvrir Paramètres" },
     answer:
-      "Ouvrez Menu, puis Paramètres. Dans « Profil », touchez « Changer la photo de profil » ou « Changer la couverture », ou modifiez vos informations puis touchez « Enregistrer ». Si votre compte est vérifié, changer de nom retire le badge.",
+      "Ouvrez Menu, Paramètres, puis « Profil ». Touchez « Changer la photo de profil » ou « Changer la couverture », ou modifiez vos informations puis touchez « Enregistrer ». Si votre compte est vérifié, changer de nom retire le badge.",
   },
   {
     question: "Comment rendre mon compte privé ?",
-    link: { href: "/parametres", label: "Ouvrir Paramètres" },
+    link: { href: "/parametres/confidentialite", label: "Ouvrir Paramètres" },
     answer:
-      "Ouvrez Menu, puis Paramètres, et activez « Compte privé ». Les nouvelles personnes devront alors envoyer une demande, que vous acceptez ou refusez dans « Demandes ».",
+      "Ouvrez Menu, Paramètres, puis « Confidentialité », et activez « Compte privé ». Les nouvelles personnes devront alors envoyer une demande, que vous acceptez ou refusez dans « Demandes ».",
   },
   {
     question: "Pourquoi mon annonce est refusée ou en vérification ?",
@@ -144,7 +179,7 @@ export const HELP: HelpEntry[] = [
     question: "Comment recevoir les notifications sur mon téléphone ?",
     link: { href: "/notifications", label: "Ouvrir Notifications" },
     answer:
-      "Ouvrez « Notifications », touchez « Activer les notifications », puis « Autoriser ». Sur iPhone, ajoutez d'abord VELORA à l'écran d'accueil. Les sons se règlent dans Menu, Paramètres, « Sons ».",
+      "Ouvrez « Notifications », touchez « Activer les notifications », puis « Autoriser ». Sur iPhone, ajoutez d'abord VELORA à l'écran d'accueil. Les sons se règlent dans Menu, Paramètres, « Notifications et sons ».",
   },
   {
     question: "Comment obtenir le badge vert ?",
@@ -163,6 +198,6 @@ export const HELP: HelpEntry[] = [
     question: "Comment récupérer mes données ou supprimer mon compte ?",
     link: { href: "/parametres", label: "Ouvrir Paramètres" },
     answer:
-      "Ouvrez Menu, puis Paramètres. « Télécharger mes données » donne une copie de vos informations. Tout en bas, « Supprimer définitivement » efface le compte après confirmation avec votre mot de passe. C'est impossible à annuler.",
+      "Ouvrez Menu, puis Paramètres. Dans « Compte et sécurité », « Télécharger mes données » donne une copie de vos informations. Tout en bas de Paramètres, « Supprimer mon compte » efface le compte après confirmation avec votre mot de passe. C'est impossible à annuler.",
   },
 ];

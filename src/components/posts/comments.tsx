@@ -8,11 +8,11 @@ import { SubmitButton } from "@/components/ui/button";
 import { Notice } from "@/components/ui/field";
 import { timeAgo } from "@/lib/locale";
 import { playSound } from "@/lib/sounds";
-import type { ActionState, Comment } from "@/lib/types";
+import type { ActionState, Comment, CommentsFrom } from "@/lib/types";
 import { LIMITS } from "@/lib/validation";
 import { ItemMenu } from "./post-menu";
 
-type Props = { postId: string; postAuthorId: string; me: string; comments: Comment[] };
+type Props = { postId: string; postAuthorId: string; me: string; comments: Comment[]; canComment: boolean; from: CommentsFrom };
 
 function CommentForm({ postId, parentId, onDone }: { postId: string; parentId?: string; onDone?: () => void }) {
   const [text, setText] = useState("");
@@ -54,7 +54,7 @@ function CommentForm({ postId, parentId, onDone }: { postId: string; parentId?: 
   );
 }
 
-function CommentItem({ comment, me, postId, postAuthorId }: { comment: Comment } & Omit<Props, "comments">) {
+function CommentItem({ comment, me, postId, postAuthorId }: { comment: Comment } & Pick<Props, "me" | "postId" | "postAuthorId">) {
   return (
     <div className="flex gap-3">
       <Link href={`/u/${comment.author.username}`} tabIndex={-1} aria-hidden>
@@ -84,7 +84,7 @@ function CommentItem({ comment, me, postId, postAuthorId }: { comment: Comment }
   );
 }
 
-export function Comments({ comments, ...context }: Props) {
+export function Comments({ comments, canComment, from, ...context }: Props) {
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const roots = comments.filter((c) => !c.parent_id);
   return (
@@ -92,8 +92,14 @@ export function Comments({ comments, ...context }: Props) {
       <h2 id="comments-title" className="font-display text-xl">
         Commentaires
       </h2>
-      <CommentForm postId={context.postId} />
-      {roots.length === 0 && <p className="text-muted">Pas encore de commentaire. Lancez la conversation.</p>}
+      {canComment ? (
+        <CommentForm postId={context.postId} />
+      ) : (
+        <p className="rounded-xl border border-line px-4 py-3 text-muted">
+          {from === "followers" ? "Seuls les abonnés de l'auteur peuvent commenter." : "L'auteur a fermé les commentaires."}
+        </p>
+      )}
+      {canComment && roots.length === 0 && <p className="text-muted">Pas encore de commentaire. Lancez la conversation.</p>}
       <ul className="space-y-6">
         {roots.map((root) => (
           <li key={root.id} className="space-y-3">
@@ -107,9 +113,11 @@ export function Comments({ comments, ...context }: Props) {
               {replyTo === root.id ? (
                 <CommentForm postId={context.postId} parentId={root.id} onDone={() => setReplyTo(null)} />
               ) : (
-                <button type="button" onClick={() => setReplyTo(root.id)} className="min-h-11 text-sm font-semibold text-accent">
-                  Répondre
-                </button>
+                canComment && (
+                  <button type="button" onClick={() => setReplyTo(root.id)} className="min-h-11 text-sm font-semibold text-accent">
+                    Répondre
+                  </button>
+                )
               )}
             </div>
           </li>

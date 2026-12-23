@@ -1,13 +1,16 @@
 "use client";
 
-import { useActionState, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { deleteAccount, setAdsByCountry, setMessageRequests, setPrivacy, setProfileImage, setTheme, updateProfile } from "@/actions/profile";
+import { useActionState, useOptimistic, useRef, useState, useTransition } from "react";
+import { changePassword, deleteAccount, disconnectDevice, saveSettings, setPrivacy, setProfileImage, updateProfile } from "@/actions/profile";
 import { Captcha } from "@/components/captcha";
+import { AudienceFields } from "@/components/posts/audience-fields";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { Field, Notice, Select, TextArea } from "@/components/ui/field";
 import { Toggle } from "@/components/ui/toggle";
-import { playSound, setSounds, soundsOn, watchSounds } from "@/lib/sounds";
-import type { ActionState, Profile } from "@/lib/types";
+import { TEXT_SIZES } from "@/lib/display";
+import { syncPush } from "@/lib/push";
+import { playSound, setSounds } from "@/lib/sounds";
+import type { ActionState, Profile, Settings } from "@/lib/types";
 import { uploadImage } from "@/lib/upload";
 import { LIMITS } from "@/lib/validation";
 
@@ -80,67 +83,182 @@ export function ImagePicker({ me, kind, label }: { me: string; kind: "avatar" | 
   );
 }
 
-export function Preferences({ isPrivate, adsByCountry, messageRequests, theme }: { isPrivate: boolean; adsByCountry: boolean; messageRequests: boolean; theme: "nuit" | "ivoire" }) {
+type BooleanSetting = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
+
+/** Montre le choix tout de suite, puis l'enregistre ; en cas d'échec, l'ancienne valeur revient. */
+function useSave<T>(saved: T) {
+  const [value, show] = useOptimistic(saved);
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
-  const sounds = useSyncExternalStore(watchSounds, soundsOn, () => true);
+  const save = (next: T, action: () => Promise<ActionState>, done?: () => void) =>
+    start(async () => {
+      show(next);
+      const result = await action().catch((): ActionState => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
+      setError(result.ok ? "" : (result.message ?? ""));
+      if (result.ok) done?.();
+    });
+  return { value, pending, error, save };
+}
+
+export function SettingToggle({ name, label, hint, checked }: { name: BooleanSetting; label: string; hint: string; checked: boolean }) {
+  const { value, pending, error, save } = useSave(checked);
   return (
-    <div className="space-y-5">
+    <div className="space-y-2">
       <Toggle
-        label="Compte privé"
-        hint="Vous approuvez chaque abonné. Vos publications ne sont visibles que par eux."
-        checked={isPrivate}
+        label={label}
+        hint={hint}
+        checked={value}
         disabled={pending}
         onChange={(on) =>
-          start(async () => {
-            const result = await setPrivacy(on).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
-            setError(result.ok ? "" : (result.message ?? ""));
-          })
+          save(
+            on,
+            () => saveSettings({ [name]: on }),
+            () => {
+              if (name !== "sounds") return;
+              setSounds(on);
+              if (on) void playSound("notification");
+            },
+          )
         }
-      />
-      <Toggle
-        label="Demandes de message"
-        hint="Les personnes que vous ne suivez pas peuvent vous envoyer un premier texte."
-        checked={messageRequests}
-        disabled={pending}
-        onChange={(on) =>
-          start(async () => {
-            const result = await setMessageRequests(on).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
-            setError(result.ok ? "" : (result.message ?? ""));
-          })
-        }
-      />
-      <Toggle
-        label="Publicités de mon pays"
-        hint="Votre pays peut servir à choisir les publicités que vous voyez. L'annonceur ne sait pas qui vous êtes."
-        checked={adsByCountry}
-        disabled={pending}
-        onChange={(on) =>
-          start(async () => {
-            const result = await setAdsByCountry(on).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
-            setError(result.ok ? "" : (result.message ?? ""));
-          })
-        }
-      />
-      <Toggle
-        label="Lecture ivoire"
-        hint="Texte noir sur fond ivoire, plus lisible au soleil."
-        checked={theme === "ivoire"}
-        disabled={pending}
-        onChange={(on) => start(() => setTheme(on ? "ivoire" : "nuit"))}
-      />
-      <Toggle
-        label="Sons"
-        hint="Un petit son confirme vos publications, réactions et commentaires, et signale une notification. Réglage de cet appareil."
-        checked={sounds}
-        disabled={false}
-        onChange={(on) => {
-          setSounds(on);
-          if (on) void playSound("notification");
-        }}
       />
       {error && <Notice>{error}</Notice>}
     </div>
+  );
+}
+
+export function PrivateToggle({ checked }: { checked: boolean }) {
+  const { value, pending, error, save } = useSave(checked);
+  return (
+    <div className="space-y-2">
+      <Toggle
+        label="Compte privé"
+        hint="Vous approuvez chaque abonné. Vos publications ne sont visibles que par eux."
+        checked={value}
+        disabled={pending}
+        onChange={(on) => save(on, () => setPrivacy(on))}
+      />
+      {error && <Notice>{error}</Notice>}
+    </div>
+  );
+}
+
+export function ThemeToggle({ theme }: { theme: Settings["theme"] }) {
+  const { value, pending, error, save } = useSave(theme === "ivoire");
+  return (
+    <div className="space-y-2">
+      <Toggle
+        label="Lecture ivoire"
+        hint="Texte noir sur fond ivoire, plus lisible au soleil."
+        checked={value}
+        disabled={pending}
+        onChange={(on) => save(on, () => saveSettings({ theme: on ? "ivoire" : "nuit" }))}
+      />
+      {error && <Notice>{error}</Notice>}
+    </div>
+  );
+}
+
+export function TextSize({ value: saved }: { value: Settings["text_size"] }) {
+  const { value, pending, error, save } = useSave(saved);
+  return (
+    <fieldset disabled={pending} className="space-y-2">
+      <legend className="font-semibold">Taille du texte</legend>
+      <div className="flex flex-wrap gap-2 pt-1">
+        {TEXT_SIZES.map((size) => (
+          <button
+            key={size.value}
+            type="button"
+            aria-pressed={size.value === value}
+            onClick={() => save(size.value, () => saveSettings({ text_size: size.value }))}
+            className={`min-h-11 rounded-full border px-5 ${size.value === value ? "border-accent font-semibold text-accent" : "border-line"}`}
+          >
+            {size.label}
+          </button>
+        ))}
+      </div>
+      {error && <Notice>{error}</Notice>}
+    </fieldset>
+  );
+}
+
+export function PostDefaults({ visibility, comments }: { visibility: Settings["post_visibility"]; comments: Settings["post_comments"] }) {
+  const { value: shown, pending, error, save } = useSave({ visibility, comments });
+  return (
+    <div className="space-y-2">
+      <AudienceFields
+        visibility={shown.visibility}
+        onVisibility={(value) => save({ ...shown, visibility: value }, () => saveSettings({ post_visibility: value }))}
+        comments={shown.comments}
+        onComments={(value) => save({ ...shown, comments: value }, () => saveSettings({ post_comments: value }))}
+        disabled={pending}
+      />
+      {error && <Notice>{error}</Notice>}
+    </div>
+  );
+}
+
+export function DisconnectButton({ id, label }: { id: string | null; label: string }) {
+  const [pending, start] = useTransition();
+  const [state, setState] = useState<ActionState>(START);
+  return (
+    <div className="space-y-2">
+      <Button
+        variant={id ? "line" : "danger"}
+        pending={pending}
+        onClick={() => start(async () => setState(await disconnectDevice(id).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }))))}
+      >
+        {label}
+      </Button>
+      {state.message && <Notice tone={state.ok ? "success" : "error"}>{state.message}</Notice>}
+    </div>
+  );
+}
+
+export function PasswordForm({ me, captcha }: { me: string; captcha: string }) {
+  const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState(!captcha);
+  const [state, action] = useActionState(async (previous: ActionState, form: FormData) => {
+    const result = await changePassword(previous, form);
+    // Cet appareil a une nouvelle session : ses notifications y sont rattachées de nouveau.
+    if (result.ok) void syncPush(me).catch(() => {});
+    return result;
+  }, START);
+  if (state.ok) return <Notice tone="success">{state.message}</Notice>;
+  if (!open) {
+    return (
+      <Button variant="line" onClick={() => setOpen(true)}>
+        Changer mon mot de passe
+      </Button>
+    );
+  }
+  return (
+    <form action={action} className="space-y-4">
+      <Field label="Mot de passe actuel" name="password" type="password" autoComplete="current-password" required error={state.fields?.password} />
+      <Field
+        label="Nouveau mot de passe"
+        name="new_password"
+        type="password"
+        autoComplete="new-password"
+        required
+        minLength={LIMITS.password}
+        hint={`Au moins ${LIMITS.password} caractères.`}
+        error={state.fields?.new_password}
+      />
+      {state.message && <Notice>{state.message}</Notice>}
+      <Captcha siteKey={captcha} attempt={state} onReady={setReady} />
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton disabled={!ready}>Changer le mot de passe</SubmitButton>
+        <Button
+          variant="quiet"
+          onClick={() => {
+            setOpen(false);
+            setReady(!captcha);
+          }}
+        >
+          Annuler
+        </Button>
+      </div>
+    </form>
   );
 }
 

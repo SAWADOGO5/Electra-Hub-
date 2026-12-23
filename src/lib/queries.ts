@@ -2,15 +2,21 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { groupCodeSchema, MESSAGES_PAGE } from "@/lib/validation";
 import type { Category } from "@/lib/promotion";
-import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Group, GroupDetails, GroupPreview, Listing, MarketContact, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary } from "@/lib/types";
+import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
-const POST = `id,body,visibility,reactions_count,comments_count,created_at,removed_at,author:profiles!posts_author_id_fkey(${PERSON}),media:post_media(path,width,height,alt,position),my_reaction,reaction_counts,is_saved`;
+const SHARED = `id,body,created_at,link_url,link_title,link_source,author:profiles!posts_author_id_fkey(${PERSON}),media:post_media(path,width,height,alt,position)`;
+const POST = `${SHARED},visibility,reactions_count,comments_count,shares_count,removed_at,edited_at,pinned_at,trashed_at,comments_from,can_comment,is_share,original(${SHARED}),my_reaction,reaction_counts,is_saved`;
 
-const toPost = (row: Post): Post => ({ ...row, media: [...row.media].sort((a, b) => a.position - b.position) });
+const inOrder = (media: Media[]) => [...media].sort((a, b) => a.position - b.position);
+const toPost = (row: Post): Post => ({
+  ...row,
+  media: inOrder(row.media),
+  original: row.original?.author ? { ...row.original, media: inOrder(row.original.media) } : null,
+});
 
-export type FeedSource = { kind: "discover" } | { kind: "following" } | { kind: "saved" } | { kind: "author"; authorId: string };
+export type FeedSource = { kind: "discover" } | { kind: "following" } | { kind: "saved" } | { kind: "trash" } | { kind: "author"; authorId: string };
 export type Page<T> = { items: T[]; next: Cursor | null };
 
 function toPage(rows: Post[]): Page<Post> {
@@ -29,12 +35,25 @@ export async function getPosts(source: FeedSource, cursor: Cursor | null = null)
       .from("posts")
       .select(POST)
       .eq("author_id", source.authorId)
+      .is("trashed_at", null)
+      .is("pinned_at", null)
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .limit(PAGE_SIZE);
     if (cursor) query = query.or(`created_at.lt."${cursor.at}",and(created_at.eq."${cursor.at}",id.lt.${cursor.id})`);
+    // La publication épinglée ouvre la première page.
+    const top = cursor ? null : supabase.from("posts").select(POST).eq("author_id", source.authorId).not("pinned_at", "is", null).maybeSingle();
+    const [{ data, error }, pinned] = await Promise.all([query, top]);
+    if (error || pinned?.error) throw new Error("Publications indisponibles");
+    const page = toPage(data as unknown as Post[]);
+    return pinned?.data ? { ...page, items: [toPost(pinned.data as unknown as Post), ...page.items] } : page;
+  }
+  if (source.kind === "trash") {
+    // Les règles de la base ne montrent la corbeille qu'à son auteur.
+    let query = supabase.from("posts").select(POST).not("trashed_at", "is", null).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(PAGE_SIZE);
+    if (cursor) query = query.or(`created_at.lt."${cursor.at}",and(created_at.eq."${cursor.at}",id.lt.${cursor.id})`);
     const { data, error } = await query;
-    if (error) throw new Error("Publications indisponibles");
+    if (error) throw new Error("Corbeille indisponible");
     return toPage(data as unknown as Post[]);
   }
   if (source.kind === "saved") {
@@ -52,7 +71,7 @@ export async function getPosts(source: FeedSource, cursor: Cursor | null = null)
     const last = rows.at(-1);
     return {
       // Une publication devenue invisible (supprimée, retirée, privée) est ignorée.
-      items: rows.flatMap(({ post }) => (post?.author ? [toPost(post)] : [])),
+      items: rows.flatMap(({ post }) => (post?.author && !post.trashed_at ? [toPost(post)] : [])),
       next: rows.length === PAGE_SIZE && last ? { at: last.created_at, id: last.post_id } : null,
     };
   }
@@ -351,11 +370,12 @@ export async function getInviteCode(me: string): Promise<string> {
   return data.invite_code as string;
 }
 
-/** Le membre accepte-t-il que son pays serve à choisir ses publicités ? Et les messages d'inconnus ? */
-export async function getPrivateChoices(me: string): Promise<{ adsByCountry: boolean; messageRequests: boolean }> {
+/** Appareils où le compte est ouvert, celui-ci en premier. */
+export async function getDevices(): Promise<Device[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("profile_private").select("ads_by_country,message_requests").eq("user_id", me).maybeSingle();
-  return { adsByCountry: data?.ads_by_country === true, messageRequests: data?.message_requests === true };
+  const { data, error } = await supabase.rpc("my_devices");
+  if (error) throw new Error("Appareils indisponibles");
+  return data as Device[];
 }
 
 const LISTING = `id,title,description,price,currency,category,condition,country,city,sold_at,removed_at,pending,created_at,seller:profiles!listings_seller_id_fkey(${PERSON}),media:listing_media(path,width,height,position)`;

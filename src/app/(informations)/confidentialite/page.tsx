@@ -19,7 +19,11 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Votre activité :</strong> publications, commentaires, réactions, abonnements,
-            enregistrements, notifications, messages privés, blocages, signalements et invitations.
+            enregistrements, partages, notifications, messages privés, blocages, signalements et invitations.
+          </li>
+          <li>
+            <strong>Vos réglages :</strong> thème, taille du texte, sons, économiseur de données, choix des notifications et choix par défaut de vos
+            publications, pour les retrouver sur tous vos appareils.
           </li>
           <li>
             <strong>Pour la sécurité :</strong> décisions de modération vous concernant, compteurs contre les abus, et données techniques de
@@ -36,6 +40,15 @@ export default function PrivacyPage() {
           <li>Votre adresse e-mail et votre date de naissance ne sont jamais montrées aux autres membres.</li>
           <li>Votre profil est visible par les membres connectés, sauf ceux que vous bloquez.</li>
           <li>Chaque publication est visible par les personnes que vous choisissez : tout le monde, vos abonnés, ou vous seul.</li>
+          <li>
+            Quand quelqu&apos;un partage votre publication, elle reste liée à la vôtre : si vous la rendez privée, la placez dans la corbeille ou la
+            supprimez, elle disparaît aussi du partage. Vous êtes prévenu des partages publics.
+          </li>
+          <li>Si vous modifiez le texte d&apos;une publication, la mention « Modifiée » s&apos;affiche. L&apos;ancien texte n&apos;est pas conservé.</li>
+          <li>
+            Une publication placée dans la corbeille n&apos;est visible que par vous. Elle est effacée avec ses photos après 30 jours, ou tout de suite si vous le demandez.
+          </li>
+          <li>Vous seul voyez la liste des appareils où votre compte est ouvert : navigateur, système et dernière activité.</li>
           <li>Votre photo de profil et votre couverture peuvent être ouvertes par toute personne qui possède leur adresse exacte.</li>
           <li>Vous seul voyez vos enregistrements et vos notifications.</li>
           <li>

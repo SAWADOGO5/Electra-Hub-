@@ -12,15 +12,33 @@ const API = `${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc`;
 const KEY: string = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const CONTACT = "https://velora-khaki-three.vercel.app";
 
+// Les nouvelles clés (sb_secret_…) ne sont acceptées que dans « apikey ».
+const HEADERS = { "Content-Type": "application/json", apikey: KEY, ...(KEY.startsWith("sb_") ? {} : { Authorization: `Bearer ${KEY}` }) };
+
 async function rpc(name: string, args: Record<string, unknown>) {
   const response = await fetch(`${API}/${name}`, {
     method: "POST",
-    // Les nouvelles clés (sb_secret_…) ne sont acceptées que dans « apikey ».
-    headers: { "Content-Type": "application/json", apikey: KEY, ...(KEY.startsWith("sb_") ? {} : { Authorization: `Bearer ${KEY}` }) },
+    headers: HEADERS,
     body: JSON.stringify(args),
   });
   if (!response.ok) throw new Error(`${name} : ${response.status}`);
   return response.status === 204 ? null : await response.json();
+}
+
+/** Efface les publications restées 30 jours dans la corbeille : les photos d'abord, puis les lignes. */
+async function emptyTrash(secret: string): Promise<number> {
+  const due = (await rpc("trash_due", { p_secret: secret })) as { id: string; paths: string[] }[];
+  const paths = due.flatMap((p) => p.paths);
+  if (paths.length) {
+    const response = await fetch(`${Deno.env.get("SUPABASE_URL")}/storage/v1/object/post-media`, {
+      method: "DELETE",
+      headers: HEADERS,
+      body: JSON.stringify({ prefixes: paths }),
+    });
+    // En cas d'échec, rien n'est effacé dans la base : nouvel essai le lendemain.
+    if (!response.ok) throw new Error(`photos : ${response.status}`);
+  }
+  return due.length ? await rpc("trash_purge", { p_secret: secret, p_ids: due.map((p) => p.id) }) : 0;
 }
 
 async function send(device: Device, payload: string, keys: { publicKey: string; privateKey: string }): Promise<number> {
@@ -44,7 +62,8 @@ Deno.serve(async (request) => {
   const secret = request.headers.get("x-velora-hook") ?? "";
   if (request.method !== "POST" || !/^[0-9a-f]{64}$/.test(secret)) return new Response("Interdit", { status: 403 });
   try {
-    const { notification = null, welcome = null, message: privateMessage = null } = await request.json();
+    const { notification = null, welcome = null, message: privateMessage = null, purge = false } = await request.json();
+    if (purge === true) return Response.json({ deleted: await emptyTrash(secret) });
     const ask = () => rpc("push_job", { p_secret: secret, p_notification: notification, p_welcome: welcome, p_message: privateMessage });
     let job = await ask();
     if (!job.public_key) {

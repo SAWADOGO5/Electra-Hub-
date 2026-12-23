@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Share2 } from "lucide-react";
 import Link from "next/link";
 import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/states";
@@ -10,7 +10,7 @@ function Headlines({ articles }: { articles: Article[] }) {
     <ul className="divide-y divide-line">
       {articles.map((article) => (
         <li key={article.url}>
-          <a href={article.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 px-4 py-4 hover:bg-raised">
+          <a href={article.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 px-4 pt-4 pb-1 hover:bg-raised">
             <span className="min-w-0 flex-1">
               <span className="block text-sm text-muted">
                 <strong className="text-accent">{article.source}</strong> ·{" "}
@@ -22,6 +22,11 @@ function Headlines({ articles }: { articles: Article[] }) {
             </span>
             <ExternalLink className="mt-1 size-4 shrink-0 text-muted" aria-label="Ouvre le site du média" />
           </a>
+          <Link href={`/publier?actualite=${encodeURIComponent(article.url)}`} className="mb-1 ml-1 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm text-muted hover:text-accent">
+            <Share2 className="size-4" aria-hidden />
+            Partager
+            <span className="sr-only"> : {article.title}</span>
+          </Link>
         </li>
       ))}
     </ul>

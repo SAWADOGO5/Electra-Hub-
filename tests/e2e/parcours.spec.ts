@@ -62,7 +62,7 @@ test("inscription, e-mail de confirmation, profil, première publication", async
   await page.getByRole("button", { name: "Entrer dans VELORA" }).click();
   await expect(page).toHaveURL(/\/fil/);
 
-  await page.goto("/parametres");
+  await page.goto("/parametres/confidentialite");
   await expect(page.getByRole("switch", { name: /Publicités de mon pays/ })).toBeChecked();
   await page.getByRole("link", { name: "Publier", exact: true }).click();
   await page.getByLabel("Votre publication").fill(`Bonjour le monde ${id}`);
@@ -119,7 +119,7 @@ test("recherche, abonnement, réaction, commentaire, réponse", async ({ page })
 test("compte privé : demande puis acceptation", async ({ page }) => {
   const [awa, issa] = await Promise.all([createMember("awa"), createMember("issa")]);
   await signIn(page, awa);
-  await page.goto("/parametres");
+  await page.goto("/parametres/confidentialite");
   await page.getByRole("switch", { name: /Compte privé/ }).click();
   await expect(page.getByRole("switch", { name: /Compte privé/ })).toBeChecked();
   await expect(page.getByRole("switch", { name: /Compte privé/ })).toBeEnabled();
@@ -143,12 +143,13 @@ test("profil, photo, thème, suppression d'une publication", async ({ page }) =>
   page.on("dialog", (dialog) => dialog.accept());
   const awa = await createMember("awa");
   await signIn(page, awa);
-  await page.goto("/parametres");
+  await page.goto("/parametres/profil");
   await page.getByLabel("Changer la photo de profil").first().setInputFiles({ name: "moi.png", mimeType: "image/png", buffer: png });
   await expect(page.getByText("Photo mise à jour.")).toBeVisible();
   await page.getByLabel("Biographie").fill("Photographe à Ouagadougou");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Profil enregistré.")).toBeVisible();
+  await page.goto("/parametres/affichage");
   await page.getByRole("switch", { name: /Lecture ivoire/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "ivoire");
 
@@ -157,8 +158,21 @@ test("profil, photo, thème, suppression d'une publication", async ({ page }) =>
   await expect(page.getByText("Photographe à Ouagadougou")).toBeVisible();
   const post = page.getByRole("article").filter({ hasText: "À supprimer" });
   await post.getByRole("button", { name: "Options" }).click();
-  await post.getByRole("button", { name: "Supprimer" }).click();
+  await post.getByRole("button", { name: "Mettre à la corbeille" }).click();
   await expect(page.getByText("Vous n'avez encore rien publié")).toBeVisible();
+  // La corbeille : restaurer, puis effacer pour de bon.
+  await page.goto("/parametres");
+  await page.getByRole("link", { name: /^Corbeille/ }).click();
+  await expect(post).toContainText("Effacement définitif dans 30 jours.");
+  await post.getByRole("button", { name: "Restaurer" }).click();
+  await expect(page.getByText("La corbeille est vide")).toBeVisible();
+  await page.goto(`/u/${awa.username}`);
+  await post.getByRole("button", { name: "Options" }).click();
+  await post.getByRole("button", { name: "Mettre à la corbeille" }).click();
+  await page.getByRole("link", { name: "Voir", exact: true }).click();
+  await post.getByRole("button", { name: "Supprimer définitivement" }).click();
+  await expect(page.getByText("Publication supprimée définitivement.")).toBeVisible();
+  await expect(page.getByText("La corbeille est vide")).toBeVisible();
 });
 
 test("mot de passe oublié", async ({ page }) => {
@@ -186,6 +200,7 @@ test("export des données puis suppression du compte", async ({ page }) => {
   expect(data.posts).toHaveLength(1);
 
   await page.goto("/parametres");
+  await page.getByRole("link", { name: /Supprimer mon compte/ }).click();
   await page.getByRole("button", { name: "Supprimer mon compte" }).click();
   await page.getByLabel(/Votre mot de passe/).fill("mauvais");
   await page.getByRole("button", { name: "Supprimer définitivement" }).click();
@@ -229,10 +244,12 @@ test("signalement, retrait, suspension, puis retour", async ({ page }) => {
   expect((await page.goto("/moderation"))!.status()).toBe(404);
   await page.goto(`/publication/${id}`);
   await page.getByRole("article").getByRole("button", { name: "Options" }).click();
+  await page.getByRole("button", { name: "Signaler" }).click();
   await page.getByRole("button", { name: "Arnaque" }).click();
   await expect(page.getByText("Signalement enregistré.")).toBeVisible();
   await page.goto(`/publication/${urgent}`);
   await page.getByRole("article").getByRole("button", { name: "Options" }).click();
+  await page.getByRole("button", { name: "Signaler" }).click();
   await page.getByRole("button", { name: "Mise en danger d'un enfant" }).click();
   await expect(page.getByText("Signalement enregistré.")).toBeVisible();
 
@@ -513,8 +530,9 @@ test("sons et message : publication, réaction, commentaire, notification, et r�
   await expect(page.getByRole("link", { name: "Notifications (1 en attente)" })).toBeVisible();
   await expect.poll(played).toEqual([587, 2348, 740, 2960, 988, 3952]);
 
-  await page.goto("/parametres");
+  await page.goto("/parametres/notifications");
   await page.getByLabel("Sons").uncheck();
+  await expect(page.getByLabel("Sons")).toBeEnabled();
   await page.goto(`/publication/${id}`);
   await page.getByRole("button", { name: "J'aime" }).click();
   await expect(page.getByRole("button", { name: /Retirer ma réaction/ })).toBeEnabled();
@@ -526,7 +544,7 @@ test("actualités : vrais titres, lien vers le média, sujets", async ({ page })
   const at = new Date().toUTCString().slice(5, 25) + " +0000";
   const item = (title: string, url: string) => `<item><title>${title}</title><link>${url}</link><pubDate>${at}</pubDate></item>`;
   const { error } = await admin.rpc("news_import", {
-    p_feed: item(`Essai football ${id}`, `https://www.footmercato.net/a-essai-football-${id}`) + item(`Essai de basket ${id}`, `https://www.rtbf.be/article/essai-basket-${id}`),
+    p_feed: item(`Essai football ${id}`, `https://www.footmercato.net/a-essai-football-${id}`) + item(`Essai de basket ${id}`, `https://www.rtbf.be/article/un-essai-basket-${id}`),
   });
   expect(error).toBeNull();
   const awa = await createMember("awa");
@@ -536,7 +554,113 @@ test("actualités : vrais titres, lien vers le média, sujets", async ({ page })
   const headline = page.getByRole("link", { name: new RegExp(`Foot Mercato.*Essai football ${id}`) });
   await expect(headline).toHaveAttribute("href", `https://www.footmercato.net/a-essai-football-${id}`);
   await expect(headline).toHaveAttribute("rel", "noopener noreferrer");
+  await page.getByRole("link", { name: `Partager : Essai football ${id}` }).click();
+  await page.getByLabel("Votre publication").fill("Quel match !");
+  await page.getByRole("button", { name: "Publier" }).click();
+  await expect(page.getByRole("article").filter({ hasText: "Quel match !" }).getByRole("link", { name: new RegExp(`Essai football ${id}`) })).toHaveAttribute("href", /footmercato/);
+  await page.goto("/fil?vue=actualites");
   await page.getByRole("link", { name: "Sport", exact: true }).click();
-  await expect(page.getByText(`Essai de basket ${id}`)).toBeVisible();
+  await expect(page.getByText(`Essai de basket ${id}`, { exact: true })).toBeVisible();
   await expect(page.getByText(`Essai football ${id}`)).toHaveCount(0);
+});
+
+test("partager, modifier, épingler, limiter les commentaires", async ({ page }) => {
+  const [awa, issa] = await Promise.all([createMember("awa"), createMember("issa")]);
+  const [original, edited] = [`Original ${randomUUID()}`, `Corrigé ${randomUUID()}`];
+  const id = await createPost(awa, original);
+  await createPost(awa, `Plus récente ${randomUUID()}`);
+
+  await signIn(page, issa);
+  await page.goto(`/publication/${id}`);
+  await page.getByRole("button", { name: "Partager" }).click();
+  await expect(page.getByRole("link", { name: "Envoyer par WhatsApp" })).toHaveAttribute("href", new RegExp(encodeURIComponent(`/publication/${id}`)));
+  await page.getByRole("link", { name: "Partager dans mon fil" }).click();
+  await expect(page.getByText(original)).toBeVisible();
+  await page.getByLabel("Votre publication").fill("Mon avis dessus");
+  await page.getByRole("button", { name: "Publier" }).click();
+  await expect(page).toHaveURL(/\/fil/);
+  const share = page.getByRole("article").filter({ hasText: "Mon avis dessus" }).filter({ hasText: original });
+  await expect(share).toHaveCount(1);
+  await expect(share.getByRole("link", { name: "Sponsoriser" })).toHaveCount(0);
+  await page.goto(`/publication/${id}/modifier`);
+  await expect(page.getByLabel("Votre publication")).toHaveCount(0);
+
+  await page.context().clearCookies();
+  await signIn(page, awa);
+  await page.goto("/notifications");
+  await expect(page.getByText("a partagé votre publication.")).toBeVisible();
+  await page.goto(`/publication/${id}`);
+  await expect(page.getByTestId("shares-count")).toHaveText("1");
+  await page.getByRole("article").getByRole("button", { name: "Options" }).click();
+  await page.getByRole("link", { name: "Modifier la publication" }).click();
+  await page.getByLabel("Votre publication").fill(edited);
+  await page.getByLabel("Qui peut commenter ?").selectOption("Personne");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByRole("article")).toContainText(edited);
+  await expect(page.getByRole("article")).toContainText("Modifiée");
+  await page.getByRole("article").getByRole("button", { name: "Options" }).click();
+  await page.getByRole("button", { name: "Épingler sur mon profil" }).click();
+  await expect(page.getByText("Épinglée en haut de votre profil.")).toBeVisible();
+  await page.goto(`/u/${awa.username}`);
+  await expect(page.getByRole("article").first()).toContainText(edited);
+  await expect(page.getByRole("article").first()).toContainText("Épinglée");
+  await expect(page.getByRole("article")).toHaveCount(2);
+
+  await page.context().clearCookies();
+  await signIn(page, issa);
+  await page.goto(`/publication/${id}`);
+  await expect(page.getByText("L'auteur a fermé les commentaires.")).toBeVisible();
+  await expect(page.getByLabel("Votre commentaire")).toHaveCount(0);
+});
+
+test("réglages gardés dans la base, d'un appareil à l'autre", async ({ page }) => {
+  const awa = await createMember("awa");
+  await signIn(page, awa);
+  await page.goto("/publier");
+  await page.getByLabel("Votre publication").fill("Avec une photo");
+  await page.getByLabel("Ajouter des photos").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: png });
+  await page.getByRole("button", { name: "Publier" }).click();
+  await expect(page).toHaveURL(/\/fil/);
+  await page.goto("/parametres/donnees");
+  await page.getByRole("switch", { name: /Économiseur/ }).click();
+  await expect(page.getByRole("switch", { name: /Économiseur/ })).toBeChecked();
+  await page.goto("/parametres/affichage");
+  await page.getByRole("button", { name: "Très grande" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-text", "tres-grand");
+  await page.getByRole("switch", { name: /Contraste/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-contrast", "fort");
+  await page.goto("/parametres/publications");
+  await page.getByLabel("Qui peut commenter ?").selectOption("Mes abonnés");
+  await expect(page.getByLabel("Qui peut commenter ?")).toBeEnabled();
+
+  // Un autre appareil : tout est là, et il peut déconnecter le premier.
+  const phone = await page.context().browser()!.newContext({ userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36" });
+  const second = await phone.newPage();
+  await signIn(second, awa);
+  await expect(second.locator("html")).toHaveAttribute("data-text", "tres-grand");
+  await second.goto("/publier");
+  await expect(second.getByLabel("Qui peut commenter ?")).toHaveValue("followers");
+  await second.goto(`/u/${awa.username}`);
+  await expect(second.getByAltText(/Photo de/)).toHaveCount(0);
+  await second.getByRole("button", { name: "Voir la photo" }).click();
+  await expect(second.getByAltText(/Photo de/)).toBeVisible();
+  await second.goto("/parametres/compte");
+  const devices = second.getByRole("main").getByRole("listitem");
+  await expect(devices).toHaveCount(3); // le compte de test ouvre aussi une session par l'API
+  await expect(devices.filter({ hasText: "Cet appareil" })).toContainText("Chrome sur Android");
+  await second.getByRole("button", { name: "Déconnecter tous les autres appareils" }).click();
+  await expect(devices).toHaveCount(1);
+
+  await second.getByRole("button", { name: "Changer mon mot de passe" }).click();
+  await second.getByLabel("Mot de passe actuel").fill("mauvais");
+  await second.getByLabel("Nouveau mot de passe").fill("Encore-une-phrase-2026");
+  await second.getByRole("button", { name: "Changer le mot de passe" }).click();
+  await expect(second.getByText("Mot de passe incorrect.")).toBeVisible();
+  await second.getByLabel("Mot de passe actuel").fill(PASSWORD);
+  await second.getByLabel("Nouveau mot de passe").fill("Encore-une-phrase-2026");
+  await second.getByRole("button", { name: "Changer le mot de passe" }).click();
+  await expect(second.getByText("Mot de passe changé.")).toBeVisible();
+  await phone.clearCookies();
+  await signIn(second, awa, "Encore-une-phrase-2026");
+  await phone.close();
 });

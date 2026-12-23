@@ -1,6 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
 /**
@@ -9,7 +9,10 @@ import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
  */
 export async function createClient() {
   const store = await cookies();
+  // Le vrai navigateur du membre, pour la liste « Appareils connectés ».
+  const agent = (await headers()).get("user-agent");
   return createServerClient(SUPABASE_URL, SUPABASE_KEY, {
+    global: { headers: agent ? { "User-Agent": agent } : {} },
     cookies: {
       getAll: () => store.getAll(),
       setAll: (items) => {

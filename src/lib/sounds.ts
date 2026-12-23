@@ -15,7 +15,7 @@ const NOTES: Record<Sound, [number, number][]> = {
 const KEY = "velora-sons";
 let context: AudioContext | undefined;
 
-/** Choix gardé sur cet appareil seulement ; activé par défaut. */
+/** Copie, sur cet appareil, du réglage « Sons » du compte ; activé par défaut. */
 export function soundsOn(): boolean {
   try {
     return localStorage.getItem(KEY) !== "non";
@@ -24,18 +24,12 @@ export function soundsOn(): boolean {
   }
 }
 
-const listeners = new Set<() => void>();
-export function watchSounds(listener: () => void) {
-  listeners.add(listener);
-  return () => void listeners.delete(listener);
-}
 export function setSounds(on: boolean) {
   try {
     localStorage.setItem(KEY, on ? "oui" : "non");
   } catch {
     // Stockage refusé par le navigateur : le réglage ne peut pas être retenu.
   }
-  listeners.forEach((listener) => listener());
 }
 
 /** Les navigateurs n'autorisent le son qu'après un geste : à appeler pendant un appui. */

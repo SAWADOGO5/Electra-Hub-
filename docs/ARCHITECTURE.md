@@ -94,6 +94,7 @@ Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supa
 | 3 ter | Conditions, confidentialité, règles de la communauté | En ligne, version provisoire : responsable à indiquer, relecture par un juriste |
 | 3 quater | Accueil et menu en cartes, enregistrements, notifications dans l'application | Fait |
 | 3 quinquies | Badge de vérification, publications sponsorisées (gratuites, activées par l'administrateur) | Fait |
+| 3 octies | Partage, modification, épinglage, commentaires limités, corbeille, réglages en base, appareils connectés | Fait |
 | 3 septies | Messages privés à deux, parrainage | Fait |
 | 3 sexies | E-mails pour tous, puis stories photo | **À faire ensuite** |
 | 4 | Moments, puis Shorts, puis Studio | Non commencé |
@@ -102,8 +103,7 @@ Volontairement peu nombreuses : `next`, `react`, `@supabase/supabase-js`, `@supa
 | 6 | Espace pro, IA, paiements, appels | Non commencé |
 | 7 | Administration complète, audit de sécurité externe, montée en charge | Non commencé |
 
-Reste de la phase 3 : partages, mentions, hashtags, vidéos dans les publications, modification d'une
-publication, recherche de publications, classement personnalisé (le fil est chronologique) et interface en d'autres langues.
+Reste de la phase 3 : mentions, hashtags, vidéos dans les publications, recherche de publications, classement personnalisé (le fil est chronologique) et interface en d'autres langues.
 
 ## 5. Risques
 
@@ -126,6 +126,16 @@ Les administrateurs reçoivent une notification à la demande et à la déclarat
 Automatique, à faire avec un prestataire agréé (RCCM et IFU nécessaires) : une table des paiements, un état « à payer » entre la demande et la
 validation, et une adresse appelée par le prestataire qui vérifie sa signature. Seule cette adresse confirme un paiement, jamais le
 navigateur. La clé secrète du prestataire reste dans Vercel. Hébergement Vercel payant obligatoire avant tout encaissement.
+
+### Options des publications et réglages
+
+- Partage : `is_share` + `shared_post_id` (toujours l'original) ou `link_*` (titre copié depuis `public.news`). `original(posts)` relit
+  l'original avec les droits du lecteur : il disparaît du partage dès qu'il n'est plus visible.
+- Corbeille : `trashed_at`, 4e paramètre de `private.can_view()`. Chaque nuit, pg_cron `corbeille-vider` appelle la fonction Supabase `push`
+  avec `{purge: true}` : elle efface les photos, puis les lignes de plus de 30 jours.
+- Réglages : colonnes de `profile_private` (`src/lib/settings.ts`). L'affichage est recopié dans le cookie `velora-affichage` à la connexion.
+- Appareils : `my_devices()` et `disconnect_device()` lisent `auth.sessions`. Le vrai navigateur est transmis à Supabase par
+  `src/lib/supabase/server.ts` et `src/proxy.ts`. Supprimer une session supprime ses notifications (`push_subscriptions.session_id`).
 
 ### Aide et assistant
 

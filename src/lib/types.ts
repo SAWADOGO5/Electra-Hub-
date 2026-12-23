@@ -1,8 +1,11 @@
+import type { Display } from "@/lib/display";
 import type { LogAction, Reason, TargetKind } from "@/lib/moderation";
 import type { Condition, Currency, MarketCategory } from "@/lib/market";
 import type { AdStatus, Category, Operator, PaymentStatus } from "@/lib/promotion";
 
 export type Visibility = "public" | "followers" | "private";
+/** Qui peut commenter une publication. */
+export type CommentsFrom = "everyone" | "followers" | "nobody";
 export type ReactionType = 
   | "like"
   | "love"
@@ -53,12 +56,45 @@ export type Post = {
   created_at: string;
   /** Retiré par la modération : seul l'auteur le voit encore. */
   removed_at: string | null;
+  /** Date de la dernière modification du texte. */
+  edited_at: string | null;
+  pinned_at: string | null;
+  /** Dans la corbeille : seul l'auteur la voit, pendant 30 jours. */
+  trashed_at: string | null;
+  comments_from: CommentsFrom;
+  /** Le lecteur a-t-il le droit de commenter ? */
+  can_comment: boolean;
+  shares_count: number;
+  is_share: boolean;
+  /** Publication partagée ; vide si elle n'est plus visible. */
+  original: SharedPost | null;
+  link_url: string | null;
+  link_title: string | null;
+  link_source: string | null;
   author: Person;
   media: Media[];
   my_reaction: ReactionType | null;
   reaction_counts: Partial<Record<ReactionType, number>>;
   is_saved: boolean;
 };
+
+export type SharedPost = Pick<Post, "id" | "body" | "created_at" | "author" | "media" | "link_url" | "link_title" | "link_source">;
+
+/** Réglages du membre, dans la table « profile_private ». */
+export type Settings = Display & {
+  ads_by_country: boolean;
+  message_requests: boolean;
+  data_saver: boolean;
+  sounds: boolean;
+  post_visibility: Visibility;
+  post_comments: CommentsFrom;
+  notify_reactions: boolean;
+  notify_comments: boolean;
+  notify_follows: boolean;
+  notify_shares: boolean;
+  notify_messages: boolean;
+};
+export type Device = { id: string; user_agent: string | null; created_at: string; last_at: string; is_current: boolean };
 
 export type Notification = {
   id: string;
@@ -69,6 +105,7 @@ export type Notification = {
     | "reaction"
     | "comment"
     | "reply"
+    | "share"
     | "verified"
     | "verification_refused"
     | "unverified"

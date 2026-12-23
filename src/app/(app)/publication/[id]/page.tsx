@@ -17,7 +17,9 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     <div className="space-y-4">
       <h1 className="sr-only">Publication de {post.author.display_name}</h1>
       <SinglePost post={post} me={me.id} />
-      <Comments postId={post.id} postAuthorId={post.author.id} me={me.id} comments={comments} />
+      {!post.trashed_at && (
+        <Comments postId={post.id} postAuthorId={post.author.id} me={me.id} comments={comments} canComment={post.can_comment} from={post.comments_from} />
+      )}
     </div>
   );
 }

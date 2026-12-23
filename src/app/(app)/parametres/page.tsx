@@ -1,74 +1,56 @@
-import { TURNSTILE_SITE_KEY } from "@/lib/env";
-import { cookies } from "next/headers";
-import type { ReactNode } from "react";
-import { PushSettings, SignOutForm } from "@/components/notifications/push";
+import { Bell, Bookmark, Database, Gift, KeyRound, LifeBuoy, Lock, Palette, SquarePen, Trash2, UserRound, UserRoundX } from "lucide-react";
+import Link from "next/link";
 import { LegalLinks } from "@/components/legal/legal";
-import { PersonRow } from "@/components/profile/person-row";
-import { RelationButton } from "@/components/profile/relation-button";
-import { DeleteAccountForm, ImagePicker, Preferences, ProfileForm } from "@/components/profile/settings-forms";
+import { SignOutForm } from "@/components/notifications/push";
+import { Avatar, PersonName } from "@/components/profile/avatar";
+import { SettingsList } from "@/components/profile/settings-page";
 import { SubmitButton } from "@/components/ui/button";
-import { buttonClass } from "@/components/ui/button-class";
-import { countries, LANGUAGES } from "@/lib/locale";
-import { getBlockedPeople, getPrivateChoices } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 export const metadata = { title: "Paramètres" };
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="sheet space-y-5 p-4 sm:p-6">
-      <h2 className="font-display text-xl">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-export default async function SettingsPage() {
+/** Uniquement des réglages qui marchent : ajouter une ligne quand la page existe. */
+export default async function SettingsHome() {
   const me = await requireMember();
-  const [blocked, choices, store] = await Promise.all([getBlockedPeople(me.id), getPrivateChoices(me.id), cookies()]);
   return (
     <div className="space-y-4">
       <h1 className="px-1 font-display text-2xl font-light">Paramètres</h1>
-      <Section title="Profil">
-        <div className="flex flex-wrap gap-3">
-          <ImagePicker me={me.id} kind="avatar" label="Changer la photo de profil" />
-          <ImagePicker me={me.id} kind="cover" label="Changer la couverture" />
-        </div>
-        <ProfileForm me={me} countries={countries()} languages={LANGUAGES} />
-      </Section>
-      <Section title="Confidentialité et affichage">
-        <Preferences isPrivate={me.is_private} {...choices} theme={store.get("velora-theme")?.value === "ivoire" ? "ivoire" : "nuit"} />
-      </Section>
-      <Section title="Notifications">
-        <PushSettings me={me.id} />
-      </Section>
-      <Section title="Membres bloqués">
-        {blocked.length ? (
-          <ul className="-mx-4 divide-y divide-line">
-            {blocked.map((person) => (
-              <PersonRow key={person.id} person={person}>
-                <RelationButton action="unblock" personId={person.id} label="Débloquer" />
-              </PersonRow>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-muted">Vous n&apos;avez bloqué personne.</p>
-        )}
-      </Section>
-      <Section title="Vos données">
-        <p className="text-muted">Téléchargez une copie de tout ce que VELORA conserve sur vous.</p>
-        <a href="/export" download className={buttonClass("line")}>
-          Télécharger mes données
-        </a>
-      </Section>
-      <Section title="Session">
-        <SignOutForm>
-          <SubmitButton variant="line">Se déconnecter</SubmitButton>
-        </SignOutForm>
-      </Section>
-      <Section title="Supprimer le compte">
-        <DeleteAccountForm captcha={TURNSTILE_SITE_KEY} />
-      </Section>
+      <Link href={`/u/${me.username}`} className="sheet flex items-center gap-3 p-4">
+        <Avatar person={me} />
+        <span className="min-w-0">
+          <PersonName person={me} />
+          <span className="block truncate text-sm text-muted">@{me.username}</span>
+        </span>
+      </Link>
+      <SettingsList
+        entries={[
+          { href: "/parametres/profil", label: "Profil", hint: "Nom, photo, couverture, biographie, pays", Icon: UserRound, gem: "gold" },
+          { href: "/parametres/compte", label: "Compte et sécurité", hint: "Mot de passe, appareils connectés, mes données", Icon: KeyRound, gem: "emerald" },
+          { href: "/parametres/confidentialite", label: "Confidentialité", hint: "Compte privé, messages, membres bloqués", Icon: Lock, gem: "sapphire" },
+          { href: "/parametres/publications", label: "Publications", hint: "Qui voit et qui commente par défaut", Icon: SquarePen, gem: "amethyst" },
+        ]}
+      />
+      <SettingsList
+        entries={[
+          { href: "/parametres/notifications", label: "Notifications et sons", hint: "Téléphone, réactions, commentaires, abonnés", Icon: Bell, gem: "ruby" },
+          { href: "/parametres/affichage", label: "Affichage et accessibilité", hint: "Thème, taille du texte, contraste, animations", Icon: Palette, gem: "amber" },
+          { href: "/parametres/donnees", label: "Données mobiles", hint: "Économiser votre forfait Internet", Icon: Database, gem: "turquoise" },
+        ]}
+      />
+      <SettingsList
+        entries={[
+          { href: "/enregistrements", label: "Enregistrements", hint: "Les publications que vous gardez", Icon: Bookmark, gem: "gold" },
+          { href: "/corbeille", label: "Corbeille", hint: "Restaurer ou effacer vos publications", Icon: Trash2, gem: "ruby" },
+          { href: "/parrainage", label: "Inviter des amis", hint: "Votre lien d'invitation", Icon: Gift, gem: "emerald" },
+          { href: "/aide", label: "Aide et contact", hint: "Réponses rapides, nous écrire", Icon: LifeBuoy, gem: "sapphire" },
+        ]}
+      />
+      <SignOutForm>
+        <SubmitButton variant="line" className="w-full">
+          Se déconnecter
+        </SubmitButton>
+      </SignOutForm>
+      <SettingsList entries={[{ href: "/parametres/supprimer", label: "Supprimer mon compte", hint: "Effacement définitif", Icon: UserRoundX, gem: "ruby" }]} />
       <LegalLinks className="px-1" />
     </div>
   );

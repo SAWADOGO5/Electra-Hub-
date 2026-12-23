@@ -8,10 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/field";
 import { showToast } from "@/components/ui/toast";
 import { playSound } from "@/lib/sounds";
-import type { Visibility } from "@/lib/types";
+import type { CommentsFrom, SharedPost, Visibility } from "@/lib/types";
 import { uploadImage } from "@/lib/upload";
 import { usePictures } from "@/lib/use-pictures";
 import { LIMITS } from "@/lib/validation";
+import { AudienceFields } from "./audience-fields";
+import { SharedNews, SharedOriginal } from "./shared";
 
 const PUBLISHED: Record<Visibility, string> = {
   public: "Votre publication est en ligne.",
@@ -19,10 +21,18 @@ const PUBLISHED: Record<Visibility, string> = {
   private: "Publié. Vous seul pouvez le voir.",
 };
 
-export function Composer({ me }: { me: string }) {
+type Props = {
+  me: string;
+  /** Choix par défaut, réglés dans Paramètres. */
+  defaults: { visibility: Visibility; comments: CommentsFrom };
+  shared?: { post: SharedPost } | { article: { url: string; title: string; source: string } } | null;
+};
+
+export function Composer({ me, defaults, shared = null }: Props) {
   const router = useRouter();
   const [body, setBody] = useState("");
-  const [visibility, setVisibility] = useState<Visibility>("public");
+  const [visibility, setVisibility] = useState(defaults.visibility);
+  const [comments, setComments] = useState(defaults.comments);
   const [step, setStep] = useState("");
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -37,7 +47,14 @@ export function Composer({ me }: { me: string }) {
         media.push({ ...(await uploadImage("post-media", me, picture.file, 1600)), alt: picture.alt });
       }
       setStep("Publication…");
-      const result = await createPost({ body, visibility, media });
+      const result = await createPost({
+        body,
+        visibility,
+        comments,
+        media,
+        shared: shared && "post" in shared ? shared.post.id : null,
+        link: shared && "article" in shared ? shared.article.url : null,
+      });
       if (result.ok) {
         // Le serveur a confirmé : la publication existe vraiment.
         showToast({ text: PUBLISHED[visibility], link: { href: `/publication/${result.id}`, label: "Voir" } });
@@ -53,7 +70,7 @@ export function Composer({ me }: { me: string }) {
     setStep("");
   }
 
-  const empty = !body.trim() && !pictures.length;
+  const empty = !shared && !body.trim() && !pictures.length;
   return (
     <form
       className="sheet space-y-4 p-4 sm:p-5"
@@ -68,14 +85,16 @@ export function Composer({ me }: { me: string }) {
       <textarea
         id="body"
         dir="auto"
-        rows={5}
+        rows={shared ? 2 : 5}
         maxLength={LIMITS.post}
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        placeholder="Qu'avez-vous envie de partager ?"
-        className="min-h-36 w-full resize-none bg-transparent text-lg leading-relaxed outline-none field-sizing-content placeholder:text-muted"
+        placeholder={shared ? "Donnez votre avis (facultatif)" : "Qu'avez-vous envie de partager ?"}
+        className={`${shared ? "min-h-20" : "min-h-36"} w-full resize-none bg-transparent text-lg leading-relaxed outline-none field-sizing-content placeholder:text-muted`}
       />
       {body.length > LIMITS.post - 300 && <p className="text-right text-sm text-muted">{LIMITS.post - body.length} restants</p>}
+
+      {shared && ("post" in shared ? <SharedOriginal post={shared.post} /> : <SharedNews {...shared.article} />)}
 
       {pictures.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
@@ -107,29 +126,20 @@ export function Composer({ me }: { me: string }) {
       )}
 
       {error && <Notice>{error}</Notice>}
-      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-        <input ref={input} type="file" accept="image/*" multiple hidden aria-label="Ajouter des photos" onChange={(e) => pick(e.target)} />
-        <Button variant="line" disabled={pictures.length >= LIMITS.images} onClick={() => input.current?.click()}>
-          <ImagePlus className="size-5" aria-hidden />
-          Photo
-        </Button>
-        <label className="sr-only" htmlFor="visibility">
-          Qui peut voir ?
-        </label>
-        <select
-          id="visibility"
-          value={visibility}
-          onChange={(e) => setVisibility(e.target.value as Visibility)}
-          className="min-h-11 rounded-full border border-line bg-surface px-4 text-[0.95rem]"
-        >
-          <option value="public">Tout le monde</option>
-          <option value="followers">Mes abonnés</option>
-          <option value="private">Moi uniquement</option>
-        </select>
-        <Button type="submit" pending={Boolean(step)} disabled={empty} className="ml-auto">
-          Publier
-        </Button>
-      </div>
+      {/* Un partage montre déjà un contenu : on n'y ajoute pas de photos. */}
+      {!shared && (
+        <>
+          <input ref={input} type="file" accept="image/*" multiple hidden aria-label="Ajouter des photos" onChange={(e) => pick(e.target)} />
+          <Button variant="line" disabled={pictures.length >= LIMITS.images} onClick={() => input.current?.click()}>
+            <ImagePlus className="size-5" aria-hidden />
+            Photo
+          </Button>
+        </>
+      )}
+      <AudienceFields visibility={visibility} onVisibility={setVisibility} comments={comments} onComments={setComments} />
+      <Button type="submit" pending={Boolean(step)} disabled={empty} className="w-full">
+        Publier
+      </Button>
       {step && (
         <p role="status" className="text-sm text-muted">
           {step}

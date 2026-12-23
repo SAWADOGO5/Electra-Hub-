@@ -70,6 +70,8 @@ async function route(request: NextRequest) {
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
+    // Le vrai navigateur du membre, pour la liste « Appareils connectés ».
+    global: { headers: { "User-Agent": request.headers.get("user-agent") ?? "" } },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (items, headers) => {

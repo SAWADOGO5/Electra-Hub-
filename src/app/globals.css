@@ -43,6 +43,17 @@
   --turquoise: #0c6370;
 }
 
+/* Contraste renforcé : textes secondaires et bordures plus marqués, dans les deux thèmes. */
+[data-contrast="fort"] {
+  --muted: #dcd3c2;
+  --line: #7a6f5c;
+}
+[data-contrast="fort"][data-theme="ivoire"] .sheet {
+  --muted: #3a3428;
+  --line: #857a60;
+  --accent: #5a3f0c;
+}
+
 @theme inline {
   --color-night: var(--night);
   --color-gold: var(--gold);
@@ -70,6 +81,13 @@
     background: var(--night);
     color-scheme: dark;
     scrollbar-color: #3b352c transparent;
+  }
+  /* Toutes les tailles sont en « rem » : le texte et les boutons grandissent ensemble. */
+  [data-text="grand"] {
+    font-size: 112.5%;
+  }
+  [data-text="tres-grand"] {
+    font-size: 125%;
   }
   body {
     background: var(--night);
@@ -162,4 +180,10 @@
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
   }
+}
+[data-motion="calme"] *,
+[data-motion="calme"] ::before,
+[data-motion="calme"] ::after {
+  animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
 }

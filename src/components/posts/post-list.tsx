@@ -37,7 +37,7 @@ export function PostList({ first, source, me, empty, sponsored = null }: Props) 
     <div className="space-y-4">
       {posts.map((post, i) => (
         <Fragment key={post.id}>
-          <PostCard post={post} me={me} onDeleted={() => setHidden((ids) => [...ids, post.id])} />
+          <PostCard post={post} me={me} showPin={source.kind === "author"} onDeleted={() => setHidden((ids) => [...ids, post.id])} />
           {i === Math.min(AD_AFTER, posts.length) - 1 && ad}
         </Fragment>
       ))}

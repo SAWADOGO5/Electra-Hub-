@@ -19,3 +19,9 @@ export async function getNews(topic: Topic, limit = 30): Promise<Article[]> {
   }
   return data;
 }
+
+export async function getArticle(url: string): Promise<Article | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("news").select("url,title,source,published_at").eq("url", url).maybeSingle();
+  return data;
+}

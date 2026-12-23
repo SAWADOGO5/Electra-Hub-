@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Jost } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
+import { decodeDisplay, DISPLAY_COOKIE } from "@/lib/display";
 import { SITE_URL } from "@/lib/env";
 import "./globals.css";
 
@@ -22,10 +23,17 @@ export const viewport: Viewport = { themeColor: "#090807", colorScheme: "dark" }
 const KEEP_INSTALL = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.veloraInstall=e;dispatchEvent(new Event("velora-install"))})`;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const theme = (await cookies()).get("velora-theme")?.value === "ivoire" ? "ivoire" : "nuit";
+  const display = decodeDisplay((await cookies()).get(DISPLAY_COOKIE)?.value);
   const nonce = /nonce-([^']+)/.exec((await headers()).get("content-security-policy") ?? "")?.[1];
   return (
-    <html lang="fr" data-theme={theme} className={`${body.variable} ${title.variable}`}>
+    <html
+      lang="fr"
+      data-theme={display.theme}
+      data-text={display.text_size}
+      data-contrast={display.high_contrast ? "fort" : undefined}
+      data-motion={display.reduce_motion ? "calme" : undefined}
+      className={`${body.variable} ${title.variable}`}
+    >
       <body className="min-h-dvh font-sans antialiased">
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: KEEP_INSTALL }} />
         {children}

@@ -1,3 +1,5 @@
+import { deviceName } from "@/lib/device";
+import { decodeDisplay, encodeDisplay } from "@/lib/display";
 import { moneyLabel } from "@/lib/market";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isBreached } from "@/lib/breached";
@@ -181,5 +183,21 @@ describe("application Play Store", () => {
   it("n'affiche pas l'aide sur le paiement", () => {
     expect(searchHelp("comment faire une pub")[0]?.web).toBe(true);
     expect(searchHelp("comment faire une pub", true).some((e) => e.web)).toBe(false);
+  });
+});
+
+describe("appareils et affichage", () => {
+  it("reconnaît le navigateur et le système", () => {
+    expect(deviceName("Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36")).toBe("Chrome sur Android");
+    expect(deviceName("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")).toBe("Safari sur iPhone");
+    expect(deviceName("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0")).toBe("Edge sur Windows");
+    expect(deviceName("node")).toBe("Appareil non reconnu");
+    expect(deviceName(null)).toBe("Appareil non reconnu");
+  });
+  it("un cookie d'affichage abîmé redevient l'affichage normal", () => {
+    const choice = { theme: "ivoire", text_size: "grand", high_contrast: true, reduce_motion: false } as const;
+    expect(decodeDisplay(encodeDisplay(choice))).toEqual(choice);
+    const normal = { theme: "nuit", text_size: "normal", high_contrast: false, reduce_motion: false };
+    for (const bad of [undefined, "", "x.y.z", "\"><script>.grand2.2.2"]) expect(decodeDisplay(bad)).toEqual(normal);
   });
 });

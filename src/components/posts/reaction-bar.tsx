@@ -1,19 +1,21 @@
 "use client";
 
-import { Bookmark, MessageCircle, SmilePlus, ThumbsUp } from "lucide-react";
+import { Bookmark, MessageCircle, Share2, SmilePlus, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { react, savePost } from "@/actions/posts";
+import { react } from "@/actions/posts";
 import { formatCount } from "@/lib/locale";
 import { playSound } from "@/lib/sounds";
 import type { Post, ReactionType } from "@/lib/types";
+import { SharePanel } from "./share-panel";
 import { REACTIONS, topReactions, withMine } from "./reactions";
 
-const pill = "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm transition-colors hover:bg-raised";
+const pill = "inline-flex min-h-11 items-center gap-2 rounded-full px-2.5 text-sm transition-colors hover:bg-raised";
 
-export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count" | "comments_count" | "my_reaction" | "reaction_counts" | "is_saved"> }) {
+export function ReactionBar({ post, saved, onSave }: { post: Post; saved: boolean; onSave: () => Promise<void> }) {
   const [mine, setMine] = useState(post.my_reaction);
-  const [saved, setSaved] = useState(post.is_saved);
+  const [sharing, setSharing] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -26,6 +28,7 @@ export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count
     const before = mine;
     const next = mine === type ? null : type;
     setOpen(false);
+    setSharing(false);
     setError("");
     setMine(next);
     setBusy(true);
@@ -36,18 +39,6 @@ export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count
       setError(result.message ?? "");
     } else if (next) {
       void playSound("reaction"); // après la réponse du serveur : le son confirme l'enregistrement
-    }
-  }
-
-  async function toggleSaved() {
-    setError("");
-    setSaved(!saved);
-    setBusy(true);
-    const result = await savePost(post.id, !saved).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
-    setBusy(false);
-    if (!result.ok) {
-      setSaved(saved);
-      setError(result.message ?? "");
     }
   }
 
@@ -72,7 +63,7 @@ export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count
           aria-pressed={mine !== null}
           aria-label={current ? `Retirer ma réaction : ${current.label}` : "J'aime"}
           onClick={() => choose(mine ?? "like")}
-          className={`${pill} font-semibold ${current?.color ?? "text-muted"}`}
+          className={`${pill} min-w-0 font-semibold ${current?.color ?? "text-muted"}`}
         >
           {current ? (
             <span key={current.type} className="animate-pop text-xl leading-none" aria-hidden>
@@ -81,13 +72,16 @@ export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count
           ) : (
             <ThumbsUp className="size-5" aria-hidden />
           )}
-          {current?.label ?? "J'aime"}
+          <span className="truncate">{current?.label ?? "J'aime"}</span>
         </button>
         <button
           type="button"
           aria-expanded={open}
           aria-label="Choisir une réaction"
-          onClick={() => setOpen(!open)}
+          onClick={() => {
+            setOpen(!open);
+            setSharing(false);
+          }}
           className={`${pill} -ml-2 ${open ? "text-accent" : "text-muted"}`}
         >
           <SmilePlus className="size-5" aria-hidden />
@@ -98,10 +92,28 @@ export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count
         </Link>
         <button
           type="button"
-          disabled={busy}
+          aria-label="Partager"
+          aria-expanded={sharing}
+          onClick={() => {
+            setSharing(!sharing);
+            setOpen(false);
+          }}
+          className={`${pill} ${sharing ? "text-accent" : "text-muted"}`}
+        >
+          <Share2 className="size-5" aria-hidden />
+          <span className="hidden min-[360px]:inline">Partager</span>
+          {post.shares_count > 0 && <span data-testid="shares-count">{formatCount(post.shares_count)}</span>}
+        </button>
+        <button
+          type="button"
+          disabled={saving}
           aria-pressed={saved}
           aria-label="Enregistrer"
-          onClick={toggleSaved}
+          onClick={async () => {
+            setSaving(true);
+            await onSave();
+            setSaving(false);
+          }}
           className={`${pill} ml-auto ${saved ? "text-accent" : "text-muted"}`}
         >
           <Bookmark className="size-5" fill={saved ? "currentColor" : "none"} aria-hidden />
@@ -125,6 +137,7 @@ export function ReactionBar({ post }: { post: Pick<Post, "id" | "reactions_count
           ))}
         </div>
       )}
+      {sharing && <SharePanel postId={post.id} inside={post.visibility === "public" && !post.removed_at && (!post.is_share || post.original !== null)} />}
       {error && (
         <p role="alert" className="px-3 pt-1 text-sm text-danger">
           {error}

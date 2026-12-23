@@ -23,8 +23,8 @@ export async function GET() {
 
   const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, notifications, verifications, sponsorships, adPayments, devices, messages, invited, invitedBy, adDays, groups, listings, marketContacts, reviews] = await Promise.all([
     supabase.auth.getUser(),
-    all("profile_private", "birth_date,ads_by_country,message_requests,invite_code,phone", "user_id", ["user_id"]),
-    all("posts", "id,body,visibility,created_at,removed_at,media:post_media(path,alt)", "author_id", ["created_at", "id"]),
+    all("profile_private", "birth_date,ads_by_country,message_requests,invite_code,phone,theme,text_size,high_contrast,reduce_motion,data_saver,sounds,post_visibility,post_comments,notify_reactions,notify_comments,notify_follows,notify_shares,notify_messages", "user_id", ["user_id"]),
+    all("posts", "id,body,visibility,comments_from,created_at,edited_at,pinned_at,trashed_at,removed_at,is_share,shared_post_id,link_url,link_title,link_source,media:post_media(path,alt)", "author_id", ["created_at", "id"]),
     all("comments", "id,post_id,parent_id,body,created_at,removed_at", "author_id", ["created_at", "id"]),
     all("reactions", "post_id,type,created_at", "user_id", ["post_id"]),
     all("follows", "following_id,status,created_at", "follower_id", ["following_id"]),

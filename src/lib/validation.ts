@@ -58,10 +58,16 @@ export const profileSchema = z.object({
   country,
   language,
 });
+const visibilitySchema = z.enum(["public", "followers", "private"]);
+const commentsFromSchema = z.enum(["everyone", "followers", "nobody"]);
 export const postSchema = z
   .object({
+    comments: commentsFromSchema,
+    /** Publication ou actualité partagée. */
+    shared: z.uuid().nullable(),
+    link: z.url().max(1000).nullable(),
     body: z.string().trim().max(LIMITS.post, "5 000 caractères maximum."),
-    visibility: z.enum(["public", "followers", "private"]),
+    visibility: visibilitySchema,
     media: z
       .array(
         z.object({
@@ -73,7 +79,33 @@ export const postSchema = z
       )
       .max(LIMITS.images, "4 photos maximum."),
   })
-  .refine((p) => p.body || p.media.length, "Écrivez quelque chose ou ajoutez une photo.");
+  .refine((p) => p.body || p.media.length || p.shared || p.link, "Écrivez quelque chose ou ajoutez une photo.");
+export const editSchema = z.object({
+  id: z.uuid(),
+  body: z.string().trim().max(LIMITS.post, "5 000 caractères maximum."),
+  visibility: visibilitySchema,
+  comments: commentsFromSchema,
+});
+/** Réglages modifiables depuis Paramètres : une clé inconnue est refusée. */
+export const settingsSchema = z
+  .strictObject({
+    ads_by_country: z.boolean(),
+    message_requests: z.boolean(),
+    theme: z.enum(["nuit", "ivoire"]),
+    text_size: z.enum(["normal", "grand", "tres-grand"]),
+    high_contrast: z.boolean(),
+    reduce_motion: z.boolean(),
+    data_saver: z.boolean(),
+    sounds: z.boolean(),
+    post_visibility: visibilitySchema,
+    post_comments: commentsFromSchema,
+    notify_reactions: z.boolean(),
+    notify_comments: z.boolean(),
+    notify_follows: z.boolean(),
+    notify_shares: z.boolean(),
+    notify_messages: z.boolean(),
+  })
+  .partial();
 export const commentSchema = z.object({
   post_id: z.uuid(),
   parent_id: z.uuid().nullable(),

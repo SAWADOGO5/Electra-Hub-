@@ -1,18 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { z } from "zod";
+import { isBreached } from "@/lib/breached";
 import { friendlyError } from "@/lib/errors";
 import { getUserId, requireMember } from "@/lib/session";
+import { rememberDisplay } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
-import type { ActionState } from "@/lib/types";
-import { captchaToken, fieldErrors, invitationSchema, onboardingSchema, profileSchema } from "@/lib/validation";
+import type { ActionState, Settings } from "@/lib/types";
+import { captchaToken, fieldErrors, invitationSchema, onboardingSchema, passwordSchema, profileSchema, settingsSchema } from "@/lib/validation";
 
-async function savePrivate(choice: { ads_by_country: boolean } | { message_requests: boolean }) {
+async function savePrivate(choice: Partial<Settings>) {
   const id = await getUserId();
   const supabase = await createClient();
-  return supabase.from("profile_private").update(choice).eq("user_id", id ?? "");
+  return supabase.from("profile_private").update(choice).eq("user_id", id ?? "").select("user_id");
 }
 
 const usernameTaken = { ok: false, fields: { username: "Ce nom d'utilisateur est déjà pris." } };
@@ -81,29 +83,53 @@ export async function setPrivacy(isPrivate: boolean): Promise<ActionState> {
   return { ok: true };
 }
 
-export async function setAdsByCountry(allowed: boolean): Promise<ActionState> {
-  await requireMember();
-  const { error } = await savePrivate({ ads_by_country: allowed === true });
-  if (error) return { ok: false, message: friendlyError(error) };
+/** Enregistre un réglage dans la base ; il suit le membre sur tous ses appareils. */
+export async function saveSettings(input: unknown): Promise<ActionState> {
+  const me = await requireMember();
+  const parsed = settingsSchema.safeParse(input);
+  if (!parsed.success || !Object.keys(parsed.data).length) return { ok: false, message: friendlyError(null) };
+  const { data, error } = await savePrivate(parsed.data as Partial<Settings>);
+  if (error || !data.length) return { ok: false, message: friendlyError(error) };
+  await rememberDisplay(me.id);
   revalidatePath("/", "layout");
   return { ok: true };
 }
 
-export async function setMessageRequests(allowed: boolean): Promise<ActionState> {
+/** Sans identifiant : tous les appareils, sauf celui-ci. */
+export async function disconnectDevice(id: string | null): Promise<ActionState> {
   await requireMember();
-  const { error } = await savePrivate({ message_requests: allowed === true });
+  if (id !== null && !z.uuid().safeParse(id).success) return { ok: false, message: friendlyError(null) };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("disconnect_device", id === null ? {} : { p_id: id });
   if (error) return { ok: false, message: friendlyError(error) };
-  revalidatePath("/", "layout");
-  return { ok: true };
+  revalidatePath("/parametres/compte");
+  return { ok: true, message: "C'est fait. L'accès se coupe tout de suite ou, au plus tard, dans une heure." };
 }
 
-export async function setTheme(theme: "nuit" | "ivoire") {
-  (await cookies()).set("velora-theme", theme === "ivoire" ? "ivoire" : "nuit", {
-    maxAge: 31536000,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-  });
-  revalidatePath("/", "layout");
+/** On redemande le mot de passe : un téléphone laissé ouvert ne suffit pas. */
+async function checkPassword(form: FormData): Promise<ActionState> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user?.email) redirect("/connexion");
+  const { error } = await supabase.auth.signInWithPassword({ email: auth.user.email, password: String(form.get("password") ?? ""), options: captchaToken(form) });
+  if (!error) return { ok: true };
+  if (error.code === "invalid_credentials") return { ok: false, fields: { password: "Mot de passe incorrect." } };
+  return { ok: false, message: friendlyError(error) };
+}
+
+export async function changePassword(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireMember();
+  const next = passwordSchema.safeParse(form.get("new_password"));
+  if (!next.success) return { ok: false, fields: { new_password: next.error.issues[0]!.message } };
+  if (await isBreached(next.data)) return { ok: false, fields: { new_password: friendlyError({ message: "breached_password" }) } };
+  const check = await checkPassword(form);
+  if (!check.ok) return check;
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: next.data });
+  if (error) return { ok: false, message: friendlyError(error) };
+  await supabase.auth.signOut({ scope: "others" });
+  revalidatePath("/parametres/compte");
+  return { ok: true, message: "Mot de passe changé. Vos autres appareils sont déconnectés." };
 }
 
 /** Suppression définitive : fichiers d'abord, puis compte et données en cascade. */
@@ -111,16 +137,8 @@ export async function deleteAccount(_: ActionState, form: FormData): Promise<Act
   const id = await getUserId();
   if (!id) redirect("/connexion");
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user?.email) redirect("/connexion");
-  // On redemande le mot de passe : un téléphone laissé ouvert ne suffit pas.
-  const check = await supabase.auth.signInWithPassword({
-    email: auth.user.email,
-    password: String(form.get("password") ?? ""),
-    options: captchaToken(form),
-  });
-  if (check.error?.code === "captcha_failed") return { ok: false, message: friendlyError(check.error) };
-  if (check.error) return { ok: false, fields: { password: "Mot de passe incorrect." } };
+  const check = await checkPassword(form);
+  if (!check.ok) return check;
 
   for (const bucket of ["profile-images", "post-media", "message-media"]) {
     for (;;) {

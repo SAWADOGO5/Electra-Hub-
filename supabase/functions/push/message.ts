@@ -6,6 +6,7 @@ export const NOTIFICATION_TEXT = {
   reaction: "a réagi à votre publication.",
   comment: "a commenté votre publication.",
   reply: "a répondu à votre commentaire.",
+  share: "a partagé votre publication.",
   referral: "a publié grâce à votre invitation : vous gagnez 1 jour de publicité.",
   message: "vous a envoyé un message.",
   message_request: "souhaite vous écrire.",
