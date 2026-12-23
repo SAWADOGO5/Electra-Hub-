@@ -52,9 +52,9 @@ describe("profils", () => {
     expect((await nouveau.db.rpc("complete_profile", { ...args, p_username: awa.username })).error?.code).toBe("23505");
     expect((await nouveau.db.rpc("complete_profile", { ...args, p_username: "Non Valide" })).error?.code).toBe("23514");
     expect((await nouveau.db.rpc("complete_profile", { ...args, p_username: "admin" })).error?.message).toBe("username_reserved");
-    expect(
-      (await nouveau.db.rpc("complete_profile", { ...args, p_username: "enfant_x", p_birth_date: new Date().toISOString().slice(0, 10) })).error?.message,
-    ).toBe("too_young");
+    // 17 ans et demi : refusé par la base elle-même.
+    const young = new Date(Date.now() - 17.5 * 365.25 * 864e5).toISOString().slice(0, 10);
+    expect((await nouveau.db.rpc("complete_profile", { ...args, p_username: "jeune_x", p_birth_date: young })).error?.message).toBe("too_young");
     // Contourner la vérification d'âge par une modification directe est refusé.
     expect((await nouveau.db.from("profiles").update({ username: "contourne_x" }).eq("id", nouveau.id)).error?.message).toBe("profile_incomplete");
     expect((await nouveau.db.rpc("create_post", { p_body: "x", p_visibility: "public" })).error?.message).toBe("profile_incomplete");

@@ -40,7 +40,7 @@ export default function TermsPage() {
       </LegalSection>
       <LegalSection title="Votre compte">
         <ul>
-          <li>Vous devez avoir au moins 13 ans, ou l&apos;âge exigé par la loi de votre pays s&apos;il est plus élevé.</li>
+          <li>Vous devez avoir au moins 18 ans, ou l&apos;âge exigé par la loi de votre pays s&apos;il est plus élevé.</li>
           <li>Donnez une date de naissance exacte et n&apos;utilisez pas l&apos;identité d&apos;une autre personne.</li>
           <li>Gardez votre mot de passe pour vous. VELORA ne vous le demandera jamais par message.</li>
         </ul>

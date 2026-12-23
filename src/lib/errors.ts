@@ -2,7 +2,7 @@
 const MESSAGES: Record<string, string> = {
   rate_limited: "Vous allez un peu vite. Patientez quelques minutes avant de recommencer.",
   username_reserved: "Ce nom d'utilisateur est réservé. Choisissez-en un autre.",
-  too_young: "Il faut avoir au moins 13 ans pour rejoindre VELORA.",
+  too_young: "Il faut avoir au moins 18 ans pour rejoindre VELORA.",
   profile_incomplete: "Terminez d'abord votre profil.",
   empty_post: "Écrivez quelque chose ou ajoutez une photo.",
   invalid_media: "Un fichier n'a pas pu être vérifié. Retirez-le puis ajoutez-le de nouveau.",

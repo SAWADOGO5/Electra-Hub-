@@ -112,7 +112,7 @@ publication, recherche de publications, classement personnalisé (le fil est chr
 | Coût de la vidéo | Une vidéo populaire peut coûter plus que tout le reste | Service spécialisé, durée et qualité limitées, plafond de dépense |
 | Contenus illicites | Responsabilité légale, retrait des magasins d'applications | Modération avant ouverture publique |
 | Données personnelles | Sanctions, perte de confiance | Export et suppression déjà faits ; politique de confidentialité et déclaration auprès de l'autorité de votre pays (au Burkina Faso : CIL, puis ARCOD ; nouvelle loi n° 037-2026/ALP, texte officiel à lire avec le juriste) à faire valider par un juriste |
-| Mineurs | Âge déclaré, non vérifié | 13 ans minimum ; règles renforcées selon les pays |
+| Mineurs | Âge déclaré, non vérifié | 18 ans minimum ; règles renforcées selon les pays |
 | Nom « VELORA » | Peut être déjà déposé | Recherche d'antériorité (OAPI, EUIPO, OMPI) **avant** d'investir dans la marque |
 | Chiffrement des messages | Très difficile à bien faire | Ne rien promettre avant un audit |
 | Base vide au lancement | Les membres ne reviennent pas | Commencer par une communauté précise |
@@ -149,7 +149,7 @@ Hors de Vercel : `AI_GATEWAY_API_KEY` ; `AI_GATEWAY_URL` sert aux tests, avec un
 - La politique CSP est dans `src/proxy.ts`, avec un « nonce » par page : un script injecté ne s'exécute pas. Toute page doit donc rester dynamique.
 - Liens écrits par un membre : toujours `linkThrough()` ; `/lien` montre le vrai nom du site et ne redirige jamais seule vers l'extérieur.
 - Mots de passe volés : `src/lib/breached.ts` (Have I Been Pwned, 5 caractères de l'empreinte).
-- Anti-robot : `components/captcha.tsx` s'affiche si `TURNSTILE_SITE_KEY` est réglée ; Supabase vérifie la preuve. Pare-feu Vercel « Bot Protection » en plus.
+- Anti-robot : `components/captcha.tsx` s'affiche si `TURNSTILE_SITE_KEY` est réglée ; Supabase vérifie la preuve (actif en ligne depuis le 23 décembre 2026). Pare-feu Vercel « Bot Protection » en plus.
 - Produits interdits : `private.forbidden_level()` (`block` refusé, `check` caché jusqu'à la décision). Ajouter un mot = nouvelle migration et un test dans `forbidden.test.ts`. Les messages privés ne sont pas analysés.
 - « Des millions d'utilisateurs » demandera un fil précalculé, un cache et des copies de lecture. Le modèle de données le permet, mais aucun test de charge n'a été fait.
 

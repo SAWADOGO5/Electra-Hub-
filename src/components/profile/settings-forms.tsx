@@ -100,7 +100,7 @@ export function Preferences({ isPrivate, adsByCountry, messageRequests, theme }:
       />
       <Toggle
         label="Demandes de message"
-        hint="Les personnes que vous ne suivez pas peuvent vous envoyer un premier texte. Avant 18 ans, seules celles que vous suivez peuvent vous écrire."
+        hint="Les personnes que vous ne suivez pas peuvent vous envoyer un premier texte."
         checked={messageRequests}
         disabled={pending}
         onChange={(on) =>

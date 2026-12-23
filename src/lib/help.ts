@@ -81,7 +81,7 @@ export const HELP: HelpEntry[] = [
     question: "Comment ne plus recevoir de messages d'inconnus ?",
     link: { href: "/parametres", label: "Ouvrir Paramètres" },
     answer:
-      "Ouvrez Menu, puis Paramètres, et désactivez « Demandes de message ». Seules les personnes que vous suivez pourront alors commencer une conversation. Avant 18 ans, c'est toujours le cas. Pour arrêter une personne précise, ouvrez son profil et touchez « Bloquer ».",
+      "Ouvrez Menu, puis Paramètres, et désactivez « Demandes de message ». Seules les personnes que vous suivez pourront alors commencer une conversation. Pour arrêter une personne précise, ouvrez son profil et touchez « Bloquer ».",
   },
   {
     question: "Qu'est-ce que je gagne en invitant des amis ?",

@@ -87,7 +87,7 @@ export function SignUpForm({ invitation, captcha }: { invitation?: string | unde
       {state.message && <Notice>{state.message}</Notice>}
       {/* Nouvel onglet : la saisie en cours n'est pas perdue. */}
       <p className="text-sm leading-relaxed text-muted">
-        En créant un compte, vous confirmez avoir au moins 13 ans et vous acceptez les{" "}
+        En créant un compte, vous confirmez avoir au moins 18 ans et vous acceptez les{" "}
         <Link href="/conditions" target="_blank" className="text-accent underline underline-offset-4">
           conditions d&apos;utilisation
         </Link>{" "}
@@ -158,7 +158,7 @@ export function OnboardingForm({ countries, languages }: { countries: Options; l
         hint="Unique sur VELORA. Lettres sans accent, chiffres, point ou tiret bas."
         {...bind("username")}
       />
-      <Field label="Date de naissance" type="date" autoComplete="bday" hint="Jamais affichée aux autres membres." {...bind("birth_date")} />
+      <Field label="Date de naissance" type="date" autoComplete="bday" hint="18 ans minimum. Jamais affichée aux autres membres." {...bind("birth_date")} />
       <Select label="Pays" placeholder="Choisir…" options={countries} {...bind("country")} />
       <Select label="Langue principale" options={languages} {...bind("language")} />
       <label className="flex items-start gap-3 text-sm leading-relaxed text-muted">

@@ -22,10 +22,15 @@ describe("validation", () => {
     expect(ageOn("2013-12-22", today)).toBe(13);
     expect(ageOn("2013-12-23", today)).toBe(12);
   });
-  it("refuse les dates impossibles et les moins de 13 ans", () => {
+  it("refuse les dates impossibles et les moins de 18 ans", () => {
     const base = { username: "awa", display_name: "Awa", country: "BF", language: "fr" };
     expect(onboardingSchema.safeParse({ ...base, birth_date: "1995-05-20" }).success).toBe(true);
-    for (const birth_date of ["1995-02-31", "", "1800-01-01", new Date().toISOString().slice(0, 10)])
+    // Né il y a 18 ans aujourd'hui : accepté. Un jour plus tard : refusé.
+    const eighteen = new Date();
+    eighteen.setUTCFullYear(eighteen.getUTCFullYear() - 18);
+    const day = (offset: number) => new Date(eighteen.getTime() + offset * 864e5).toISOString().slice(0, 10);
+    expect(onboardingSchema.safeParse({ ...base, birth_date: day(0) }).success).toBe(true);
+    for (const birth_date of ["1995-02-31", "", "1800-01-01", day(1), new Date().toISOString().slice(0, 10)])
       expect(onboardingSchema.safeParse({ ...base, birth_date }).success).toBe(false);
   });
   it("refuse une publication vide", () => {

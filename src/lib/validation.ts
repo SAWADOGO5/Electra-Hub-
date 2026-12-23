@@ -47,7 +47,7 @@ export const onboardingSchema = z.object({
   birth_date: z.iso
     .date("Indiquez votre date de naissance.")
     .refine((v) => ageOn(v) < 120, "Vérifiez votre date de naissance.")
-    .refine((v) => ageOn(v) >= 13, "Il faut avoir au moins 13 ans pour rejoindre VELORA."),
+    .refine((v) => ageOn(v) >= 18, "Il faut avoir au moins 18 ans pour rejoindre VELORA."),
   country,
   language,
 });

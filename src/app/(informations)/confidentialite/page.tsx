@@ -11,7 +11,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Pour votre compte :</strong> adresse e-mail, mot de passe (sous une forme illisible, même pour nous) et date de naissance,
-            pour vérifier l&apos;âge minimum.
+            pour vérifier l&apos;âge minimum de 18 ans.
           </li>
           <li>
             <strong>Pour votre profil :</strong> nom, nom d&apos;utilisateur, pays, langue, présentation et photos.
