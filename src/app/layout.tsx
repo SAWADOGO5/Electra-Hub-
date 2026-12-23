@@ -10,8 +10,8 @@ const title = Jost({ subsets: ["latin", "latin-ext"], variable: "--font-title", 
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "VELORA · Connect the world", template: "%s · VELORA" },
-  description: "Le réseau social premium, pensé en Afrique et ouvert au monde.",
+  title: { default: "VELORA · Le réseau social né en Afrique", template: "%s · VELORA" },
+  description: "VELORA, le réseau social né d'une vision africaine et ouvert au monde : publications, messages, groupes et Marché. Gratuit, léger sur votre forfait.",
   applicationName: "VELORA",
   appleWebApp: { capable: true, title: "VELORA", statusBarStyle: "black" },
   icons: { icon: "/icons/velora-192.png", apple: "/icons/velora-apple-180.png" },

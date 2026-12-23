@@ -91,5 +91,5 @@ async function route(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|icons/|sw.js|manifest.webmanifest|favicon.ico|icon|apple-icon|robots.txt).*)"],
+  matcher: ["/((?!_next/|icons/|sw.js|manifest.webmanifest|favicon.ico|icon|apple-icon|robots.txt|sitemap.xml).*)"],
 };

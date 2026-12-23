@@ -31,3 +31,16 @@ test("installer : la fenêtre de Facebook renvoie vers Chrome, l'iPhone vers Saf
   const iphone = await open("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1");
   await expect(iphone.getByText("Sur l'écran d'accueil")).toBeVisible();
 });
+
+test("Google : pages publiques listées et lisibles, espace des membres fermé", async ({ request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const robots = await (await request.get("/robots.txt")).text();
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]!).pathname);
+  expect(paths).toContain("/installer");
+  for (const path of paths) {
+    expect(robots).toContain(`Allow: ${path}$`);
+    expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(200);
+  }
+  expect(robots).toMatch(/^Disallow: \/$/m);
+  expect((await request.get("/fil", { maxRedirects: 0 })).status()).toBe(307);
+});

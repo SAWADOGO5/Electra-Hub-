@@ -1,3 +1,16 @@
+# Google voit seulement les pages publiques, jamais les contenus des membres.
 User-agent: *
 Allow: /$
+Allow: /installer$
+Allow: /inscription$
+Allow: /aide$
+Allow: /regles$
+Allow: /conditions$
+Allow: /confidentialite$
+Allow: /_next/
+Allow: /icons/
+Allow: /manifest.webmanifest$
+Allow: /sitemap.xml$
 Disallow: /
+
+Sitemap: https://velora-khaki-three.vercel.app/sitemap.xml
