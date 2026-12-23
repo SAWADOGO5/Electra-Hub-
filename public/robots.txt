@@ -7,6 +7,8 @@ Allow: /aide$
 Allow: /regles$
 Allow: /conditions$
 Allow: /confidentialite$
+Allow: /supprimer-mon-compte$
+Allow: /protection-des-enfants$
 Allow: /_next/
 Allow: /icons/
 Allow: /manifest.webmanifest$

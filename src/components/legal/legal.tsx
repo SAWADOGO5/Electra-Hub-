@@ -9,6 +9,7 @@ export const LEGAL_PAGES = [
   { href: "/conditions", label: "Conditions d'utilisation" },
   { href: "/confidentialite", label: "Confidentialité" },
   { href: "/regles", label: "Règles de la communauté" },
+  { href: "/protection-des-enfants", label: "Protection des enfants" },
 ] as const;
 
 export function LegalLinks({ className = "" }: { className?: string }) {

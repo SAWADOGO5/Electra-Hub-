@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ContactSection, LegalPage, LegalSection } from "@/components/legal/legal";
 import { TURNSTILE_SITE_KEY } from "@/lib/env";
 
@@ -172,6 +173,13 @@ export default function PrivacyPage() {
           <li>télécharger une copie de vos données ;</li>
           <li>supprimer votre compte.</li>
         </ul>
+        <p>
+          Vous ne pouvez plus vous connecter ? Lisez{" "}
+          <Link href="/supprimer-mon-compte" className="text-accent underline underline-offset-4">
+            Supprimer mon compte
+          </Link>
+          .
+        </p>
         <p>
           Vous pouvez aussi saisir l&apos;autorité de protection des données de votre pays. Au Burkina Faso, c&apos;est la CIL, dont les missions
           passent à une nouvelle autorité, l&apos;ARCOD.

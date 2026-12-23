@@ -40,6 +40,14 @@ describe("accès à la modération", () => {
     // On ne peut pas signaler ce que l'on ne voit pas, donc pas l'exposer non plus.
     expect((await report(issa, { post_id: moi })).error).not.toBeNull();
   });
+  it("place la sécurité des enfants avant les contenus plus signalés", async () => {
+    const [banal, urgent] = [await createPost(awa, "banal"), await createPost(awa, "urgent")];
+    for (const by of [issa, chef]) expect((await report(by, { post_id: banal })).error).toBeNull();
+    expect((await report(issa, { post_id: urgent }, "child_safety")).error).toBeNull();
+    const ids = ((await chef.db.rpc("moderation_overview")).data.queue as Item[]).map((i) => i.id);
+    expect(ids.indexOf(urgent)).toBeLessThan(ids.indexOf(banal));
+    expect((await chef.db.rpc("moderate", { p_kind: "post", p_id: urgent, p_action: "remove", p_reason: "child_safety" })).error).toBeNull();
+  });
   it("donne au modérateur la photo signalée, et elle seule", async () => {
     const file = async () => {
       const path = `${awa.id}/${crypto.randomUUID()}.webp`;

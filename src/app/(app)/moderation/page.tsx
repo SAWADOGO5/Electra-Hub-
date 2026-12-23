@@ -83,6 +83,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
             const held = item.kind === "listing" && item.removed;
             return (
               <li key={item.id} className="sheet space-y-4 p-4 sm:p-5">
+                {item.reasons.includes("child_safety") && <p className="font-semibold text-danger">Prioritaire : la sécurité d&apos;un enfant est en jeu</p>}
                 <p className="text-sm text-muted">
                   {KIND_LABELS[item.kind]} · {item.reasons.length} signalement{item.reasons.length > 1 && "s"} ·{" "}
                   {reasons.map(([reason, n]) => `${REASONS[reason]}${n > 1 ? ` (${n})` : ""}`).join(", ")} · {timeAgo(item.first_at)}

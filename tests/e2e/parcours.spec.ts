@@ -221,6 +221,8 @@ test("signalement, retrait, suspension, puis retour", async ({ page }) => {
   await admin.from("user_roles").insert({ user_id: chef.id, role: "admin" });
   const text = `Gagnez un million ${randomUUID()}`;
   const id = await createPost(issa, text);
+  // Signalé après, mais traité avant : la sécurité des enfants passe en premier.
+  const urgent = await createPost(chef, `Urgent ${randomUUID()}`);
 
   await signIn(page, awa);
   await expect(page.getByRole("link", { name: /Modération/ })).toHaveCount(0);
@@ -229,12 +231,17 @@ test("signalement, retrait, suspension, puis retour", async ({ page }) => {
   await page.getByRole("article").getByRole("button", { name: "Options" }).click();
   await page.getByRole("button", { name: "Arnaque" }).click();
   await expect(page.getByText("Signalement enregistré.")).toBeVisible();
+  await page.goto(`/publication/${urgent}`);
+  await page.getByRole("article").getByRole("button", { name: "Options" }).click();
+  await page.getByRole("button", { name: "Mise en danger d'un enfant" }).click();
+  await expect(page.getByText("Signalement enregistré.")).toBeVisible();
 
   await page.context().clearCookies();
   await signIn(page, chef);
   await page.getByRole("link", { name: "Menu", exact: true }).click();
   await page.getByRole("navigation", { name: "Toutes les fonctions" }).getByRole("link", { name: /Modération/ }).click();
   const item = page.getByRole("listitem").filter({ hasText: text }).filter({ has: page.getByLabel("Motif") });
+  await expect(page.getByRole("listitem").filter({ has: page.getByLabel("Motif") }).first()).toContainText("Prioritaire");
   await expect(item.getByLabel("Motif")).toHaveValue("scam");
   await item.getByRole("button", { name: "Retirer et suspendre" }).click();
   await expect(item).toHaveCount(0);
@@ -267,10 +274,13 @@ test("signalement, retrait, suspension, puis retour", async ({ page }) => {
 test("textes légaux lisibles sans compte, depuis l'accueil et l'inscription", async ({ page }) => {
   await page.goto("/");
   const links = page.getByRole("navigation", { name: "Informations légales" });
-  for (const name of ["Conditions d'utilisation", "Confidentialité", "Règles de la communauté"]) {
+  for (const name of ["Conditions d'utilisation", "Confidentialité", "Règles de la communauté", "Protection des enfants"]) {
     await links.getByRole("link", { name }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   }
+  // Google Play l'exige : demander la suppression sans compte.
+  await page.goto("/supprimer-mon-compte");
+  await expect(page.getByRole("link", { name: "Écrire sur WhatsApp" })).toBeVisible();
   await page.goto("/inscription");
   await expect(page.getByRole("link", { name: "conditions d'utilisation" })).toHaveAttribute("href", "/conditions");
   await signIn(page, await createMember("awa"));

@@ -7,6 +7,7 @@ export const REASONS = {
   hate: "Haine",
   violence: "Violence",
   nudity: "Nudité",
+  child_safety: "Mise en danger d'un enfant",
   other: "Autre",
 } as const;
 export type Reason = keyof typeof REASONS;
