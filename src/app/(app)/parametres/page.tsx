@@ -24,7 +24,7 @@ export default async function SettingsHome() {
       </Link>
       <SettingsList
         entries={[
-          { href: "/parametres/profil", label: "Profil", hint: "Nom, photo, couverture, biographie, pays", Icon: UserRound, gem: "gold" },
+          { href: "/parametres/profil", label: "Profil", hint: "Nom, photo, couverture, biographie, pays, services, liens", Icon: UserRound, gem: "gold" },
           { href: "/parametres/compte", label: "Compte et sécurité", hint: "Mot de passe, appareils connectés, mes données", Icon: KeyRound, gem: "emerald" },
           { href: "/parametres/confidentialite", label: "Confidentialité", hint: "Compte privé, messages, membres bloqués", Icon: Lock, gem: "sapphire" },
           { href: "/parametres/publications", label: "Publications", hint: "Qui voit et qui commente par défaut", Icon: SquarePen, gem: "amethyst" },

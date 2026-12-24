@@ -1,10 +1,12 @@
 import { PAGE_CATEGORIES, type PageCategory } from "@/lib/pages";
 import { z } from "zod";
+import { parseLink } from "@/lib/links";
+import type { Entry } from "@/lib/types";
 import { REASONS, type Reason } from "@/lib/moderation";
 import { COUNTRY_CODES, LANGUAGES } from "@/lib/locale";
 import { CONDITIONS, CURRENCIES, MARKET_CATEGORIES, type Condition, type Currency, type MarketCategory } from "@/lib/market";
 
-export const LIMITS = { post: 5000, comment: 2000, message: 2000, voice: 180, voiceComment: 60, reel: 60, reelBytes: 25 * 1024 * 1024, story: 300, bio: 300, name: 60, images: 4, title: 80, listing: 2000, contact: 500, review: 1000, password: 10 } as const;
+export const LIMITS = { post: 5000, comment: 2000, message: 2000, voice: 180, voiceComment: 60, reel: 60, reelBytes: 25 * 1024 * 1024, story: 300, bio: 300, entries: 10, name: 60, images: 4, title: 80, listing: 2000, contact: 500, review: 1000, password: 10 } as const;
 
 /** Nombre de messages chargés à la fois dans une conversation. */
 export const MESSAGES_PAGE = 40;
@@ -52,12 +54,56 @@ export const onboardingSchema = z.object({
   country,
   language,
 });
+/** « maboutique.com » devient « https://maboutique.com ». Rend null si ce n'est pas une adresse de site. */
+export function toLink(value: string): string | null {
+  const text = value.trim();
+  const url = parseLink(/^[a-z][a-z0-9+.-]*:/i.test(text) && !/^[^/:]+:\d/.test(text) ? text : `https://${text}`);
+  return url && url.hostname.includes(".") && url.href.length <= 300 ? url.href : null;
+}
+
+/** Les lignes d'un formulaire, envoyées en texte JSON. Les lignes vides sont ignorées. */
+const entries = (kind: "service" | "link") =>
+  z.string().max(20_000).default("[]").transform((text, ctx): Entry[] => {
+    const wrong = (message: string) => {
+      ctx.addIssue({ code: "custom", message });
+      return z.NEVER;
+    };
+    let rows: unknown;
+    try {
+      rows = JSON.parse(text);
+    } catch {
+      return wrong("Cette liste n'a pas pu être lue. Réessayez.");
+    }
+    const list = z.array(z.object({ label: z.string().trim(), url: z.string().trim() })).safeParse(rows);
+    if (!list.success) return wrong("Cette liste n'a pas pu être lue. Réessayez.");
+    const out: Entry[] = [];
+    for (const { label, url } of list.data) {
+      if (!label && !url) continue;
+      const link = url ? toLink(url) : "";
+      if (link === null) return wrong(`Cette adresse n'est pas correcte : « ${url.slice(0, 60)} ». Exemple : maboutique.com`);
+      if (kind === "service" && !label) return wrong("Écrivez le nom de chaque service.");
+      if (kind === "link" && !link) return wrong(`Ajoutez l'adresse du lien « ${label.slice(0, 60)} ».`);
+      if (label.length > LIMITS.name) return wrong("60 caractères maximum pour un nom.");
+      out.push({ label: label || new URL(link).hostname.replace(/^www\./, "").slice(0, LIMITS.name), url: link });
+    }
+    return out.length > LIMITS.entries ? wrong("10 lignes maximum.") : out;
+  });
+const aboutFields = {
+  skills: z
+    .string()
+    .default("")
+    .transform((v) => [...new Set(v.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean))])
+    .pipe(z.array(z.string().max(40, "40 caractères maximum par compétence. Séparez-les par une virgule.")).max(LIMITS.entries, "10 compétences maximum.")),
+  services: entries("service"),
+  links: entries("link"),
+};
 export const profileSchema = z.object({
   username: usernameSchema,
   display_name: displayName,
   bio: z.string().trim().max(LIMITS.bio, "300 caractères maximum."),
   country,
   language,
+  ...aboutFields,
 });
 const visibilitySchema = z.enum(["public", "followers", "private"]);
 const commentsFromSchema = z.enum(["everyone", "followers", "nobody"]);
@@ -179,6 +225,9 @@ export const pageSchema = z.object({
   name: z.string().trim().min(2, "Donnez un nom d'au moins 2 lettres.").max(LIMITS.name, "60 caractères maximum."),
   category: z.enum(codes<PageCategory>(PAGE_CATEGORIES), "Choisissez une catégorie."),
   bio: z.string().trim().max(LIMITS.bio, "300 caractères maximum."),
+  country: z.union([z.literal("").transform(() => null), country]),
+  language: z.union([z.literal("").transform(() => null), language]),
+  ...aboutFields,
 });
 export const marketCategorySchema = z.enum(codes<MarketCategory>(MARKET_CATEGORIES), "Choisissez une catégorie.");
 export const listingSchema = z.object({

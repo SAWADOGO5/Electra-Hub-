@@ -22,7 +22,11 @@ export type ReactionType =
   | "sad"
   | "angry";
 
-export type Profile = {
+/** Service ou lien d'un profil ou d'une page ; l'adresse d'un service peut être vide. */
+export type Entry = { label: string; url: string };
+export type About = { skills: string[]; services: Entry[]; links: Entry[] };
+
+export type Profile = About & {
   id: string;
   username: string;
   display_name: string;
@@ -60,7 +64,9 @@ export type Media = {
 
 /** Le strict nécessaire pour signer une publication au nom d'une page. */
 export type PageRef = { id: string; name: string; avatar_path: string | null };
-export type MemberPage = PageRef & {
+export type MemberPage = PageRef & About & {
+  country: string | null;
+  language: string | null;
   category: PageCategory;
   bio: string;
   cover_path: string | null;

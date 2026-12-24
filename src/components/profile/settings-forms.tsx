@@ -5,6 +5,7 @@ import { useActionState, useOptimistic, useRef, useState, useTransition } from "
 import { changePassword, deleteAccount, disconnectDevice, saveSettings, setPrivacy, setProfileImage, updateProfile } from "@/actions/profile";
 import { setPageImage } from "@/actions/pages";
 import { Captcha } from "@/components/captcha";
+import { AboutFields } from "@/components/profile/about-fields";
 import { AudienceFields } from "@/components/posts/audience-fields";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { Field, Notice, Select, TextArea } from "@/components/ui/field";
@@ -45,6 +46,7 @@ export function ProfileForm({ me, countries, languages }: { me: Profile; countri
       <TextArea label="Biographie" rows={3} maxLength={LIMITS.bio} {...bind("bio")} />
       <Select label="Pays" options={countries} {...bind("country")} />
       <Select label="Langue principale" options={languages} {...bind("language")} />
+      <AboutFields about={me} errors={state.fields} />
       {state.message && <Notice tone={state.ok ? "success" : "error"}>{state.message}</Notice>}
       <SubmitButton>Enregistrer</SubmitButton>
     </form>

@@ -7,7 +7,7 @@ import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, D
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
-const MEMBER_PAGE = "id,name,category,bio,avatar_path,cover_path,followers_count,posts_count,created_at,removed_at,owner:profiles!pages_owner_id_fkey(id,username)";
+const MEMBER_PAGE = "id,name,category,bio,country,language,skills,services,links,avatar_path,cover_path,followers_count,posts_count,created_at,removed_at,owner:profiles!pages_owner_id_fkey(id,username)";
 const SHARED = `id,body,created_at,link_url,link_title,link_source,author:profiles!posts_author_id_fkey(${PERSON}),page:pages(id,name,avatar_path),media:post_media(path,width,height,alt,position,video_path,video_seconds)`;
 const POST = `${SHARED},visibility,reactions_count,comments_count,shares_count,removed_at,edited_at,pinned_at,trashed_at,comments_from,can_comment,is_share,original(${SHARED}),my_reaction,reaction_counts,is_saved`;
 

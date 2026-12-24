@@ -59,6 +59,10 @@ export default function PrivacyPage() {
           <li>Un commentaire vocal s&apos;écoute par les personnes qui peuvent voir la publication. Le micro s&apos;ouvre seulement quand vous touchez son bouton.</li>
           <li>Vous seul voyez la liste des appareils où votre compte est ouvert : navigateur, système et dernière activité.</li>
           <li>Votre photo de profil et votre couverture peuvent être ouvertes par toute personne qui possède leur adresse exacte.</li>
+          <li>
+            Votre langue, votre pays et, si vous les ajoutez, vos compétences, vos services et vos liens sont visibles par tous les membres
+            connectés, même si votre compte est privé. N&apos;y écrivez rien de confidentiel.
+          </li>
           <li>Vous seul voyez vos enregistrements et vos notifications.</li>
           <li>
             Nous retenons quelles publications se sont affichées sur votre écran, pour compter chaque personne une seule fois. L&apos;auteur voit

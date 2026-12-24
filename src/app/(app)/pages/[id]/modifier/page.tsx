@@ -4,6 +4,7 @@ import { DeletePageButton, PageForm } from "@/components/pages/page-forms";
 import { ImagePicker } from "@/components/profile/settings-forms";
 import { SettingsSection } from "@/components/profile/settings-page";
 import { buttonClass } from "@/components/ui/button-class";
+import { countries, LANGUAGES } from "@/lib/locale";
 import { getPage } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
@@ -27,7 +28,7 @@ export default async function EditPagePage({ params }: { params: Promise<{ id: s
             <ImagePicker me={me.id} page={page.id} kind="avatar" label="Changer la photo" />
             <ImagePicker me={me.id} page={page.id} kind="cover" label="Changer la couverture" />
           </div>
-          <PageForm page={page} />
+          <PageForm page={page} countries={countries()} languages={LANGUAGES} />
         </SettingsSection>
       )}
       <SettingsSection title="Supprimer la page">

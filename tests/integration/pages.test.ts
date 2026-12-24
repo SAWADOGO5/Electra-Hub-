@@ -155,3 +155,35 @@ describe("modération d'une page", () => {
     expect((await admin.from("posts").select("id").eq("id", post)).data).toEqual([]);
   });
 });
+
+describe("compétences, services et liens", () => {
+  const good = { skills: ["couture"], services: [{ label: "Retouches", url: "" }], links: [{ label: "Boutique", url: "https://awa.example/" }] };
+  it("chacun modifie les siens ; les autres membres les lisent", async () => {
+    const id = await page(awa, "Vitrine");
+    for (const [table, target] of [["pages", id], ["profiles", awa.id]] as const) {
+      expect((await awa.db.from(table).update(good).eq("id", target)).error).toBeNull();
+      expect((await issa.db.from(table).update({ links: [] }).eq("id", target).select("id")).data).toEqual([]);
+      expect((await issa.db.from(table).select("skills,services,links").eq("id", target).single()).data).toEqual(good);
+      expect((await visitor().from(table).select("links")).error).not.toBeNull();
+    }
+    expect((await awa.db.from("pages").update({ country: "BF", language: "fr" }).eq("id", id)).error).toBeNull();
+  });
+  it("la base refuse un lien dangereux ou une liste mal formée", async () => {
+    const link = (url: unknown, extra = {}) => ({ links: [{ label: "x", url, ...extra }] });
+    const eleven = Array.from({ length: 11 }, (_, i) => `c${i}`);
+    for (const bad of [link("javascript:alert(1)"), link(""), link(null), link("https://a.b", { x: 1 }), { links: {} }, { links: ["a"] }, { services: [{ label: "", url: "" }] }, { services: [{ label: "x", url: "data:x" }] }, { skills: eleven }, { skills: [" a"] }])
+      expect((await awa.db.from("profiles").update(bad).eq("id", awa.id)).error?.code, JSON.stringify(bad)).toBe("23514");
+  });
+  it("un service interdit est signalé et lisible par la modération ; un membre suspendu ne modifie rien", async () => {
+    const m = await createMember("douteux");
+    const id = await page(m, "Divers");
+    const bad = { services: [{ label: "Vends cannabis, livraison", url: "" }] };
+    expect((await m.db.from("pages").update(bad).eq("id", id)).error).toBeNull();
+    expect((await m.db.from("profiles").update(bad).eq("id", m.id)).error).toBeNull();
+    for (const [column, target] of [["page_id", id], ["profile_id", m.id]] as const) expect((await admin.from("reports").select("id").eq(column, target)).data).toHaveLength(1);
+    expect(JSON.stringify((await chef.db.rpc("moderation_overview")).data)).toContain("Vends cannabis, livraison");
+    await admin.from("suspensions").insert({ user_id: m.id, reason: "illegal" });
+    expect((await m.db.from("profiles").update({ skills: ["x"] }).eq("id", m.id)).error?.message).toBe("suspended");
+    expect((await m.db.from("pages").update({ skills: ["x"] }).eq("id", id)).error?.message).toBe("suspended");
+  });
+});

@@ -5,6 +5,7 @@ import { FollowPageButton } from "@/components/pages/page-forms";
 import { MediaGrid } from "@/components/posts/media-grid";
 import { PostList } from "@/components/posts/post-list";
 import { ItemMenu } from "@/components/posts/post-menu";
+import { AboutLines } from "@/components/profile/about-lines";
 import { Glance, mediaView, ProfileHeader, ProfileTabs } from "@/components/profile/profile-header";
 import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/states";
@@ -78,6 +79,7 @@ export default async function MemberPagePage({ params, searchParams }: Props) {
       >
         <ProfileTabs base={`/pages/${page.id}`} active={view} />
         <Glance>
+          <AboutLines about={page} editHref={mine && !page.removed_at ? `/pages/${page.id}/modifier` : null} />
           <li>
             <Globe aria-hidden />
             Page visible par tous les membres

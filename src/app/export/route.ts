@@ -48,7 +48,7 @@ export async function GET() {
     all("stories", "id,body,color,visibility,media_path,created_at,expires_at", "author_id", ["created_at", "id"]),
     all("story_views", "story_id,seen_at", "viewer_id", ["story_id"]),
     all("post_views", "post_id,seen_at", "viewer_id", ["post_id"]),
-    all("pages", "id,name,category,bio,avatar_path,cover_path,followers_count,removed_at,created_at", "owner_id", ["created_at", "id"]),
+    all("pages", "id,name,category,bio,country,language,skills,services,links,avatar_path,cover_path,followers_count,removed_at,created_at", "owner_id", ["created_at", "id"]),
     all("page_followers", "page_id,created_at", "user_id", ["page_id"]),
   ]);
 

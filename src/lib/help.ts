@@ -59,7 +59,14 @@ export const HELP: HelpEntry[] = [
     words: "pages boutique entreprise artiste association marque creer officielle",
     link: { href: "/pages/nouvelle", label: "Créer une page" },
     answer:
-      "Ouvrez le menu ☰ en haut à gauche, touchez « Pages », puis « Créer une page ». Écrivez le nom, choisissez la catégorie et touchez « Créer la page ». Ensuite, touchez les appareils photo pour ajouter la photo et la couverture. Le crayon, en haut, sert à changer le texte. C'est gratuit, cinq pages au maximum. Votre nom d'utilisateur s'affiche sur la page.",
+      "Ouvrez le menu ☰ en haut à gauche, touchez « Pages », puis « Créer une page ». Écrivez le nom, choisissez la catégorie et touchez « Créer la page ». Ensuite, touchez les appareils photo pour ajouter la photo et la couverture. Le crayon, en haut, sert à changer le texte et à ajouter vos services et vos liens. C'est gratuit, cinq pages au maximum. Votre nom d'utilisateur s'affiche sur la page.",
+  },
+  {
+    question: "Comment ajouter mes services, mes compétences ou le lien de ma boutique ?",
+    words: "service competence lien liens boutique site whatsapp profil page langue pays",
+    link: { href: "/parametres/profil", label: "Modifier mon profil" },
+    answer:
+      "Pour votre profil, touchez le crayon en haut de votre profil. Pour une page, ouvrez-la et touchez son crayon. Écrivez vos compétences séparées par des virgules. Touchez « Ajouter un service » ou « Ajouter un lien », écrivez le nom et l'adresse, puis « Enregistrer ». Le lien peut mener à votre boutique, votre site ou une autre page. Les membres voient une page d'alerte avant de quitter VELORA.",
   },
   {
     question: "Comment publier au nom de ma page ?",

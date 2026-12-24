@@ -1,15 +1,16 @@
-import { CirclePlus, Flag, Languages, Lock, MapPin, Megaphone, MessageCircle, Newspaper, SquarePen, Store } from "lucide-react";
+import { CirclePlus, Flag, Lock, Megaphone, MessageCircle, Newspaper, SquarePen, Store } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MediaGrid } from "@/components/posts/media-grid";
 import { PostList } from "@/components/posts/post-list";
 import { ItemMenu } from "@/components/posts/post-menu";
 import { PersonName } from "@/components/profile/avatar";
+import { AboutLines } from "@/components/profile/about-lines";
 import { Glance, mediaView, ProfileHeader, ProfileTabs } from "@/components/profile/profile-header";
 import { RelationButton } from "@/components/profile/relation-button";
 import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/states";
-import { countryName, formatCount, LANGUAGES } from "@/lib/locale";
+import { formatCount } from "@/lib/locale";
 import { SellerScore } from "@/components/market/score";
 import { getMyPages, getPosts, getSellerSummary } from "@/lib/queries";
 import { PROFILE_COLUMNS, requireMember } from "@/lib/session";
@@ -43,7 +44,6 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   const blocked = Boolean(block.data);
   const locked = !isMe && person.is_private && status !== "accepted";
   const source = { kind: "author", authorId: person.id, ...(view ? { only: view } : {}) } as const;
-  const language = LANGUAGES.find((l) => l.code === person.language)?.label;
   const pages = owned.filter((p) => !p.removed_at);
   const first = blocked || locked ? null : await getPosts(source);
 
@@ -104,18 +104,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
       >
         {first && <ProfileTabs base={`/u/${person.username}`} active={view} />}
         <Glance>
-          {language && (
-            <li>
-              <Languages aria-hidden />
-              Parle {language}
-            </li>
-          )}
-          {person.country && (
-            <li>
-              <MapPin aria-hidden />
-              {countryName(person.country)}
-            </li>
-          )}
+          <AboutLines about={person} editHref={isMe ? "/parametres/profil" : null} />
           <li>
             <Newspaper aria-hidden />
             {formatCount(person.posts_count)} publication{person.posts_count > 1 && "s"}

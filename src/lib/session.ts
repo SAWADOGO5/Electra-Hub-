@@ -6,7 +6,7 @@ import type { Account, Profile, Suspension } from "@/lib/types";
 
 /** Colonnes du profil ; « search_text » est interne, on ne la charge jamais. */
 export const PROFILE_COLUMNS =
-  "id,username,display_name,bio,avatar_path,cover_path,country,language,is_private,account_type,is_verified,followers_count,following_count,posts_count,created_at";
+  "id,username,display_name,bio,avatar_path,cover_path,country,language,skills,services,links,is_private,account_type,is_verified,followers_count,following_count,posts_count,created_at";
 
 /** Identité vérifiée cryptographiquement. Mémorisée le temps d'une requête. */
 export const getUserId = cache(async (): Promise<string | null> => {

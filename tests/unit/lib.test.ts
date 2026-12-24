@@ -12,7 +12,27 @@ import { REACTIONS, topReactions, withMine } from "@/components/posts/reactions"
 import { paymentCode, phoneLabel, priceLabel } from "@/lib/promotion";
 import { NOTIFICATION_TEXT, pushMessage, type NotificationType } from "../../supabase/functions/push/message";
 import { toInternational } from "@/lib/phone";
-import { adPaymentSchema, ageOn, listingSchema, paymentSettingsSchema, onboardingSchema, postSchema, reactionSchema, safePath, usernameSchema } from "@/lib/validation";
+import { adPaymentSchema, ageOn, listingSchema, paymentSettingsSchema, onboardingSchema, postSchema, reactionSchema, profileSchema, safePath, toLink, usernameSchema } from "@/lib/validation";
+
+describe("présentation", () => {
+  it("adresses complétées ou refusées", () => {
+    expect(toLink(" maboutique.com ")).toBe("https://maboutique.com/");
+    expect(toLink("http://site.bf/a?b=1")).toBe("http://site.bf/a?b=1");
+    expect(toLink("site.bf:8080/x")).toBe("https://site.bf:8080/x");
+    for (const ko of ["javascript:alert(1)", "data:text/html,x", "mailto:a@b.c", "boutique", "ma boutique.com", `a.com/${"x".repeat(300)}`]) expect(toLink(ko), ko).toBeNull();
+  });
+  it("compétences, services et liens", () => {
+    const read = (extra: object) => profileSchema.safeParse({ username: "awa", display_name: "Awa", bio: "", country: "BF", language: "fr", ...extra });
+    expect(read({}).data).toMatchObject({ skills: [], services: [], links: [] });
+    const rows = (label: string, url: string) => JSON.stringify([{ label, url }, { label: " ", url: "" }]);
+    expect(read({ skills: "couture, , broderie,couture", services: rows("Retouches", ""), links: rows("", "www.awa.com") }).data).toMatchObject({
+      skills: ["couture", "broderie"],
+      services: [{ label: "Retouches", url: "" }],
+      links: [{ label: "awa.com", url: "https://www.awa.com/" }],
+    });
+    for (const ko of [{ services: rows("", "a.com") }, { links: rows("Site", "") }, { links: rows("Site", "javascript:x") }, { links: "{" }, { links: "[1]" }, { skills: "a,b,c,d,e,f,g,h,i,j,k" }]) expect(read(ko).success, JSON.stringify(ko)).toBe(false);
+  });
+});
 
 describe("validation", () => {
   it("noms d'utilisateur", () => {

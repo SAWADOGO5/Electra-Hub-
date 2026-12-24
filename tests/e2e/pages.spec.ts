@@ -82,3 +82,39 @@ test("page : créer, publier en son nom, suivre, supprimer", async ({ page, brow
   await expect(visitor.getByRole("heading", { level: 1, name })).toHaveCount(0);
   await other.close();
 });
+
+test("services, compétences et liens : profil et page", async ({ page }) => {
+  const awa = await createMember("services");
+  await signIn(page, awa, `/u/${awa.username}`);
+  await expect(page.getByText("Langue : Français")).toBeVisible();
+  await page.getByRole("link", { name: "Ajouter services, compétences et liens" }).click();
+  await page.getByLabel("Compétences").fill("couture, broderie");
+  await page.getByRole("button", { name: "Ajouter un service" }).click();
+  await page.getByLabel("Nom du service 1").fill("Robe sur mesure");
+  await page.getByRole("button", { name: "Ajouter un lien" }).click();
+  await page.getByLabel("Nom du lien 1").fill("Ma boutique");
+  await page.getByLabel("Adresse du lien 1").fill("boutique");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Cette adresse n'est pas correcte")).toBeVisible();
+  await expect(page.getByLabel("Nom du service 1")).toHaveValue("Robe sur mesure");
+  await page.getByLabel("Adresse du lien 1").fill("maboutique.example");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Profil enregistré.")).toBeVisible();
+  await page.goto(`/u/${awa.username}`);
+  await expect(page.getByText("Compétences : couture, broderie")).toBeVisible();
+  await expect(page.getByText("Robe sur mesure")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ma boutique" })).toHaveAttribute("href", `/lien?vers=${encodeURIComponent("https://maboutique.example/")}`);
+
+  await page.goto("/pages/nouvelle");
+  await page.getByLabel("Nom de la page").fill("Atelier Awa");
+  await page.getByLabel("Catégorie").selectOption({ label: "Commerce ou boutique" });
+  await page.getByLabel("Pays").selectOption({ label: "Burkina Faso" });
+  await page.getByRole("button", { name: "Ajouter un service" }).click();
+  await page.getByLabel("Nom du service 1").fill("Cours de couture");
+  await page.getByLabel("Adresse du service 1").fill("cours.example/couture");
+  await page.getByRole("button", { name: "Créer la page" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Atelier Awa" })).toBeVisible();
+  await expect(page.getByText("Pays : Burkina Faso")).toBeVisible();
+  const [warning] = await Promise.all([page.waitForEvent("popup"), page.getByRole("link", { name: "Cours de couture" }).click()]);
+  await expect(warning.getByRole("heading", { name: "Vous quittez VELORA" })).toBeVisible();
+});

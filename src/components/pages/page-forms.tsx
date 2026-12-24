@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { deletePage, followPage, savePage } from "@/actions/pages";
+import { AboutFields } from "@/components/profile/about-fields";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { Field, Notice, Select, TextArea } from "@/components/ui/field";
 import { PAGE_CATEGORIES } from "@/lib/pages";
@@ -11,8 +12,10 @@ import { LIMITS } from "@/lib/validation";
 const START: ActionState = { ok: false };
 const CATEGORIES = Object.entries(PAGE_CATEGORIES).map(([code, label]) => ({ code, label }));
 
-export function PageForm({ page }: { page?: MemberPage }) {
-  const [values, setValues] = useState({ name: page?.name ?? "", category: page?.category ?? "", bio: page?.bio ?? "" });
+type Options = { code: string; label: string }[];
+
+export function PageForm({ page, countries, languages }: { page?: MemberPage; countries: Options; languages: Options }) {
+  const [values, setValues] = useState({ name: page?.name ?? "", category: page?.category ?? "", bio: page?.bio ?? "", country: page?.country ?? "", language: page?.language ?? "" });
   const [state, action] = useActionState(savePage, START);
   const bind = (name: keyof typeof values) => ({
     name,
@@ -26,6 +29,9 @@ export function PageForm({ page }: { page?: MemberPage }) {
       <Field label="Nom de la page" required minLength={2} maxLength={LIMITS.name} {...bind("name")} />
       <Select label="Catégorie" required placeholder="Choisir" options={CATEGORIES} {...bind("category")} />
       <TextArea label="Présentation (facultatif)" rows={3} maxLength={LIMITS.bio} hint="Que trouve-t-on sur cette page ? 300 caractères maximum." {...bind("bio")} />
+      <Select label="Pays (facultatif)" placeholder="Non indiqué" options={countries} {...bind("country")} />
+      <Select label="Langue (facultatif)" placeholder="Non indiquée" options={languages} {...bind("language")} />
+      <AboutFields {...(page ? { about: page } : {})} errors={state.fields} />
       {state.message && <Notice tone={state.ok ? "success" : "error"}>{state.message}</Notice>}
       <SubmitButton>{page ? "Enregistrer" : "Créer la page"}</SubmitButton>
     </form>
