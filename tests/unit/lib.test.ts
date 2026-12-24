@@ -185,10 +185,12 @@ describe("liens écrits par les membres", () => {
   it("passent par la page d'alerte, sauf vers VELORA", () => {
     expect(linkThrough("https://evil.com/a?b=1")).toBe("/lien?vers=https%3A%2F%2Fevil.com%2Fa%3Fb%3D1");
     expect(isOwnLink(parseLink("http://localhost:3000/marche")!)).toBe(true);
+    for (const v of ["https://veloraafrica.vercel.app/fil", "https://velora-khaki-three.vercel.app/fil"]) expect([isOwnLink(parseLink(v)!), warn(v)]).toEqual([true, 0]);
+    expect(isOwnLink(parseLink("https://veloraafrica.vercel.app.evil.com/")!)).toBe(false);
     for (const v of ["http://localhost:3000@evil.com/", "http://localhost.evil.com:3000/", "https://localhost:3000/"]) expect(isOwnLink(parseLink(v)!)).toBe(false);
   });
   it("signale les adresses trompeuses et refuse le code", () => {
-    for (const v of ["https://velora-gagner.com", "https://orange.com@evil.com", "http://192.168.1.1/x", "https://xn--fcebook-8va.com", "https://bit.ly/x", "http://site.bf"]) expect(warn(v)).toBeGreaterThan(0);
+    for (const v of ["https://velora-gagner.com", "https://velora-africa.vercel.app", "https://orange.com@evil.com", "http://192.168.1.1/x", "https://xn--fcebook-8va.com", "https://bit.ly/x", "http://site.bf"]) expect(warn(v)).toBeGreaterThan(0);
     expect(warn("https://lefaso.net/")).toBe(0);
     for (const v of ["javascript:alert(1)", "data:text/html,x", "bonjour", ["https://a.b"], undefined]) expect(parseLink(v)).toBeNull();
   });

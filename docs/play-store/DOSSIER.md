@@ -61,9 +61,9 @@ Les captures montrent la vraie application avec des comptes nommés « exemple �
 
 | Demande de Google | Adresse |
 |---|---|
-| Règles de confidentialité | https://velora-khaki-three.vercel.app/confidentialite |
-| Suppression de compte | https://velora-khaki-three.vercel.app/supprimer-mon-compte |
-| Normes de protection des enfants | https://velora-khaki-three.vercel.app/protection-des-enfants |
+| Règles de confidentialité | https://veloraafrica.vercel.app/confidentialite |
+| Suppression de compte | https://veloraafrica.vercel.app/supprimer-mon-compte |
+| Normes de protection des enfants | https://veloraafrica.vercel.app/protection-des-enfants |
 
 ## 3. Contenu de l'application
 

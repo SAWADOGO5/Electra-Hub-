@@ -15,4 +15,4 @@ Allow: /manifest.webmanifest$
 Allow: /sitemap.xml$
 Disallow: /
 
-Sitemap: https://velora-khaki-three.vercel.app/sitemap.xml
+Sitemap: https://veloraafrica.vercel.app/sitemap.xml

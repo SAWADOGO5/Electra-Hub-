@@ -12,6 +12,9 @@ export const SITE_URL = (
   "http://localhost:3000"
 ).replace(/\/$/, "");
 
+/** Toutes les adresses de VELORA : un lien partagé avec l'une ou l'autre reste dans l'application. */
+export const OWN_ORIGINS = [new URL(SITE_URL).origin, "https://veloraafrica.vercel.app", "https://velora-khaki-three.vercel.app"];
+
 /**
  * Clé de site Cloudflare Turnstile (« je ne suis pas un robot »). Publique par nature ;
  * la clé secrète, elle, se colle seulement dans Supabase. Vide = vérification non affichée.
