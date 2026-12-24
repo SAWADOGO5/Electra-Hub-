@@ -1,5 +1,5 @@
 export const VARIANTS = {
-  gold: "bg-gold text-night hover:bg-[#e8d3a9]",
+  gold: "bg-gold text-night hover:opacity-90",
   line: "border border-line text-text hover:border-accent hover:text-accent",
   quiet: "text-muted hover:text-text",
   danger: "border border-danger text-danger hover:bg-danger hover:text-surface",

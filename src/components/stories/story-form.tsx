@@ -52,7 +52,7 @@ export function StoryForm({ me, isPrivate }: { me: string; isPrivate: boolean })
       {photo ? (
         <div className="space-y-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo.preview} alt="Votre photo" className="max-h-[60dvh] w-full rounded-2xl bg-night object-contain" />
+          <img src={photo.preview} alt="Votre photo" className="max-h-[60dvh] w-full rounded-2xl bg-black object-contain" />
           <label htmlFor="story-text" className="block text-sm text-muted">
             Texte sur la photo (facultatif)
           </label>

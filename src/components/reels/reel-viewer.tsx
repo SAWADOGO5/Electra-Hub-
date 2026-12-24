@@ -37,7 +37,7 @@ export function ReelViewer({ first, me }: { first: Page<Post>; me: string }) {
   }, [next, place, posts.length]);
 
   return (
-    <section aria-label="Réels" className="fixed inset-0 z-50 bg-[#090807] text-[#f5efe1]">
+    <section aria-label="Réels" className="sombre fixed inset-0 z-50 bg-[#090807] text-[#f5efe1]">
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 mx-auto flex max-w-xl items-center gap-2 p-3">
         <h1 className="flex-1 font-display text-xl drop-shadow">Réels</h1>
         <Link href="/reels/nouveau" aria-label="Créer un réel" className={`${round} pointer-events-auto`}>

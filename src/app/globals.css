@@ -1,12 +1,36 @@
 @import "tailwindcss";
 
 /*
- * Identité VELORA
- * La structure (barres, fonds) reste noire dans les deux thèmes.
- * « nuit »   : surfaces de lecture noires, texte ivoire (par défaut).
- * « ivoire » : surfaces de lecture ivoire, texte noir.
+ * Couleurs de VELORA
+ * « clair »  : fond blanc, bleu, séparations grises (par défaut).
+ * « sombre » : noir, or champagne, ivoire. Au choix dans Paramètres.
+ * Les noms viennent du thème sombre : « night » est le fond des barres, « ivory »
+ * leur texte, « gold » la couleur principale. Dans le thème clair : blanc, noir, bleu.
+ * La classe .sombre garde le fond noir des écrans vidéo et story dans les deux thèmes.
  */
 :root {
+  --page: #e9ebee;
+  --night: #ffffff;
+  --gold: #1463e0;
+  --ivory: #080809;
+
+  --surface: #ffffff;
+  --raised: #f0f2f5;
+  --line: #d0d3d8;
+  --text: #080809;
+  --muted: #5c5f64;
+  --accent: #1463e0;
+  --danger: #c4162f;
+  --emerald: #0e6b45;
+  --sapphire: #1f4fa3;
+  --ruby: #d31636;
+  --amethyst: #67389f;
+  --amber: #854c00;
+  --turquoise: #0c6370;
+}
+[data-theme="sombre"],
+.sombre {
+  --page: #090807;
   --night: #090807;
   --gold: #dcc291;
   --ivory: #f5efe1;
@@ -26,32 +50,17 @@
   --turquoise: #62d2d8;
 }
 
-/* S'applique aux surfaces de lecture seulement (voir la classe .sheet). */
-[data-theme="ivoire"] .sheet {
-  --surface: #f5efe1;
-  --raised: #eae2cf;
-  --line: #d9cfb8;
-  --text: #17140f;
-  --muted: #675f50;
-  --accent: #765618;
-  --danger: #a5321f;
-  --emerald: #0e6b45;
-  --sapphire: #1f4fa3;
-  --ruby: #a3243f;
-  --amethyst: #67389f;
-  --amber: #854c00;
-  --turquoise: #0c6370;
-}
-
 /* Contraste renforcé : textes secondaires et bordures plus marqués, dans les deux thèmes. */
 [data-contrast="fort"] {
+  --muted: #303236;
+  --line: #72767d;
+  --accent: #0b429c;
+}
+[data-contrast="fort"][data-theme="sombre"],
+[data-contrast="fort"] .sombre {
   --muted: #dcd3c2;
   --line: #7a6f5c;
-}
-[data-contrast="fort"][data-theme="ivoire"] .sheet {
-  --muted: #3a3428;
-  --line: #857a60;
-  --accent: #5a3f0c;
+  --accent: #dcc291;
 }
 
 @theme inline {
@@ -78,9 +87,13 @@
 
 @layer base {
   html {
-    background: var(--night);
+    background: var(--page);
+    color-scheme: light;
+    scrollbar-color: var(--line) transparent;
+  }
+  [data-theme="sombre"],
+  .sombre {
     color-scheme: dark;
-    scrollbar-color: #3b352c transparent;
   }
   /* Toutes les tailles sont en « rem » : le texte et les boutons grandissent ensemble. */
   [data-text="grand"] {
@@ -90,12 +103,9 @@
     font-size: 125%;
   }
   body {
-    background: var(--night);
+    background: var(--page);
     color: var(--text);
     -webkit-tap-highlight-color: transparent;
-  }
-  [data-theme="ivoire"] .sheet {
-    color-scheme: light;
   }
   button,
   label,
@@ -105,6 +115,10 @@
   }
   :disabled {
     cursor: not-allowed;
+  }
+  /* Titres bien visibles sur fond clair ; « !important » passe avant font-light. */
+  html:not([data-theme="sombre"]) :is(h1, h2) {
+    font-weight: 600 !important;
   }
   :focus-visible {
     outline: 2px solid var(--accent);
@@ -121,6 +135,16 @@
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 1.25rem;
+}
+
+/* Sur téléphone, une publication occupe toute la largeur de l'écran ; la marge compense celle de <main>. */
+@utility sheet-wide {
+  @media (width < 40rem) {
+    margin-inline: -0.75rem;
+    /* « !important » : .sheet, écrite à côté, fixe déjà ces deux valeurs. */
+    border-inline-width: 0 !important;
+    border-radius: 0 !important;
+  }
 }
 
 @utility field {

@@ -253,7 +253,7 @@ export function Thread({ me, chat, first, hasOlder }: Props) {
           </div>
         )}
         {messages.length === 0 && (
-          <p className="mx-auto max-w-sm py-10 text-center text-[#a89f8f]">
+          <p className="mx-auto max-w-sm py-10 text-center text-muted">
             {person ? `Écrivez votre premier message à ${person.display_name}.` : "Écrivez le premier message du groupe."} Les autres membres ne voient pas cette conversation. Elle
             n&apos;est pas chiffrée de bout en bout : n&apos;y écrivez aucun code secret.
           </p>
@@ -263,12 +263,12 @@ export function Thread({ me, chat, first, hasOlder }: Props) {
             const mine = m.author_id === me;
             const previous = messages[i - 1];
             const newDay = onDevice && (i === 0 || day(messages[i - 1]!.created_at) !== day(m.created_at));
-            const dayLine = newDay && <p className="py-3 text-center text-sm text-[#a89f8f]">{day(m.created_at)}</p>;
+            const dayLine = newDay && <p className="py-3 text-center text-sm text-muted">{day(m.created_at)}</p>;
             if (m.event) {
               return (
                 <li key={m.id}>
                   {dayLine}
-                  <p className="py-1 text-center text-sm text-[#a89f8f]">{eventText(m.event, mine ? null : (m.author?.display_name ?? "Un membre"))}</p>
+                  <p className="py-1 text-center text-sm text-muted">{eventText(m.event, mine ? null : (m.author?.display_name ?? "Un membre"))}</p>
                 </li>
               );
             }
@@ -322,10 +322,10 @@ export function Thread({ me, chat, first, hasOlder }: Props) {
         <div ref={bottom} className="scroll-mb-48" />
       </div>
 
-      <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 -mx-3 space-y-3 border-t border-[#2f2a23] bg-night px-3 py-3 sm:-mx-4 sm:px-4 lg:bottom-0">
+      <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 -mx-3 space-y-3 border-t border-line bg-night px-3 py-3 sm:-mx-4 sm:px-4 lg:bottom-0">
         {error && <Notice>{error}</Notice>}
         {left ? (
-          <p className="py-2 text-center text-[#a89f8f]">Vous n&apos;êtes plus membre de ce groupe.</p>
+          <p className="py-2 text-center text-muted">Vous n&apos;êtes plus membre de ce groupe.</p>
         ) : request && person ? (
           <div className="sheet space-y-3 p-4">
             <p>
@@ -350,7 +350,7 @@ export function Thread({ me, chat, first, hasOlder }: Props) {
               <span className="size-3 animate-pulse rounded-full bg-ruby" aria-hidden />
               Enregistrement
             </p>
-            <span className="tabular-nums text-[#a89f8f]">
+            <span className="tabular-nums text-muted">
               {clock(recorder.seconds!)} / {clock(LIMITS.voice)}
             </span>
             <Button
@@ -384,7 +384,7 @@ export function Thread({ me, chat, first, hasOlder }: Props) {
             }}
           >
             {write === "request" && (
-              <p className="text-sm text-[#a89f8f]">Cette personne ne vous suit pas : envoyez un seul texte. Elle pourra accepter ou refuser.</p>
+              <p className="text-sm text-muted">Cette personne ne vous suit pas : envoyez un seul texte. Elle pourra accepter ou refuser.</p>
             )}
             {photo && (
               <div className="flex items-center gap-3">
@@ -436,7 +436,7 @@ export function Thread({ me, chat, first, hasOlder }: Props) {
             </div>
           </form>
         ) : (
-          <p className="py-2 text-center text-[#a89f8f]">
+          <p className="py-2 text-center text-muted">
             {write === "waiting"
               ? "Demande envoyée. Vous pourrez continuer si cette personne accepte."
               : group

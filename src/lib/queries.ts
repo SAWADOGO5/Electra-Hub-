@@ -106,9 +106,12 @@ export async function getComments(postId: string): Promise<Comment[]> {
 /** Une panne ici ne doit jamais bloquer le fil. */
 export async function getStoryBar(): Promise<StoryAuthor[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("story_bar");
+  const [{ data, error }, latest] = await Promise.all([
+    supabase.rpc("story_bar"),
+    supabase.from("stories").select("author_id,media_path,color,body").is("removed_at", null).order("created_at", { ascending: false }).limit(200),
+  ]);
   if (error) console.error("Stories indisponibles", error.code);
-  return (data as StoryAuthor[] | null) ?? [];
+  return ((data as StoryAuthor[] | null) ?? []).map((author) => ({ ...author, last: latest.data?.find((s) => s.author_id === author.id) }));
 }
 
 /** Stories visibles d'un membre, de la plus ancienne à la plus récente. */

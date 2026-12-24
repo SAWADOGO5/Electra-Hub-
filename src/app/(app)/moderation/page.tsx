@@ -36,7 +36,7 @@ function Tabs({ active, counts }: { active: "" | "badges" | "publicites"; counts
           key={key}
           href={key ? `/moderation?vue=${key}` : "/moderation"}
           aria-current={key === active ? "page" : undefined}
-          className={`min-h-11 border-b-2 py-2 ${key === active ? "border-gold text-ivory" : "border-transparent text-[#a89f8f]"}`}
+          className={`min-h-11 border-b-2 py-2 ${key === active ? "border-gold text-ivory" : "border-transparent text-muted"}`}
         >
           {label}
           {count > 0 && ` (${count})`}
@@ -123,7 +123,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
                     <div className="mt-2 grid gap-2">
                       {item.media.map((m) =>
                         isVideo(m) ? (
-                          <video key={m.path} src={videoUrl(m.path)} controls playsInline preload="none" className="max-h-[70dvh] w-full rounded-xl bg-night" />
+                          <video key={m.path} src={videoUrl(m.path)} controls playsInline preload="none" className="max-h-[70dvh] w-full rounded-xl bg-black" />
                         ) : isVoice(m.path) ? (
                           <audio key={m.path} src={item.kind === "message" ? messageMediaUrl(m.path) : postImageUrl(m.path)} controls preload="none" className="w-full" />
                         ) : (

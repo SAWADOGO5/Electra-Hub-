@@ -1,15 +1,16 @@
 "use client";
 
-import { Bell, Bookmark, Clapperboard, Gift, House, LayoutGrid, LifeBuoy, MessageCircle, Plus, Search, Settings, ShieldCheck, Store, UserRound, UserRoundPlus } from "lucide-react";
+import { Bell, Bookmark, Clapperboard, Gift, House, LayoutGrid, LifeBuoy, Megaphone, Menu, MessageCircle, Plus, Search, Settings, ShieldCheck, SquarePlus, Store, UserRound, UserRoundPlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getBadges } from "@/actions/notifications";
+import { Avatar } from "@/components/profile/avatar";
 import { Wordmark } from "@/components/ui/brand";
 import { playSound, unlockSounds, type Sound } from "@/lib/sounds";
-import type { Badges } from "@/lib/types";
+import type { Badges, Person } from "@/lib/types";
 
-type Props = Badges & { username: string; reports: number | null };
+type Props = Badges & { me: Person; reports: number | null };
 
 /** À émettre après une lecture : les pastilles se mettent à jour aussitôt. */
 export const REFRESH_BADGES = "velora-pastilles";
@@ -75,81 +76,133 @@ function useUnlockedSounds() {
   }, []);
 }
 
-/** Barre inférieure sur téléphone, colonne latérale sur ordinateur. */
-export function Navigation({ username, reports, ...counts }: Props) {
+function Count({ value }: { value: number }) {
+  if (!value) return null;
+  return (
+    <>
+      <span
+        className="absolute -right-2.5 -top-1.5 grid h-[1.1rem] min-w-[1.1rem] place-items-center rounded-full bg-ruby px-1 text-[0.65rem] font-bold leading-none text-night"
+        aria-hidden
+      >
+        {value > 99 ? "99+" : value}
+      </span>
+      <span className="sr-only">({value} en attente)</span>
+    </>
+  );
+}
+
+const top = "grid size-11 shrink-0 place-items-center rounded-full text-text";
+
+/** Téléphone : barre du haut et barre d'icônes en bas. Ordinateur : colonne latérale. */
+export function Navigation({ me, reports, ...counts }: Props) {
   const pathname = usePathname();
   const { requests, unread, messages } = useBadges(counts);
   useArrivalSound(unread, "notification");
   useArrivalSound(messages, "message");
   useUnlockedSounds();
-  const items = [
+  const profile = `/u/${me.username}`;
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`) || (href === "/messages" && pathname.startsWith("/groupes/"));
+  const bar = [
+    { href: "/fil", label: "Accueil", Icon: House },
+    { href: "/marche", label: "Marché", Icon: Store },
+    { href: "/reels", label: "Réels", Icon: Clapperboard },
+    { href: "/promouvoir", label: "Publicités", Icon: Megaphone },
+    { href: "/notifications", label: "Notifications", Icon: Bell, badge: unread },
+  ];
+  const column = [
     { href: "/fil", label: "Accueil", Icon: House },
     { href: "/messages", label: "Messages", Icon: MessageCircle, badge: messages },
-    { href: "/publier", label: "Publier", Icon: Plus, main: true },
+    { href: "/publier", label: "Publier", Icon: Plus },
     { href: "/notifications", label: "Notifications", Icon: Bell, badge: unread },
-    { href: "/menu", label: "Menu", Icon: LayoutGrid, badge: requests },
-  ];
-  // Sur téléphone, ces pages s'ouvrent depuis l'en-tête ou le menu.
-  const secondary = [
     { href: "/reels", label: "Réels", Icon: Clapperboard },
     { href: "/marche", label: "Marché", Icon: Store },
     { href: "/recherche", label: "Recherche", Icon: Search },
-    { href: "/demandes", label: requests ? `Demandes (${requests})` : "Demandes", Icon: UserRoundPlus },
+    { href: "/demandes", label: "Demandes", Icon: UserRoundPlus, badge: requests },
+    { href: "/promouvoir", label: "Publicités", Icon: Megaphone },
     { href: "/parrainage", label: "Inviter des amis", Icon: Gift },
-    { href: `/u/${username}`, label: "Profil", Icon: UserRound },
+    { href: profile, label: "Profil", Icon: UserRound },
     { href: "/enregistrements", label: "Enregistrements", Icon: Bookmark },
-    ...(reports === null ? [] : [{ href: "/moderation", label: reports ? `Modération (${reports})` : "Modération", Icon: ShieldCheck }]),
+    ...(reports === null ? [] : [{ href: "/moderation", label: "Modération", Icon: ShieldCheck, badge: reports }]),
+    { href: "/menu", label: "Menu", Icon: LayoutGrid },
     { href: "/parametres", label: "Paramètres", Icon: Settings },
     { href: "/aide", label: "Aide et contact", Icon: LifeBuoy },
   ];
   return (
-    <nav
-      aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-[#2f2a23] bg-night pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-0 lg:h-dvh lg:w-60 lg:shrink-0 lg:overflow-y-auto lg:border-t-0 lg:py-8"
-    >
-      <Link href="/fil" className="mb-8 hidden px-4 text-lg lg:block" aria-label="VELORA, accueil">
-        <Wordmark />
-      </Link>
-      <ul className="mx-auto flex max-w-xl lg:flex-col lg:gap-1">
-        {items.map(({ href, label, Icon, badge, main }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`) || (href === "/messages" && pathname.startsWith("/groupes/"));
-          return (
+    <>
+      <header className="flex min-h-16 items-center bg-night pr-1 lg:hidden">
+        <Link href="/menu" aria-current={pathname === "/menu" ? "page" : undefined} className={top}>
+          <span className="relative">
+            <Menu className="size-7" strokeWidth={2} aria-hidden />
+            <span className="sr-only">Menu</span>
+            <Count value={requests + (reports ?? 0)} />
+          </span>
+        </Link>
+        {/* La taille suit la largeur de l'écran : le nom reste entier, même en très grand texte. */}
+        <Link href="/fil" aria-label="VELORA, accueil" className="ml-1 mr-auto flex min-w-0 items-center text-[min(4.6vw,1.35rem)]">
+          <Wordmark tight />
+        </Link>
+        <Link href="/publier" className={top}>
+          <SquarePlus className="size-7" strokeWidth={1.8} aria-hidden />
+          <span className="sr-only">Publier</span>
+        </Link>
+        <Link href="/recherche" className={top}>
+          <Search className="size-7" strokeWidth={1.8} aria-hidden />
+          <span className="sr-only">Recherche</span>
+        </Link>
+        <Link href="/messages" className={top}>
+          <span className="relative">
+            <MessageCircle className="size-7" strokeWidth={1.8} aria-hidden />
+            <span className="sr-only">Messages</span>
+            <Count value={messages} />
+          </span>
+        </Link>
+      </header>
+
+      <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-night pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <ul className="mx-auto flex max-w-xl">
+          {bar.map(({ href, label, Icon, badge = 0 }) => (
             <li key={href} className="min-w-0 flex-1">
-              <Link
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`flex min-h-15 flex-col items-center justify-center gap-1 text-[0.68rem] transition-colors lg:min-h-12 lg:flex-row lg:justify-start lg:gap-4 lg:rounded-full lg:px-4 lg:text-base ${active ? "text-gold" : "text-[#a89f8f] hover:text-ivory"}`}
-              >
-                <span className={`relative ${main ? "grid size-7 place-items-center rounded-full bg-gold text-night lg:-mx-0.5" : ""}`}>
-                  <Icon className={main ? "size-5" : "size-6"} strokeWidth={active || main ? 2.25 : 1.6} aria-hidden />
-                  {badge ? (
-                    <span
-                      className="absolute -right-2.5 -top-1.5 grid h-[1.1rem] min-w-[1.1rem] place-items-center rounded-full bg-ruby px-1 text-[0.65rem] font-bold leading-none text-night"
-                      aria-hidden
-                    >
-                      {badge > 99 ? "99+" : badge}
-                    </span>
-                  ) : null}
+              <Link href={href} aria-current={isActive(href) ? "page" : undefined} className={`grid min-h-15 place-items-center ${isActive(href) ? "text-gold" : "text-text"}`}>
+                <span className="relative">
+                  <Icon className="size-7" strokeWidth={isActive(href) ? 2.4 : 1.7} fill={href === "/fil" && isActive(href) ? "currentColor" : "none"} aria-hidden />
+                  <span className="sr-only">{label}</span>
+                  <Count value={badge} />
                 </span>
-                {label}
-                {badge ? <span className="sr-only">({badge} en attente)</span> : null}
               </Link>
             </li>
-          );
-        })}
-        {secondary.map(({ href, label, Icon }) => (
-          <li key={href} className="hidden lg:block">
-            <Link
-              href={href}
-              aria-current={pathname === href ? "page" : undefined}
-              className={`flex min-h-12 items-center gap-4 rounded-full px-4 ${pathname === href ? "text-gold" : "text-[#a89f8f] hover:text-ivory"}`}
-            >
-              <Icon className="size-6" strokeWidth={1.6} aria-hidden />
-              {label}
+          ))}
+          <li className="min-w-0 flex-1">
+            <Link href={profile} aria-current={pathname === profile ? "page" : undefined} aria-label="Mon profil" className="grid min-h-15 place-items-center">
+              <span className={`rounded-full border-2 ${pathname === profile ? "border-gold" : "border-transparent"}`}>
+                <Avatar person={me} size="sm" />
+              </span>
             </Link>
           </li>
-        ))}
-      </ul>
-    </nav>
+        </ul>
+      </nav>
+
+      <nav aria-label="Navigation principale" className="sticky top-0 hidden h-dvh w-60 shrink-0 overflow-y-auto bg-night py-8 lg:block">
+        <Link href="/fil" className="mb-8 block px-4 text-lg" aria-label="VELORA, accueil">
+          <Wordmark />
+        </Link>
+        <ul className="flex flex-col gap-1">
+          {column.map(({ href, label, Icon, badge = 0 }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={isActive(href) ? "page" : undefined}
+                className={`flex min-h-12 items-center gap-4 rounded-full px-4 ${isActive(href) ? "text-gold" : "text-muted hover:text-ivory"}`}
+              >
+                <span className="relative">
+                  <Icon className="size-6" strokeWidth={isActive(href) ? 2.25 : 1.6} aria-hidden />
+                  <Count value={badge} />
+                </span>
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
   );
 }

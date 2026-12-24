@@ -97,7 +97,7 @@ export function ReelForm({ me, defaults }: { me: string; defaults: { visibility:
           e.target.value = "";
         }}
       />
-      {video && <video src={video.url} controls playsInline aria-label="Votre vidéo" className="max-h-[60dvh] w-full rounded-2xl bg-night" />}
+      {video && <video src={video.url} controls playsInline aria-label="Votre vidéo" className="max-h-[60dvh] w-full rounded-2xl bg-black" />}
       {preparing ? (
         <div className="space-y-2">
           <p role="status">Préparation de la vidéo : {percent} %</p>

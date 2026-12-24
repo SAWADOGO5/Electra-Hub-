@@ -204,9 +204,9 @@ describe("appareils et affichage", () => {
     expect(deviceName(null)).toBe("Appareil non reconnu");
   });
   it("un cookie d'affichage abîmé redevient l'affichage normal", () => {
-    const choice = { theme: "ivoire", text_size: "grand", high_contrast: true, reduce_motion: false } as const;
+    const choice = { theme: "sombre", text_size: "grand", high_contrast: true, reduce_motion: false } as const;
     expect(decodeDisplay(encodeDisplay(choice))).toEqual(choice);
-    const normal = { theme: "nuit", text_size: "normal", high_contrast: false, reduce_motion: false };
+    const normal = { theme: "clair", text_size: "normal", high_contrast: false, reduce_motion: false };
     for (const bad of [undefined, "", "x.y.z", "\"><script>.grand2.2.2"]) expect(decodeDisplay(bad)).toEqual(normal);
   });
 });

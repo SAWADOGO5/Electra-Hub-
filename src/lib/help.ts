@@ -45,14 +45,14 @@ export const HELP: HelpEntry[] = [
     question: "Comment publier un texte ou une photo ?",
     link: { href: "/publier", label: "Publier" },
     answer:
-      "Touchez « Publier » en bas de l'écran. Écrivez votre texte, ajoutez jusqu'à quatre photos si vous voulez, choisissez qui peut voir (tout le monde, abonnés uniquement, ou vous uniquement), puis touchez « Publier ».",
+      "Touchez le + en haut de l'écran, ou « Quoi de neuf ? ». Écrivez votre texte, ajoutez jusqu'à quatre photos si vous voulez, choisissez qui peut voir (tout le monde, abonnés uniquement, ou vous uniquement), puis touchez « Publier ».",
   },
   {
     question: "Comment publier une vidéo (réel) ?",
     words: "reel reels videos film filmer clip court",
     link: { href: "/reels/nouveau", label: "Créer un réel" },
     answer:
-      "Touchez « Publier », puis « Vidéo ». Touchez « Choisir une vidéo » : VELORA l'allège dans votre téléphone, gardez la page ouverte. Ajoutez une description si vous voulez, choisissez qui peut voir, puis touchez « Publier le réel ». Une vidéo dure une minute au maximum : si elle est plus longue, seule la première minute est gardée. Vous pouvez envoyer 10 vidéos par jour. Pour regarder les réels, ouvrez Menu, puis « Réels », et faites glisser vers le haut.",
+      "Touchez « Publier », puis « Vidéo ». Touchez « Choisir une vidéo » : VELORA l'allège dans votre téléphone, gardez la page ouverte. Ajoutez une description si vous voulez, choisissez qui peut voir, puis touchez « Publier le réel ». Une vidéo dure une minute au maximum : si elle est plus longue, seule la première minute est gardée. Vous pouvez envoyer 10 vidéos par jour. Pour regarder les réels, touchez l'icône de vidéo en bas de l'écran et faites glisser vers le haut.",
   },
   {
     question: "Comment ajouter une story ?",
@@ -72,7 +72,7 @@ export const HELP: HelpEntry[] = [
     words: "appel appeler video",
     link: { href: "/messages", label: "Ouvrir Messages" },
     answer:
-      "Ouvrez le profil de la personne et touchez « Message ». Écrivez, ajoutez une photo si vous voulez, puis touchez la flèche. Si la personne ne vous suit pas, vous pouvez envoyer un seul texte : la suite est possible quand elle accepte. Vos conversations sont dans « Messages », en bas de l'écran. Les appels n'existent pas encore.",
+      "Ouvrez le profil de la personne et touchez « Message ». Écrivez, ajoutez une photo si vous voulez, puis touchez la flèche. Si la personne ne vous suit pas, vous pouvez envoyer un seul texte : la suite est possible quand elle accepte. Vos conversations sont dans la bulle en haut à droite de l'écran. Les appels n'existent pas encore.",
   },
   {
     question: "Comment créer un groupe de discussion ?",
@@ -92,7 +92,7 @@ export const HELP: HelpEntry[] = [
     words: "telephone voiture boutique",
     link: { href: "/marche/vendre", label: "Vendre un article" },
     answer:
-      "Touchez l'icône de magasin en haut de l'écran, ou Menu, puis « Marché ». Touchez « Vendre », ajoutez de une à quatre photos, écrivez le titre, le prix et la ville, puis touchez « Mettre en vente ». C'est gratuit, à partir de 18 ans. Pour changer le prix, marquer l'article comme vendu ou supprimer l'annonce, ouvrez « Mes annonces » et touchez l'article.",
+      "Touchez l'icône de magasin en bas de l'écran, ou Menu, puis « Marché ». Touchez « Vendre », ajoutez de une à quatre photos, écrivez le titre, le prix et la ville, puis touchez « Mettre en vente ». C'est gratuit, à partir de 18 ans. Pour changer le prix, marquer l'article comme vendu ou supprimer l'annonce, ouvrez « Mes annonces » et touchez l'article.",
   },
   {
     question: "Comment acheter sans me faire arnaquer ?",
@@ -117,13 +117,13 @@ export const HELP: HelpEntry[] = [
     question: "Comment ne plus recevoir de messages d'inconnus ?",
     link: { href: "/parametres/confidentialite", label: "Ouvrir Paramètres" },
     answer:
-      "Ouvrez Menu, Paramètres, puis « Confidentialité », et désactivez « Demandes de message ». Seules les personnes que vous suivez pourront alors commencer une conversation. Pour arrêter une personne précise, ouvrez son profil et touchez « Bloquer ».",
+      "Ouvrez le menu ☰ en haut à gauche, Paramètres, puis « Confidentialité », et désactivez « Demandes de message ». Seules les personnes que vous suivez pourront alors commencer une conversation. Pour arrêter une personne précise, ouvrez son profil et touchez « Bloquer ».",
   },
   {
     question: "Qu'est-ce que je gagne en invitant des amis ?",
     link: { href: "/parrainage", label: "Inviter des amis" },
     answer:
-      "Ouvrez Menu, puis « Inviter des amis », et envoyez votre lien. Quand un ami s'inscrit avec ce lien et publie pour la première fois, vous gagnez 1 jour de publicité. Pour l'utiliser, touchez les trois points sur votre publication, puis « Booster la publication », et cochez « Utiliser mes jours offerts ». Ces jours ne sont pas de l'argent et ne se retirent pas. Maximum : 30 invitations récompensées en 30 jours.",
+      "Ouvrez le menu ☰ en haut à gauche, puis « Inviter des amis », et envoyez votre lien. Quand un ami s'inscrit avec ce lien et publie pour la première fois, vous gagnez 1 jour de publicité. Pour l'utiliser, touchez les trois points sur votre publication, puis « Booster la publication », et cochez « Utiliser mes jours offerts ». Ces jours ne sont pas de l'argent et ne se retirent pas. Maximum : 30 invitations récompensées en 30 jours.",
   },
   {
     question: "Comment modifier une publication ?",
@@ -156,26 +156,26 @@ export const HELP: HelpEntry[] = [
     words: "appareil vole perdu pirate securite session",
     link: { href: "/parametres/compte", label: "Compte et sécurité" },
     answer:
-      "Ouvrez Menu, Paramètres, puis « Compte et sécurité ». La liste montre les appareils où votre compte est ouvert. Touchez « Déconnecter » à côté de celui que vous ne reconnaissez pas : son accès se coupe au plus tard dans une heure. Changer votre mot de passe déconnecte aussi tous les autres appareils.",
+      "Ouvrez le menu ☰ en haut à gauche, Paramètres, puis « Compte et sécurité ». La liste montre les appareils où votre compte est ouvert. Touchez « Déconnecter » à côté de celui que vous ne reconnaissez pas : son accès se coupe au plus tard dans une heure. Changer votre mot de passe déconnecte aussi tous les autres appareils.",
   },
   {
     question: "Comment agrandir le texte ou consommer moins d'Internet ?",
-    words: "taille lettre petit contraste forfait donnees economiser theme ivoire",
+    words: "taille lettre petit contraste forfait donnees economiser theme sombre noir blanc clair couleur",
     link: { href: "/parametres/affichage", label: "Affichage" },
     answer:
-      "Ouvrez Menu, puis Paramètres. « Affichage et accessibilité » règle le thème, la taille du texte, le contraste et les animations. « Données mobiles » contient l'économiseur : les photos des publications se chargent seulement quand vous les touchez.",
+      "Ouvrez le menu ☰ en haut à gauche, puis Paramètres. « Affichage et accessibilité » règle le mode sombre, la taille du texte, le contraste et les animations. « Données mobiles » contient l'économiseur : les photos des publications se chargent seulement quand vous les touchez.",
   },
   {
     question: "Comment changer mon nom, ma photo ou ma couverture ?",
     link: { href: "/parametres/profil", label: "Ouvrir Paramètres" },
     answer:
-      "Ouvrez Menu, Paramètres, puis « Profil ». Touchez « Changer la photo de profil » ou « Changer la couverture », ou modifiez vos informations puis touchez « Enregistrer ». Si votre compte est vérifié, changer de nom retire le badge.",
+      "Ouvrez le menu ☰ en haut à gauche, Paramètres, puis « Profil ». Touchez « Changer la photo de profil » ou « Changer la couverture », ou modifiez vos informations puis touchez « Enregistrer ». Si votre compte est vérifié, changer de nom retire le badge.",
   },
   {
     question: "Comment rendre mon compte privé ?",
     link: { href: "/parametres/confidentialite", label: "Ouvrir Paramètres" },
     answer:
-      "Ouvrez Menu, Paramètres, puis « Confidentialité », et activez « Compte privé ». Les nouvelles personnes devront alors envoyer une demande, que vous acceptez ou refusez dans « Demandes ».",
+      "Ouvrez le menu ☰ en haut à gauche, Paramètres, puis « Confidentialité », et activez « Compte privé ». Les nouvelles personnes devront alors envoyer une demande, que vous acceptez ou refusez dans « Demandes ».",
   },
   {
     question: "Pourquoi mon annonce est refusée ou en vérification ?",
@@ -205,19 +205,19 @@ export const HELP: HelpEntry[] = [
     question: "Comment obtenir le badge vert ?",
     link: { href: "/verification", label: "Demander le badge" },
     answer:
-      "Ouvrez Menu, puis Vérification. Donnez des preuves publiques de votre identité, comme un site ou une page officielle, puis touchez « Demander la vérification ». Une personne examine la demande. N'envoyez pas de pièce d'identité.",
+      "Ouvrez le menu ☰ en haut à gauche, puis Vérification. Donnez des preuves publiques de votre identité, comme un site ou une page officielle, puis touchez « Demander la vérification ». Une personne examine la demande. N'envoyez pas de pièce d'identité.",
   },
   {
     question: "Comment booster une publication et payer la publicité ?",
     web: true,
     link: { href: "/promouvoir", label: "Ouvrir Publicités" },
     answer:
-      "Touchez les trois points sur votre publication, puis « Booster la publication ». Elle doit être visible par tout le monde. Choisissez le pays et la durée : le prix s'affiche s'il y en a un. Touchez « Continuer vers le paiement » : écrivez votre prénom, votre nom et votre numéro, puis payez avec le code affiché. Écrivez le numéro de transaction, ajoutez la capture d'écran du paiement et touchez « Envoyer ». Une personne vérifie, puis la publicité commence. Si elle est refusée, l'argent reçu vous est renvoyé. Pour finir plus tard, ouvrez Menu, puis Publicités. Ne donnez jamais votre code secret.",
+      "Touchez les trois points sur votre publication, puis « Booster la publication ». Elle doit être visible par tout le monde. Choisissez le pays et la durée : le prix s'affiche s'il y en a un. Touchez « Continuer vers le paiement » : écrivez votre prénom, votre nom et votre numéro, puis payez avec le code affiché. Écrivez le numéro de transaction, ajoutez la capture d'écran du paiement et touchez « Envoyer ». Une personne vérifie, puis la publicité commence. Si elle est refusée, l'argent reçu vous est renvoyé. Pour finir plus tard, touchez le mégaphone en bas de l'écran. Ne donnez jamais votre code secret.",
   },
   {
     question: "Comment récupérer mes données ou supprimer mon compte ?",
     link: { href: "/parametres", label: "Ouvrir Paramètres" },
     answer:
-      "Ouvrez Menu, puis Paramètres. Dans « Compte et sécurité », « Télécharger mes données » donne une copie de vos informations. Tout en bas de Paramètres, « Supprimer mon compte » efface le compte après confirmation avec votre mot de passe. C'est impossible à annuler.",
+      "Ouvrez le menu ☰ en haut à gauche, puis Paramètres. Dans « Compte et sécurité », « Télécharger mes données » donne une copie de vos informations. Tout en bas de Paramètres, « Supprimer mon compte » efface le compte après confirmation avec votre mot de passe. C'est impossible à annuler.",
   },
 ];

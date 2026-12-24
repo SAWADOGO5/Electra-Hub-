@@ -4,11 +4,11 @@ export function Emblem({ className = "size-8" }: { className?: string }) {
   return <img src="/icons/velora-emblem.png" alt="" width={160} height={160} className={className} />;
 }
 
-export function Wordmark({ className = "" }: { className?: string }) {
+export function Wordmark({ className = "", tight = false }: { className?: string; tight?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 text-gold ${className}`}>
+    <span className={`inline-flex items-center ${tight ? "gap-1.5" : "gap-2.5"} text-gold ${className}`}>
       <Emblem className="size-[1.9em]" />
-      <span className="font-display font-normal tracking-[0.28em]">VELORA</span>
+      <span className={`font-display ${tight ? "font-semibold tracking-[0.08em]" : "font-normal tracking-[0.28em]"}`}>VELORA</span>
     </span>
   );
 }

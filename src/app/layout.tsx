@@ -14,10 +14,13 @@ export const metadata: Metadata = {
   title: { default: "VELORA · Le réseau social né en Afrique", template: "%s · VELORA" },
   description: "VELORA, le réseau social né d'une vision africaine et ouvert au monde : publications, messages, groupes et Marché. Gratuit, léger sur votre forfait.",
   applicationName: "VELORA",
-  appleWebApp: { capable: true, title: "VELORA", statusBarStyle: "black" },
+  appleWebApp: { capable: true, title: "VELORA", statusBarStyle: "default" },
   icons: { icon: "/icons/velora-192.png", apple: "/icons/velora-apple-180.png" },
 };
-export const viewport: Viewport = { themeColor: "#090807", colorScheme: "dark" };
+export async function generateViewport(): Promise<Viewport> {
+  const { theme } = decodeDisplay((await cookies()).get(DISPLAY_COOKIE)?.value);
+  return theme === "sombre" ? { themeColor: "#090807", colorScheme: "dark" } : { themeColor: "#ffffff", colorScheme: "light" };
+}
 
 /** Chrome propose l'installation une seule fois, parfois avant React : on la garde pour /installer. */
 const KEEP_INSTALL = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.veloraInstall=e;dispatchEvent(new Event("velora-install"))})`;

@@ -1,5 +1,5 @@
 /** Affichage choisi par le membre. Enregistré dans la base, et recopié dans un cookie pour que la page s'affiche juste dès le départ. */
-export type Display = { theme: "nuit" | "ivoire"; text_size: "normal" | "grand" | "tres-grand"; high_contrast: boolean; reduce_motion: boolean };
+export type Display = { theme: "clair" | "sombre"; text_size: "normal" | "grand" | "tres-grand"; high_contrast: boolean; reduce_motion: boolean };
 
 export const DISPLAY_COOKIE = "velora-affichage";
 export const TEXT_SIZES = [
@@ -14,7 +14,7 @@ export const encodeDisplay = (d: Display) => [d.theme, d.text_size, d.high_contr
 export function decodeDisplay(value: string | undefined): Display {
   const [theme, size, contrast, motion] = (value ?? "").split(".");
   return {
-    theme: theme === "ivoire" ? "ivoire" : "nuit",
+    theme: theme === "sombre" ? "sombre" : "clair",
     text_size: TEXT_SIZES.find((s) => s.value === size)?.value ?? "normal",
     high_contrast: contrast === "1",
     reduce_motion: motion === "1",

@@ -143,15 +143,15 @@ export function PrivateToggle({ checked }: { checked: boolean }) {
 }
 
 export function ThemeToggle({ theme }: { theme: Settings["theme"] }) {
-  const { value, pending, error, save } = useSave(theme === "ivoire");
+  const { value, pending, error, save } = useSave(theme === "sombre");
   return (
     <div className="space-y-2">
       <Toggle
-        label="Lecture ivoire"
-        hint="Texte noir sur fond ivoire, plus lisible au soleil."
+        label="Mode sombre"
+        hint="Fond noir et touches dorées, plus doux le soir."
         checked={value}
         disabled={pending}
-        onChange={(on) => save(on, () => saveSettings({ theme: on ? "ivoire" : "nuit" }))}
+        onChange={(on) => save(on, () => saveSettings({ theme: on ? "sombre" : "clair" }))}
       />
       {error && <Notice>{error}</Notice>}
     </div>

@@ -51,7 +51,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             <br />
             <span className="text-gold">Elevate the experience.</span>
           </h1>
-          <p className="max-w-md text-lg text-[#cfc6b5]">
+          <p className="max-w-md text-lg text-muted">
             Le réseau social né d&apos;une vision africaine et ouvert au monde entier. Léger sur votre forfait, exigeant sur votre vie privée.
           </p>
           <Link href="/inscription" className={buttonClass("gold", "px-8")}>
@@ -60,14 +60,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         </div>
       </section>
 
-      <section className="bg-ivory px-5 py-16 text-[#17140f] sm:py-24">
+      <section className="bg-surface px-5 py-16 sm:py-24">
         <div className="mx-auto max-w-5xl">
           <h2 className="font-display text-3xl font-light sm:text-4xl">Disponible dès maintenant</h2>
           <dl className="mt-10 grid gap-10 sm:grid-cols-3">
             {FEATURES.map(([title, text]) => (
-              <div key={title} className="border-t border-[#765618] pt-4">
+              <div key={title} className="border-t border-accent pt-4">
                 <dt className="font-display text-xl">{title}</dt>
-                <dd className="mt-2 leading-relaxed text-[#4d4639]">{text}</dd>
+                <dd className="mt-2 leading-relaxed text-muted">{text}</dd>
               </div>
             ))}
           </dl>

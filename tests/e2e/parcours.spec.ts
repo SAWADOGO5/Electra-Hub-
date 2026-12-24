@@ -150,8 +150,8 @@ test("profil, photo, thème, suppression d'une publication", async ({ page }) =>
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Profil enregistré.")).toBeVisible();
   await page.goto("/parametres/affichage");
-  await page.getByRole("switch", { name: /Lecture ivoire/ }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "ivoire");
+  await page.getByRole("switch", { name: /Mode sombre/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "sombre");
 
   await publish(page, "À supprimer");
   await page.goto(`/u/${awa.username}`);
@@ -255,7 +255,7 @@ test("signalement, retrait, suspension, puis retour", async ({ page }) => {
 
   await page.context().clearCookies();
   await signIn(page, chef);
-  await page.getByRole("link", { name: "Menu", exact: true }).click();
+  await page.getByRole("link", { name: /^Menu/ }).click();
   await page.getByRole("navigation", { name: "Toutes les fonctions" }).getByRole("link", { name: /Modération/ }).click();
   const item = page.getByRole("listitem").filter({ hasText: text }).filter({ has: page.getByLabel("Motif") });
   await expect(page.getByRole("listitem").filter({ has: page.getByLabel("Motif") }).first()).toContainText("Prioritaire");
@@ -383,7 +383,7 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await expect(request.getByRole("link", { name: "https://example.com/boutique-awa" })).toBeVisible();
   await request.getByRole("button", { name: "Accepter" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: awa.username }).getByRole("button", { name: "Retirer le badge" })).toBeVisible();
-  await page.getByRole("link", { name: /^Publicités/ }).click();
+  await page.getByRole("main").getByRole("link", { name: /^Publicités/ }).click();
   const ad = page.getByRole("listitem").filter({ hasText: text });
   await ad.getByRole("button", { name: "Accepter" }).click();
   await expect(ad.getByText(/En ligne jusqu'au/)).toBeVisible();

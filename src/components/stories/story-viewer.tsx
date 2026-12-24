@@ -73,7 +73,7 @@ export function StoryViewer({ author, stories, mine, next }: Props) {
   }
 
   return (
-    <section aria-label={`Story de ${author.display_name}`} className="fixed inset-0 z-50 flex flex-col bg-[#090807] pb-[env(safe-area-inset-bottom)] text-[#f5efe1]">
+    <section aria-label={`Story de ${author.display_name}`} className="sombre fixed inset-0 z-50 flex flex-col bg-[#090807] pb-[env(safe-area-inset-bottom)] text-[#f5efe1]">
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col overflow-hidden">
         <div className="flex gap-1 px-3 pt-3" role="img" aria-label={`Story ${at + 1} sur ${stories.length}`}>
           {stories.map((s, i) => (

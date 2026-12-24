@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, Megaphone, Pin, Users } from "lucide-react";
+import { Globe, Lock, Megaphone, Pin, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Avatar, PersonName } from "@/components/profile/avatar";
@@ -13,7 +13,9 @@ import { SharedNews, SharedOriginal } from "./shared";
 import { TrashActions } from "./trash";
 import { useSaved } from "./use-saved";
 
-const LONG = 600;
+/** Au-delà, le texte est coupé ; plus tôt avec une photo, pour la laisser visible. */
+const LONG = 400;
+const LONG_WITH_PHOTO = 120;
 
 type Props = {
   post: Post;
@@ -23,46 +25,55 @@ type Props = {
   /** Affiche « Épinglée » : seulement sur le profil. */
   showPin?: boolean;
   onDeleted?: () => void;
+  onHide?: () => void;
 };
 
-export function PostCard({ post, me, full = false, sponsored = false, showPin = false, onDeleted }: Props) {
+export function PostCard({ post, me, full = false, sponsored = false, showPin = false, onDeleted, onHide }: Props) {
   const [expanded, setExpanded] = useState(full);
   const { saved, toggleSaved, error } = useSaved(post);
   const { author } = post;
   const mine = author.id === me;
-  const cut = !expanded && post.body.length > LONG;
+  const limit = post.media.length ? LONG_WITH_PHOTO : LONG;
+  // Un texte à peine trop long reste entier.
+  const cut = !expanded && post.body.length > limit + 40;
 
   return (
-    <article className="sheet animate-rise overflow-hidden">
+    <article className="sheet sheet-wide animate-rise overflow-hidden">
       {showPin && post.pinned_at && (
         <p className="flex items-center gap-2 px-4 pt-3 text-sm font-semibold text-accent">
           <Pin className="size-4" aria-hidden />
           Épinglée
         </p>
       )}
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4 pb-3">
-        <Link href={`/u/${author.username}`} className="flex min-w-0 flex-1 items-center gap-3">
+      <header className="flex flex-wrap items-center gap-x-1 gap-y-2 py-3 pl-4 pr-2">
+        <Link href={`/u/${author.username}`} tabIndex={-1} aria-hidden className="mr-2 shrink-0">
           <Avatar person={author} />
-          <span className="min-w-0">
-            <PersonName person={author} />
-            <span className="block truncate text-sm text-muted">@{author.username}</span>
-          </span>
         </Link>
-        <Link href={`/publication/${post.id}`} className="text-right text-sm text-muted">
-          <span className="flex items-center justify-end gap-1.5">
-            {post.visibility === "followers" && <Users className="size-3.5" aria-label="Abonnés uniquement" />}
-            {post.visibility === "private" && <Lock className="size-3.5" aria-label="Moi uniquement" />}
+        <div className="min-w-0 flex-1">
+          <Link href={`/u/${author.username}`} className="flex min-w-0">
+            <PersonName person={author} />
+          </Link>
+          <Link href={`/publication/${post.id}`} className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
             {sponsored ? (
-              "Sponsorisé"
+              <span>Sponsorisé</span>
             ) : (
               <time dateTime={post.created_at} suppressHydrationWarning>
                 {timeAgo(post.created_at)}
               </time>
             )}
-          </span>
-          {post.edited_at && <span className="block text-xs">Modifiée</span>}
-        </Link>
+            <span aria-hidden>·</span>
+            {post.visibility === "public" && <Globe className="size-3.5" aria-label="Tout le monde" />}
+            {post.visibility === "followers" && <Users className="size-3.5" aria-label="Abonnés uniquement" />}
+            {post.visibility === "private" && <Lock className="size-3.5" aria-label="Moi uniquement" />}
+            {post.edited_at && <span>· Modifiée</span>}
+          </Link>
+        </div>
         {!post.trashed_at && <PostOptions post={post} mine={mine} saved={saved} onSave={toggleSaved} onDeleted={onDeleted} />}
+        {onHide && (
+          <button type="button" onClick={onHide} aria-label="Masquer cette publication" className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-raised">
+            <X className="size-6" strokeWidth={1.6} aria-hidden />
+          </button>
+        )}
       </header>
       {post.removed_at && (
         <p className="mx-4 mb-3 rounded-xl border border-danger px-4 py-3 text-sm text-danger">
@@ -71,10 +82,10 @@ export function PostCard({ post, me, full = false, sponsored = false, showPin = 
       )}
       {post.body && (
         <p dir="auto" className={`whitespace-pre-wrap break-words px-4 pb-3 leading-relaxed ${full ? "text-lg" : ""}`}>
-          {cut ? `${post.body.slice(0, LONG).trimEnd()}… ` : post.body}
+          {cut ? `${post.body.slice(0, limit).replace(/\s+\S*$/, "")}… ` : post.body}
           {cut && (
-            <button type="button" onClick={() => setExpanded(true)} className="font-semibold text-accent">
-              Lire la suite
+            <button type="button" onClick={() => setExpanded(true)} aria-label="Lire la suite" className="font-semibold text-muted">
+              plus
             </button>
           )}
         </p>

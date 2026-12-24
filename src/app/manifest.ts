@@ -16,8 +16,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { name: "Messages", url: "/messages" },
       { name: "Marché", url: "/marche" },
     ],
-    background_color: "#090807",
-    theme_color: "#090807",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     icons: [
       { src: "/icons/velora-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/velora-512.png", sizes: "512x512", type: "image/png" },

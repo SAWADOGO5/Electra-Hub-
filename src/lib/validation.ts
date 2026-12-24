@@ -120,7 +120,7 @@ export const settingsSchema = z
   .strictObject({
     ads_by_country: z.boolean(),
     message_requests: z.boolean(),
-    theme: z.enum(["nuit", "ivoire"]),
+    theme: z.enum(["clair", "sombre"]),
     text_size: z.enum(["normal", "grand", "tres-grand"]),
     high_contrast: z.boolean(),
     reduce_motion: z.boolean(),

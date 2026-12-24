@@ -215,9 +215,9 @@ describe("corbeille", () => {
 describe("réglages et appareils", () => {
   it("chacun modifie ses réglages, et eux seuls", async () => {
     const m = await createMember("choix");
-    expect((await m.db.from("profile_private").update({ theme: "ivoire", data_saver: true }).eq("user_id", m.id)).error).toBeNull();
-    await issa.db.from("profile_private").update({ theme: "nuit" }).eq("user_id", m.id);
-    expect((await m.db.from("profile_private").select("theme,data_saver").single()).data).toEqual({ theme: "ivoire", data_saver: true });
+    expect((await m.db.from("profile_private").update({ theme: "sombre", data_saver: true }).eq("user_id", m.id)).error).toBeNull();
+    await issa.db.from("profile_private").update({ theme: "clair" }).eq("user_id", m.id);
+    expect((await m.db.from("profile_private").select("theme,data_saver").single()).data).toEqual({ theme: "sombre", data_saver: true });
     expect((await m.db.from("profile_private").update({ text_size: "énorme" }).eq("user_id", m.id)).error).not.toBeNull();
     expect((await m.db.from("profile_private").update({ birth_date: "2000-01-01" }).eq("user_id", m.id)).error).not.toBeNull();
   });

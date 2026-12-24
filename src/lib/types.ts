@@ -163,7 +163,8 @@ export type Story = {
   removed_at: string | null;
   seen: boolean;
 };
-export type StoryAuthor = Person & { unseen: boolean };
+/** « last » : dernière story, montrée sur la carte. */
+export type StoryAuthor = Person & { unseen: boolean; last?: { media_path: string | null; color: Gem | null; body: string } };
 
 export type Moderation = {
   queue: {

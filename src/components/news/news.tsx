@@ -54,13 +54,13 @@ export async function News({ topic }: { topic: Topic }) {
             key={key}
             href={`/fil?vue=actualites&sujet=${key}`}
             aria-current={key === topic ? "true" : undefined}
-            className={`flex min-h-11 shrink-0 items-center rounded-full border px-5 ${key === topic ? "border-gold text-gold" : "border-line text-[#a89f8f]"}`}
+            className={`flex min-h-11 shrink-0 items-center rounded-full border px-5 ${key === topic ? "border-gold text-gold" : "border-line text-muted"}`}
           >
             {TOPICS[key]}
           </Link>
         ))}
       </nav>
-      <div className="sheet overflow-hidden">
+      <div className="sheet sheet-wide overflow-hidden">
         {articles.length ? (
           <Headlines articles={articles} />
         ) : (
@@ -78,12 +78,12 @@ export async function News({ topic }: { topic: Topic }) {
   );
 }
 
-/** Trois titres en haut de « Découvrir ». Rien ne s'affiche s'il n'y en a pas. */
+/** Trois titres dans « Découvrir », après les premières publications. Rien ne s'affiche s'il n'y en a pas. */
 export async function NewsPreview() {
   const articles = await getNews("football", 3);
   if (!articles.length) return null;
   return (
-    <section aria-labelledby="news" className="sheet overflow-hidden">
+    <section aria-labelledby="news" className="sheet sheet-wide overflow-hidden">
       <h2 id="news" className="px-4 pt-4 font-display text-xl">
         Actualités football
       </h2>
