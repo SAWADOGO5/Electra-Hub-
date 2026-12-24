@@ -7,7 +7,7 @@ import { REASONS } from "@/lib/moderation";
 import type { ActionState } from "@/lib/types";
 
 type Props = {
-  target: "post_id" | "comment_id" | "profile_id" | "message_id" | "listing_id" | "review_id" | "story_id";
+  target: "post_id" | "comment_id" | "profile_id" | "message_id" | "listing_id" | "review_id" | "story_id" | "page_id";
   id: string;
   /** Présent seulement si le membre a le droit de supprimer. */
   onDelete?: (() => Promise<ActionState>) | undefined;

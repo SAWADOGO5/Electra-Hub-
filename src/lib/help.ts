@@ -55,6 +55,20 @@ export const HELP: HelpEntry[] = [
       "Touchez « Publier », puis « Vidéo ». Touchez « Choisir une vidéo » : VELORA l'allège dans votre téléphone, gardez la page ouverte. Ajoutez une description si vous voulez, choisissez qui peut voir, puis touchez « Publier le réel ». Une vidéo dure une minute au maximum : si elle est plus longue, seule la première minute est gardée. Vous pouvez envoyer 10 vidéos par jour. Pour regarder les réels, touchez l'icône de vidéo en bas de l'écran et faites glisser vers le haut.",
   },
   {
+    question: "Comment créer une page pour mon commerce ou mon art ?",
+    words: "pages boutique entreprise artiste association marque creer officielle",
+    link: { href: "/pages/nouvelle", label: "Créer une page" },
+    answer:
+      "Ouvrez le menu ☰ en haut à gauche, touchez « Pages », puis « Créer une page ». Écrivez le nom, choisissez la catégorie et touchez « Créer la page ». Ensuite, touchez les appareils photo pour ajouter la photo et la couverture. Le crayon, en haut, sert à changer le texte. C'est gratuit, cinq pages au maximum. Votre nom d'utilisateur s'affiche sur la page.",
+  },
+  {
+    question: "Comment publier au nom de ma page ?",
+    words: "pages publication abonnes",
+    link: { href: "/pages", label: "Ouvrir mes pages" },
+    answer:
+      "Ouvrez votre page et touchez « Publier », ou choisissez-la dans « Publier en tant que » quand vous écrivez une publication ou un réel. Tout le monde peut voir les publications d'une page. Les commentaires que vous écrivez restent signés de votre profil. Les stories, le Marché et les messages se font aussi avec votre profil.",
+  },
+  {
     question: "Où voir les statistiques de mes publications ?",
     words: "statistique vues nombre combien personnes audience",
     answer:

@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, Bookmark, CirclePlus, Clapperboard, Gift, LifeBuoy, Megaphone, MessageCircle, Newspaper, Phone, Search, Settings, ShieldCheck, SquarePen, Store, UserRoundPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Bell, Bookmark, CirclePlus, Clapperboard, Flag, Gift, LifeBuoy, Megaphone, MessageCircle, Newspaper, Phone, Search, Settings, ShieldCheck, SquarePen, Store, UserRoundPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { SignOutForm } from "@/components/notifications/push";
 import { LegalLinks } from "@/components/legal/legal";
@@ -26,6 +26,7 @@ export default async function MenuPage() {
     { href: "/marche", label: "Marché", Icon: Store, gem: "gold" },
     { href: "/reels", label: "Réels", Icon: Clapperboard, gem: "sapphire" },
     { href: "/story/nouvelle", label: "Créer une story", Icon: CirclePlus, gem: "amethyst" },
+    { href: "/pages", label: "Pages", Icon: Flag, gem: "emerald" },
     { href: "/fil?vue=actualites", label: "Actualités", Icon: Newspaper, gem: "ruby" },
     { href: "/messages", label: "Messages", Icon: MessageCircle, gem: "emerald", count: messages },
     { href: "/groupes/nouveau", label: "Nouveau groupe", Icon: UsersRound, gem: "sapphire" },

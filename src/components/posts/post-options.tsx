@@ -72,10 +72,10 @@ export function PostOptions({ post, mine, saved, onSave, onDeleted }: Props) {
           )}
           {mine &&
             !post.removed_at &&
-            item(post.pinned_at ? PinOff : Pin, "text-amber", post.pinned_at ? "Ne plus épingler" : "Épingler sur mon profil", () =>
+            item(post.pinned_at ? PinOff : Pin, "text-amber", post.pinned_at ? "Ne plus épingler" : post.page ? "Épingler sur la page" : "Épingler sur mon profil", () =>
               run(
                 () => pinPost(post.id, !post.pinned_at),
-                () => showToast({ text: post.pinned_at ? "Publication désépinglée." : "Épinglée en haut de votre profil." }),
+                () => showToast({ text: post.pinned_at ? "Publication désépinglée." : `Épinglée en haut de votre ${post.page ? "page" : "profil"}.` }),
               ),
             )}
           {item(Bookmark, "text-accent", saved ? "Retirer des enregistrements" : "Enregistrer la publication", () => {

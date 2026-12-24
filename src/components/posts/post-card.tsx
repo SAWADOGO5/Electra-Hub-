@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Avatar, PersonName } from "@/components/profile/avatar";
 import { timeAgo } from "@/lib/locale";
+import { signature } from "@/lib/pages";
 import { usePostSeen } from "@/lib/post-views";
 import type { Post } from "@/lib/types";
 import { Photos } from "./photos";
@@ -23,7 +24,7 @@ type Props = {
   me: string;
   full?: boolean;
   sponsored?: boolean;
-  /** Affiche « Épinglée » : seulement sur le profil. */
+  /** Affiche « Épinglée » : seulement sur le profil ou la page. */
   showPin?: boolean;
   onDeleted?: () => void;
   onHide?: () => void;
@@ -32,8 +33,8 @@ type Props = {
 export function PostCard({ post, me, full = false, sponsored = false, showPin = false, onDeleted, onHide }: Props) {
   const [expanded, setExpanded] = useState(full);
   const { saved, toggleSaved, error } = useSaved(post);
-  const { author } = post;
-  const mine = author.id === me;
+  const by = signature(post);
+  const mine = post.author.id === me;
   const box = useRef<HTMLElement>(null);
   usePostSeen(box, post.id, !mine && !post.trashed_at);
   const limit = post.media.length ? LONG_WITH_PHOTO : LONG;
@@ -49,12 +50,12 @@ export function PostCard({ post, me, full = false, sponsored = false, showPin = 
         </p>
       )}
       <header className="flex flex-wrap items-center gap-x-1 gap-y-2 py-3 pl-4 pr-2">
-        <Link href={`/u/${author.username}`} tabIndex={-1} aria-hidden className="mr-2 shrink-0">
-          <Avatar person={author} />
+        <Link href={by.href} tabIndex={-1} aria-hidden className="mr-2 shrink-0">
+          <Avatar person={by.person} />
         </Link>
         <div className="min-w-0 flex-1">
-          <Link href={`/u/${author.username}`} className="flex min-w-0">
-            <PersonName person={author} />
+          <Link href={by.href} className="flex min-w-0">
+            <PersonName person={by.person} />
           </Link>
           <Link href={`/publication/${post.id}`} className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
             {sponsored ? (
@@ -98,7 +99,7 @@ export function PostCard({ post, me, full = false, sponsored = false, showPin = 
           {post.link_url ? <SharedNews url={post.link_url} title={post.link_title!} source={post.link_source!} /> : <SharedOriginal post={post.original} />}
         </div>
       )}
-      <Photos media={post.media} author={author.display_name} />
+      <Photos media={post.media} author={by.person.display_name} />
       {post.trashed_at ? (
         <TrashActions id={post.id} trashedAt={post.trashed_at} onDone={onDeleted} />
       ) : (

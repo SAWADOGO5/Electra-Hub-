@@ -10,6 +10,7 @@ import { buttonClass } from "@/components/ui/button-class";
 import { Notice } from "@/components/ui/field";
 import { showToast } from "@/components/ui/toast";
 import { postImageUrl } from "@/lib/media";
+import { signature } from "@/lib/pages";
 import type { Post } from "@/lib/types";
 import { uploadImage } from "@/lib/upload";
 import { usePictures } from "@/lib/use-pictures";
@@ -85,7 +86,7 @@ export function EditForm({ post }: { post: Post }) {
       ) : (
         post.is_share && <SharedOriginal post={post.original} />
       )}
-      {video && <Photos media={post.media} author={post.author.display_name} />}
+      {video && <Photos media={post.media} author={signature(post).person.display_name} />}
       {!video && count > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
           {kept.map((photo, i) => (
@@ -119,7 +120,7 @@ export function EditForm({ post }: { post: Post }) {
           </Button>
         </>
       )}
-      <AudienceFields visibility={visibility} onVisibility={setVisibility} comments={comments} onComments={setComments} />
+      <AudienceFields page={Boolean(post.page)} visibility={visibility} onVisibility={setVisibility} comments={comments} onComments={setComments} />
       <p className="text-sm text-muted">
         {video
           ? "Si vous changez le texte, la mention « Modifiée » s'affiche sous la date. La vidéo ne peut pas être remplacée."

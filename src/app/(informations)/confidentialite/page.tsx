@@ -38,7 +38,7 @@ export default function PrivacyPage() {
       <LegalSection title="Qui peut voir quoi">
         <ul>
           <li>Votre adresse e-mail et votre date de naissance ne sont jamais montrées aux autres membres.</li>
-          <li>Votre profil est visible par les membres connectés, sauf ceux que vous bloquez.</li>
+          <li>Votre profil est visible par les membres connectés, sauf ceux que vous bloquez : nom, photos, présentation, langue, pays et pages que vous gérez.</li>
           <li>Chaque publication est visible par les personnes que vous choisissez : tout le monde, vos abonnés, ou vous seul.</li>
           <li>
             Quand quelqu&apos;un partage votre publication, elle reste liée à la vôtre : si vous la rendez privée, la placez dans la corbeille ou la
@@ -72,6 +72,14 @@ export default function PrivacyPage() {
           <li>
             La personne qui administre la base de données peut techniquement y accéder. Les contenus ne sont pas chiffrés de bout en bout.
           </li>
+        </ul>
+      </LegalSection>
+      <LegalSection title="Pages">
+        <ul>
+          <li>Une page et ses publications sont visibles par tous les membres connectés, même si votre compte est privé.</li>
+          <li>Votre nom d&apos;utilisateur s&apos;affiche sur la page : « Gérée par ». Vos commentaires restent signés de votre profil.</li>
+          <li>La page affiche le nombre de ses abonnés, jamais leurs noms. Son propriétaire ne reçoit pas cette liste.</li>
+          <li>Supprimer une page efface ses publications. Supprimer votre compte efface vos pages.</li>
         </ul>
       </LegalSection>
       <LegalSection title="Messages privés">

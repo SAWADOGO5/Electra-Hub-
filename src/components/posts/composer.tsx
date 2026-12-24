@@ -10,11 +10,12 @@ import { buttonClass } from "@/components/ui/button-class";
 import { Notice } from "@/components/ui/field";
 import { showToast } from "@/components/ui/toast";
 import { playSound } from "@/lib/sounds";
-import type { CommentsFrom, SharedPost, Visibility } from "@/lib/types";
+import type { CommentsFrom, PageRef, SharedPost, Visibility } from "@/lib/types";
 import { uploadImage } from "@/lib/upload";
 import { usePictures } from "@/lib/use-pictures";
 import { LIMITS } from "@/lib/validation";
 import { AudienceFields } from "./audience-fields";
+import { AuthorField } from "./author-field";
 import { PhotoField } from "./photo-field";
 import { SharedNews, SharedOriginal } from "./shared";
 
@@ -25,17 +26,21 @@ const PUBLISHED: Record<Visibility, string> = {
 };
 
 type Props = {
-  me: string;
+  me: { id: string; display_name: string };
+  /** Pages du membre, et celle choisie en arrivant. */
+  pages: PageRef[];
+  startPage?: string;
   /** Choix par défaut, réglés dans Paramètres. */
   defaults: { visibility: Visibility; comments: CommentsFrom };
   shared?: { post: SharedPost } | { article: { url: string; title: string; source: string } } | null;
 };
 
-export function Composer({ me, defaults, shared = null }: Props) {
+export function Composer({ me, pages, startPage = "", defaults, shared = null }: Props) {
   const router = useRouter();
   const [body, setBody] = useState("");
   const [visibility, setVisibility] = useState(defaults.visibility);
   const [comments, setComments] = useState(defaults.comments);
+  const [page, setPage] = useState(startPage);
   const [step, setStep] = useState("");
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -47,10 +52,11 @@ export function Composer({ me, defaults, shared = null }: Props) {
       const media = [];
       for (const [i, picture] of pictures.entries()) {
         setStep(`Envoi de la photo ${i + 1} sur ${pictures.length}…`);
-        media.push({ ...(await uploadImage("post-media", me, picture.file, 1600)), alt: picture.alt });
+        media.push({ ...(await uploadImage("post-media", me.id, picture.file, 1600)), alt: picture.alt });
       }
       setStep("Publication…");
       const result = await createPost({
+        page: page || null,
         body,
         visibility,
         comments,
@@ -60,9 +66,9 @@ export function Composer({ me, defaults, shared = null }: Props) {
       });
       if (result.ok) {
         // Le serveur a confirmé : la publication existe vraiment.
-        showToast({ text: PUBLISHED[visibility], link: { href: `/publication/${result.id}`, label: "Voir" } });
+        showToast({ text: PUBLISHED[page ? "public" : visibility], link: { href: `/publication/${result.id}`, label: "Voir" } });
         void playSound("publication");
-        router.push(visibility === "public" ? "/fil" : "/fil?vue=abonnements");
+        router.push(page ? `/pages/${page}` : visibility === "public" ? "/fil" : "/fil?vue=abonnements");
         return;
       }
       setError(result.message ?? "");
@@ -82,6 +88,7 @@ export function Composer({ me, defaults, shared = null }: Props) {
         void publish();
       }}
     >
+      <AuthorField name={me.display_name} pages={pages} page={page} onPage={setPage} disabled={Boolean(step)} />
       <label htmlFor="body" className="sr-only">
         Votre publication
       </label>
@@ -124,14 +131,14 @@ export function Composer({ me, defaults, shared = null }: Props) {
             Photo
           </Button>
           {empty && (
-            <Link href="/reels/nouveau" className={buttonClass("line", "ml-2")}>
+            <Link href={page ? `/reels/nouveau?page=${page}` : "/reels/nouveau"} className={buttonClass("line", "ml-2")}>
               <Clapperboard className="size-5" aria-hidden />
               Vidéo
             </Link>
           )}
         </>
       )}
-      <AudienceFields visibility={visibility} onVisibility={setVisibility} comments={comments} onComments={setComments} />
+      <AudienceFields page={Boolean(page)} visibility={visibility} onVisibility={setVisibility} comments={comments} onComments={setComments} />
       <Button type="submit" pending={Boolean(step)} disabled={empty} className="w-full">
         Publier
       </Button>

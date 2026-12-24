@@ -2,6 +2,7 @@ import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { Avatar, PersonName } from "@/components/profile/avatar";
 import { timeAgo } from "@/lib/locale";
+import { signature } from "@/lib/pages";
 import type { SharedPost } from "@/lib/types";
 import { Photos } from "./photos";
 
@@ -22,13 +23,14 @@ export function SharedNews({ url, title, source }: { url: string; title: string;
 
 export function SharedOriginal({ post }: { post: SharedPost | null }) {
   if (!post) return <p className="rounded-2xl border border-line p-4 text-muted">La publication partagée n&apos;est plus disponible.</p>;
+  const { person } = signature(post);
   return (
     <div className="overflow-hidden rounded-2xl border border-line">
       <Link href={`/publication/${post.id}`} className="block space-y-3 p-4 hover:bg-raised">
         <span className="flex items-center gap-3">
-          <Avatar person={post.author} size="sm" />
+          <Avatar person={person} size="sm" />
           <span className="min-w-0 flex-1">
-            <PersonName person={post.author} />
+            <PersonName person={person} />
           </span>
           <time dateTime={post.created_at} suppressHydrationWarning className="shrink-0 text-sm text-muted">
             {timeAgo(post.created_at)}
@@ -45,7 +47,7 @@ export function SharedOriginal({ post }: { post: SharedPost | null }) {
           <SharedNews url={post.link_url} title={post.link_title!} source={post.link_source!} />
         </div>
       )}
-      <Photos media={post.media} author={post.author.display_name} />
+      <Photos media={post.media} author={person.display_name} />
     </div>
   );
 }

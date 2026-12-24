@@ -85,7 +85,7 @@ test("recherche, abonnement, réaction, commentaire, réponse", async ({ page })
   await page.context().clearCookies();
   await signIn(page, issa);
   await page.getByRole("link", { name: "Recherche", exact: true }).click();
-  await page.getByLabel("Nom ou nom d'utilisateur").fill(awa.username.toUpperCase());
+  await page.getByLabel("Nom d'un membre ou d'une page").fill(awa.username.toUpperCase());
   await page.getByRole("button", { name: "Rechercher" }).click();
   await page.getByRole("link", { name: new RegExp(awa.username) }).click();
   await expect(page.getByText("Aucune publication visible")).toBeVisible();

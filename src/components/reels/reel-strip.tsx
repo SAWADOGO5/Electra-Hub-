@@ -1,6 +1,7 @@
 import { Play } from "lucide-react";
 import Link from "next/link";
 import { postImageUrl } from "@/lib/media";
+import { signature } from "@/lib/pages";
 import { getPosts } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 
@@ -23,14 +24,14 @@ export async function ReelStrip({ me }: { me: string }) {
       <ul className="-mx-3 flex gap-2 overflow-x-auto px-3 sm:-mx-4 sm:px-4">
         {page.items.map((post) => (
           <li key={post.id} className="shrink-0">
-            <Link href={`/reels?debut=${post.id}`} aria-label={`Réel de ${post.author.display_name}`} className={card}>
+            <Link href={`/reels?debut=${post.id}`} aria-label={`Réel de ${signature(post).person.display_name}`} className={card}>
               {!settings.data_saver && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={postImageUrl(post.media[0]!.path)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
               )}
               <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/85 to-transparent p-2 pt-6 text-sm text-[#f5efe1]">
                 <Play className="size-3.5 shrink-0" aria-hidden />
-                <span className="truncate">{post.author.display_name}</span>
+                <span className="truncate">{signature(post).person.display_name}</span>
               </span>
             </Link>
           </li>

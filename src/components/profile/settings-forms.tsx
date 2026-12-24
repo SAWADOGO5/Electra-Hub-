@@ -1,11 +1,14 @@
 "use client";
 
+import { Camera } from "lucide-react";
 import { useActionState, useOptimistic, useRef, useState, useTransition } from "react";
 import { changePassword, deleteAccount, disconnectDevice, saveSettings, setPrivacy, setProfileImage, updateProfile } from "@/actions/profile";
+import { setPageImage } from "@/actions/pages";
 import { Captcha } from "@/components/captcha";
 import { AudienceFields } from "@/components/posts/audience-fields";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { Field, Notice, Select, TextArea } from "@/components/ui/field";
+import { showToast } from "@/components/ui/toast";
 import { Toggle } from "@/components/ui/toggle";
 import { TEXT_SIZES } from "@/lib/display";
 import { syncPush } from "@/lib/push";
@@ -48,12 +51,14 @@ export function ProfileForm({ me, countries, languages }: { me: Profile; countri
   );
 }
 
-export function ImagePicker({ me, kind, label }: { me: string; kind: "avatar" | "cover"; label: string }) {
+/** Photo du profil, ou d'une page si « page » est donné. */
+export function ImagePicker({ me, page, kind, label, icon = false }: { me: string; page?: string; /** Rond avec un appareil photo, posé sur l'image. */ icon?: boolean; kind: "avatar" | "cover"; label: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [pending, start] = useTransition();
   const [state, setState] = useState<ActionState>(START);
+  const show = (result: ActionState) => (icon && result.ok ? showToast({ text: result.message ?? "" }) : setState(result));
   return (
-    <div className="space-y-2">
+    <div className={icon ? "" : "space-y-2"}>
       <input
         ref={input}
         type="file"
@@ -67,7 +72,7 @@ export function ImagePicker({ me, kind, label }: { me: string; kind: "avatar" | 
           start(async () => {
             try {
               const { path } = await uploadImage("profile-images", me, file, kind === "avatar" ? 400 : 1200);
-              setState(await setProfileImage(kind, path));
+              show(page ? await setPageImage(page, kind, path) : await setProfileImage(kind, path));
             } catch (cause) {
               console.error("Envoi impossible", cause);
               setState({ ok: false, message: "La photo n'a pas pu être envoyée. Essayez-en une autre." });
@@ -75,10 +80,28 @@ export function ImagePicker({ me, kind, label }: { me: string; kind: "avatar" | 
           });
         }}
       />
-      <Button variant="line" pending={pending} onClick={() => input.current?.click()}>
-        {label}
-      </Button>
-      {state.message && <Notice tone={state.ok ? "success" : "error"}>{state.message}</Notice>}
+      {icon ? (
+        <button
+          type="button"
+          title={label}
+          disabled={pending}
+          onClick={() => input.current?.click()}
+          className={`grid size-11 place-items-center rounded-full bg-raised text-text ${pending ? "animate-pulse" : ""}`}
+        >
+          <Camera className="size-5" aria-hidden />
+          <span className="sr-only">{pending ? "Envoi de la photo" : label}</span>
+        </button>
+      ) : (
+        <Button variant="line" pending={pending} onClick={() => input.current?.click()}>
+          {label}
+        </Button>
+      )}
+      {icon && !state.ok && state.message && (
+        <p role="alert" className="absolute right-0 z-10 mt-1 w-56 rounded-xl border border-danger bg-surface p-3 text-sm text-danger">
+          {state.message}
+        </p>
+      )}
+      {!icon && state.message && <Notice tone={state.ok ? "success" : "error"}>{state.message}</Notice>}
     </div>
   );
 }
@@ -132,7 +155,7 @@ export function PrivateToggle({ checked }: { checked: boolean }) {
     <div className="space-y-2">
       <Toggle
         label="Compte privé"
-        hint="Vous approuvez chaque abonné. Vos publications ne sont visibles que par eux."
+        hint="Vous approuvez chaque abonné. Vos publications ne sont visibles que par eux. Vos pages restent publiques."
         checked={value}
         disabled={pending}
         onChange={(on) => save(on, () => setPrivacy(on))}

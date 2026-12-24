@@ -1,12 +1,14 @@
 import "server-only";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { groupCodeSchema, MESSAGES_PAGE } from "@/lib/validation";
 import type { Category } from "@/lib/promotion";
-import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary, Story, StoryAuthor } from "@/lib/types";
+import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, MemberPage, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary, Story, StoryAuthor } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
-const SHARED = `id,body,created_at,link_url,link_title,link_source,author:profiles!posts_author_id_fkey(${PERSON}),media:post_media(path,width,height,alt,position,video_path,video_seconds)`;
+const MEMBER_PAGE = "id,name,category,bio,avatar_path,cover_path,followers_count,posts_count,created_at,removed_at,owner:profiles!pages_owner_id_fkey(id,username)";
+const SHARED = `id,body,created_at,link_url,link_title,link_source,author:profiles!posts_author_id_fkey(${PERSON}),page:pages(id,name,avatar_path),media:post_media(path,width,height,alt,position,video_path,video_seconds)`;
 const POST = `${SHARED},visibility,reactions_count,comments_count,shares_count,removed_at,edited_at,pinned_at,trashed_at,comments_from,can_comment,is_share,original(${SHARED}),my_reaction,reaction_counts,is_saved`;
 
 const inOrder = (media: Media[]) => [...media].sort((a, b) => a.position - b.position);
@@ -16,7 +18,9 @@ const toPost = (row: Post): Post => ({
   original: row.original?.author ? { ...row.original, media: inOrder(row.original.media) } : null,
 });
 
-export type FeedSource = { kind: "discover" } | { kind: "following" } | { kind: "reels" } | { kind: "saved" } | { kind: "trash" } | { kind: "author"; authorId: string };
+/** Seulement les publications avec photos, ou les réels. */
+type MediaOnly = "photos" | "reels";
+export type FeedSource = { kind: "discover" } | { kind: "following" } | { kind: "reels" } | { kind: "saved" } | { kind: "trash" } | { kind: "author"; authorId: string; only?: MediaOnly | undefined } | { kind: "page"; pageId: string; only?: MediaOnly | undefined };
 export type Page<T> = { items: T[]; next: Cursor | null };
 
 function toPage(rows: Post[]): Page<Post> {
@@ -30,19 +34,24 @@ function toPage(rows: Post[]): Page<Post> {
 
 export async function getPosts(source: FeedSource, cursor: Cursor | null = null): Promise<Page<Post>> {
   const supabase = await createClient();
-  if (source.kind === "author") {
-    let query = supabase
-      .from("posts")
-      .select(POST)
-      .eq("author_id", source.authorId)
+  if (source.kind === "author" || source.kind === "page") {
+    // Le profil ne montre pas ce qui est publié au nom d'une page.
+    const { only } = source;
+    const columns = only ? `${POST},tri:post_media!inner(video_path)` : POST;
+    const from = () =>
+      source.kind === "page"
+        ? supabase.from("posts").select(columns).eq("page_id", source.pageId)
+        : supabase.from("posts").select(columns).eq("author_id", source.authorId).is("page_id", null);
+    let query = from()
       .is("trashed_at", null)
-      .is("pinned_at", null)
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .limit(PAGE_SIZE);
     if (cursor) query = query.or(`created_at.lt."${cursor.at}",and(created_at.eq."${cursor.at}",id.lt.${cursor.id})`);
+    if (only) query = only === "photos" ? query.is("tri.video_path", null) : query.not("tri.video_path", "is", null);
+    else query = query.is("pinned_at", null);
     // La publication épinglée ouvre la première page.
-    const top = cursor ? null : supabase.from("posts").select(POST).eq("author_id", source.authorId).not("pinned_at", "is", null).maybeSingle();
+    const top = cursor || only ? null : from().not("pinned_at", "is", null).maybeSingle();
     const [{ data, error }, pinned] = await Promise.all([query, top]);
     if (error || pinned?.error) throw new Error("Publications indisponibles");
     const page = toPage(data as unknown as Post[]);
@@ -145,6 +154,48 @@ export async function searchPeople(query: string): Promise<Person[]> {
   const { data, error } = await supabase.rpc("search_profiles", { p_query: query.slice(0, 60) }).select(PERSON);
   if (error) throw new Error("Recherche indisponible");
   return data as unknown as Person[];
+}
+
+/** Vide si la page n'existe pas ou n'est plus visible. */
+export async function getPage(id: string): Promise<MemberPage | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("pages").select(MEMBER_PAGE).eq("id", id).maybeSingle();
+  if (error) throw new Error("Page indisponible");
+  return data as unknown as MemberPage | null;
+}
+
+export async function getMyPages(me: string): Promise<MemberPage[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("pages").select(MEMBER_PAGE).eq("owner_id", me).order("created_at");
+  if (error) throw new Error("Pages indisponibles");
+  return data as unknown as MemberPage[];
+}
+
+/** Les pages suivies, la plus récente d'abord. */
+export async function getFollowedPages(me: string): Promise<MemberPage[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("page_followers")
+    .select(`page:pages(${MEMBER_PAGE})`)
+    .eq("user_id", me)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw new Error("Pages indisponibles");
+  return (data as unknown as { page: MemberPage | null }[]).flatMap((r) => (r.page ? [r.page] : []));
+}
+
+export async function isFollowingPage(id: string, me: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("page_followers").select("page_id").match({ page_id: id, user_id: me }).maybeSingle();
+  return Boolean(data);
+}
+
+export async function searchPages(query: string): Promise<MemberPage[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("search_pages", { p_query: query.slice(0, 60) }).select(MEMBER_PAGE);
+  if (error) throw new Error("Recherche indisponible");
+  return data as unknown as MemberPage[];
 }
 
 export async function getFollowRequests(me: string): Promise<Person[]> {

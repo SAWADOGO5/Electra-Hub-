@@ -19,6 +19,7 @@
 - Ne jamais modifier une migration déjà appliquée en ligne : en créer une nouvelle.
 - Modération : tout passe par les fonctions `moderation_*` et `moderate`, qui vérifient le rôle ; un modérateur ne lit que les contenus signalés.
 - Nouvelle table qui utilise « post-media » ou « post-videos » : l'ajouter à `media_cleanup`, sinon ses fichiers sont effacés la nuit.
+- Pages (`pages`) : `posts.page_id` dit au nom de quelle page ; `author_id` reste le propriétaire. À l'écran, signer avec `signature()` (`lib/pages.ts`). Une publication de page est toujours publique.
 - `private.can_view()` est l'unique règle de visibilité d'une publication.
 
 ## Vérifier avant d'envoyer

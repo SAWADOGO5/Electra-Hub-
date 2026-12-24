@@ -2,6 +2,7 @@ import type { Display } from "@/lib/display";
 import type { Gem } from "@/components/ui/gems";
 import type { LogAction, Reason, TargetKind } from "@/lib/moderation";
 import type { Condition, Currency, MarketCategory } from "@/lib/market";
+import type { PageCategory } from "@/lib/pages";
 import type { AdStatus, Category, Operator, PaymentStatus } from "@/lib/promotion";
 
 export type Visibility = "public" | "followers" | "private";
@@ -57,6 +58,20 @@ export type Media = {
   video_seconds: number | null;
 };
 
+/** Le strict nécessaire pour signer une publication au nom d'une page. */
+export type PageRef = { id: string; name: string; avatar_path: string | null };
+export type MemberPage = PageRef & {
+  category: PageCategory;
+  bio: string;
+  cover_path: string | null;
+  followers_count: number;
+  posts_count: number;
+  created_at: string;
+  /** Retirée par la modération : seul son propriétaire la voit encore. */
+  removed_at: string | null;
+  owner: Pick<Person, "id" | "username">;
+};
+
 export type Post = {
   id: string;
   body: string;
@@ -82,6 +97,8 @@ export type Post = {
   link_title: string | null;
   link_source: string | null;
   author: Person;
+  /** Publiée au nom de cette page ; « author » est alors son propriétaire. */
+  page: PageRef | null;
   media: Media[];
   my_reaction: ReactionType | null;
   reaction_counts: Partial<Record<ReactionType, number>>;
@@ -89,7 +106,7 @@ export type Post = {
 };
 
 export type PostStats = Record<"views" | "reactions" | "comments" | "shares" | "saves", number>;
-export type SharedPost = Pick<Post, "id" | "body" | "created_at" | "author" | "media" | "link_url" | "link_title" | "link_source">;
+export type SharedPost = Pick<Post, "id" | "body" | "created_at" | "author" | "page" | "media" | "link_url" | "link_title" | "link_source">;
 
 /** Réglages du membre, dans la table « profile_private ». */
 export type Settings = Display & {

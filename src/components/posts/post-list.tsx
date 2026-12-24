@@ -68,7 +68,7 @@ export function PostList({ first, source, me, empty, sponsored = null, between =
             <PostCard
               post={post}
               me={me}
-              showPin={source.kind === "author"}
+              showPin={source.kind === "author" || source.kind === "page"}
               onDeleted={() => setHidden((ids) => [...ids, post.id])}
               onHide={
                 hideable && post.author.id !== me

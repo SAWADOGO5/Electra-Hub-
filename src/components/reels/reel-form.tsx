@@ -6,24 +6,28 @@ import { useEffect, useRef, useState } from "react";
 import { createReel } from "@/actions/posts";
 import { clock } from "@/components/messages/voice-player";
 import { AudienceFields } from "@/components/posts/audience-fields";
+import { AuthorField } from "@/components/posts/author-field";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/field";
 import { showToast } from "@/components/ui/toast";
 import { playSound } from "@/lib/sounds";
-import type { CommentsFrom, Visibility } from "@/lib/types";
+import type { CommentsFrom, PageRef, Visibility } from "@/lib/types";
 import { uploadImage } from "@/lib/upload";
 import { LIMITS } from "@/lib/validation";
 import { prepareVideo, uploadVideo, VideoError, type ReelVideo } from "@/lib/video";
 
 const megabytes = (bytes: number) => `${(bytes / 1_000_000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Mo`;
 
-export function ReelForm({ me, defaults }: { me: string; defaults: { visibility: Visibility; comments: CommentsFrom } }) {
+type Props = { me: { id: string; display_name: string }; pages: PageRef[]; startPage?: string; defaults: { visibility: Visibility; comments: CommentsFrom } };
+
+export function ReelForm({ me, pages, startPage = "", defaults }: Props) {
   const router = useRouter();
   const [video, setVideo] = useState<(ReelVideo & { url: string }) | null>(null);
   const [percent, setPercent] = useState<number | null>(null);
   const [body, setBody] = useState("");
   const [visibility, setVisibility] = useState(defaults.visibility);
   const [comments, setComments] = useState(defaults.comments);
+  const [page, setPage] = useState(startPage);
   const [step, setStep] = useState("");
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -60,10 +64,10 @@ export function ReelForm({ me, defaults }: { me: string; defaults: { visibility:
     setError("");
     try {
       setStep(`Envoi de la vidéo (${megabytes(video.blob.size)})… Gardez cette page ouverte.`);
-      sent.current.image ??= await uploadImage("post-media", me, video.poster, 960);
-      sent.current.video ??= await uploadVideo(me, video);
+      sent.current.image ??= await uploadImage("post-media", me.id, video.poster, 960);
+      sent.current.video ??= await uploadVideo(me.id, video);
       setStep("Publication…");
-      const result = await createReel({ body, visibility, comments, video: { ...sent.current.image, video: sent.current.video, seconds: video.seconds } });
+      const result = await createReel({ page: page || null, body, visibility, comments, video: { ...sent.current.image, video: sent.current.video, seconds: video.seconds } });
       if (result.ok) {
         showToast({ text: "Votre réel est en ligne.", link: { href: `/publication/${result.id}`, label: "Voir" } });
         void playSound("publication");
@@ -86,6 +90,7 @@ export function ReelForm({ me, defaults }: { me: string; defaults: { visibility:
         void publish();
       }}
     >
+      <AuthorField name={me.display_name} pages={pages} page={page} onPage={setPage} disabled={Boolean(step)} />
       <input
         ref={input}
         type="file"
@@ -122,7 +127,7 @@ export function ReelForm({ me, defaults }: { me: string; defaults: { visibility:
         </label>
         <textarea id="reel-text" dir="auto" rows={3} maxLength={LIMITS.post} value={body} onChange={(e) => setBody(e.target.value)} className="field resize-none" />
       </div>
-      <AudienceFields visibility={visibility} onVisibility={setVisibility} comments={comments} onComments={setComments} />
+      <AudienceFields page={Boolean(page)} visibility={visibility} onVisibility={setVisibility} comments={comments} onComments={setComments} />
       <p className="text-sm text-muted">Une minute au maximum. Publiez vos propres vidéos : la musique et les films des autres sont protégés.</p>
       {error && <Notice>{error}</Notice>}
       <Button type="submit" pending={Boolean(step)} disabled={!video || preparing} className="w-full">

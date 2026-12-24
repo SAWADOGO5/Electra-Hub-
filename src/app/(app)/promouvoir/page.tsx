@@ -45,7 +45,7 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
           <p dir="auto" className="line-clamp-3 break-words border-l-2 border-accent pl-3 text-muted">
             {post.body || "Publication avec photo"}
           </p>
-          {post.visibility === "public" && !me.is_private && !post.removed_at ? (
+          {post.visibility === "public" && (post.page || !me.is_private) && !post.removed_at ? (
             freeOnly && !freeDays ? (
               <p>Vous n&apos;avez pas de jour offert. Invitez un ami pour en gagner.</p>
             ) : (

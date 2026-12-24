@@ -21,6 +21,7 @@ export async function createPost(input: unknown): Promise<ActionState & { id?: s
     p_comments: parsed.data.comments,
     p_shared: parsed.data.shared,
     p_link: parsed.data.link,
+    p_page: parsed.data.page,
   });
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/", "layout");
@@ -32,9 +33,9 @@ export async function createReel(input: unknown): Promise<ActionState & { id?: s
   await requireMember();
   const parsed = reelSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]!.message };
-  const { body, visibility, comments, video } = parsed.data;
+  const { body, visibility, comments, video, page } = parsed.data;
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("create_post", { p_body: body, p_visibility: visibility, p_comments: comments, p_media: [video] });
+  const { data, error } = await supabase.rpc("create_post", { p_body: body, p_visibility: visibility, p_comments: comments, p_media: [video], p_page: page });
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/", "layout");
   return { ok: true, id: data as string };
@@ -171,13 +172,15 @@ export async function deleteComment(id: string, postId: string): Promise<ActionS
   return { ok: true };
 }
 
+const mediaOnly = z.enum(["photos", "reels"]).optional();
 const sourceSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("discover") }),
   z.object({ kind: z.literal("following") }),
   z.object({ kind: z.literal("reels") }),
   z.object({ kind: z.literal("saved") }),
   z.object({ kind: z.literal("trash") }),
-  z.object({ kind: z.literal("author"), authorId: z.uuid() }),
+  z.object({ kind: z.literal("author"), authorId: z.uuid(), only: mediaOnly }),
+  z.object({ kind: z.literal("page"), pageId: z.uuid(), only: mediaOnly }),
 ]);
 const cursorSchema = z.object({ at: z.iso.datetime({ offset: true }), id: z.uuid() });
 

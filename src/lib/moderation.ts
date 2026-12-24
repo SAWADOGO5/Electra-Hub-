@@ -43,7 +43,7 @@ export const ACTION_LABELS: Record<LogAction, string> = {
   suspend: "Compte suspendu",
   unsuspend: "Suspension levée",
 };
-export const KIND_LABELS = { post: "Publication", comment: "Commentaire", profile: "Profil", message: "Message privé", listing: "Annonce", review: "Avis", story: "Story" } as const;
+export const KIND_LABELS = { post: "Publication", comment: "Commentaire", profile: "Profil", message: "Message privé", listing: "Annonce", review: "Avis", story: "Story", page: "Page" } as const;
 export type TargetKind = keyof typeof KIND_LABELS;
 
 /** Date de fin d'une suspension, en toutes lettres. */

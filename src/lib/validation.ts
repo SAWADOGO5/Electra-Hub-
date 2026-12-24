@@ -1,3 +1,4 @@
+import { PAGE_CATEGORIES, type PageCategory } from "@/lib/pages";
 import { z } from "zod";
 import { REASONS, type Reason } from "@/lib/moderation";
 import { COUNTRY_CODES, LANGUAGES } from "@/lib/locale";
@@ -70,8 +71,11 @@ const postMediaSchema = z
     }),
   )
   .max(LIMITS.images, "4 photos maximum.");
+/** Publier au nom d'une page : elle est toujours visible par tout le monde. */
+const asPage = z.uuid().nullable().default(null);
 export const postSchema = z
   .object({
+    page: asPage,
     comments: commentsFromSchema,
     /** Publication ou actualité partagée. */
     shared: z.uuid().nullable(),
@@ -82,6 +86,7 @@ export const postSchema = z
   })
   .refine((p) => p.body || p.media.length || p.shared || p.link, "Écrivez quelque chose ou ajoutez une photo.");
 export const reelSchema = z.object({
+  page: asPage,
   body: z.string().trim().max(LIMITS.post, "5 000 caractères maximum."),
   visibility: visibilitySchema,
   comments: commentsFromSchema,
@@ -169,6 +174,12 @@ export const groupCodeSchema = z.string().regex(/^[0-9a-f]{32}$/);
 export const phoneSchema = z.string().trim().max(30);
 
 const codes = <T extends string>(labels: Record<T, string>) => Object.keys(labels) as [T, ...T[]];
+export const pageSchema = z.object({
+  id: z.uuid().optional(),
+  name: z.string().trim().min(2, "Donnez un nom d'au moins 2 lettres.").max(LIMITS.name, "60 caractères maximum."),
+  category: z.enum(codes<PageCategory>(PAGE_CATEGORIES), "Choisissez une catégorie."),
+  bio: z.string().trim().max(LIMITS.bio, "300 caractères maximum."),
+});
 export const marketCategorySchema = z.enum(codes<MarketCategory>(MARKET_CATEGORIES), "Choisissez une catégorie.");
 export const listingSchema = z.object({
   title: z.string().trim().min(3, "Donnez un titre d'au moins 3 lettres.").max(LIMITS.title, "80 caractères maximum."),
@@ -210,12 +221,12 @@ export const invitationSchema = z.string().regex(/^[0-9a-f]{10}$/);
 export const reactionSchema = z.enum(["like", "love", "care", "fire", "bravo", "party", "laugh", "wow", "thanks", "support", "sad", "angry"]);
 const reasonSchema = z.enum(Object.keys(REASONS) as [Reason, ...Reason[]]);
 export const reportSchema = z.object({
-  target: z.enum(["post_id", "comment_id", "profile_id", "message_id", "listing_id", "review_id", "story_id"]),
+  target: z.enum(["post_id", "comment_id", "profile_id", "message_id", "listing_id", "review_id", "story_id", "page_id"]),
   id: z.uuid(),
   reason: reasonSchema,
 });
 export const moderationSchema = z.object({
-  kind: z.enum(["post", "comment", "profile", "message", "listing", "review", "story"]),
+  kind: z.enum(["post", "comment", "profile", "message", "listing", "review", "story", "page"]),
   id: z.uuid(),
   action: z.enum(["dismiss", "remove", "restore", "suspend", "unsuspend"]),
   reason: reasonSchema.nullable(),

@@ -1,27 +1,29 @@
-import { Lock, MessageCircle, Settings, Store } from "lucide-react";
+import { CirclePlus, Flag, Languages, Lock, MapPin, Megaphone, MessageCircle, Newspaper, SquarePen, Store } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MediaGrid } from "@/components/posts/media-grid";
 import { PostList } from "@/components/posts/post-list";
 import { ItemMenu } from "@/components/posts/post-menu";
-import { Avatar, PersonName } from "@/components/profile/avatar";
+import { PersonName } from "@/components/profile/avatar";
+import { Glance, mediaView, ProfileHeader, ProfileTabs } from "@/components/profile/profile-header";
 import { RelationButton } from "@/components/profile/relation-button";
 import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/states";
-import { countryName, formatCount } from "@/lib/locale";
-import { profileImageUrl } from "@/lib/media";
+import { countryName, formatCount, LANGUAGES } from "@/lib/locale";
 import { SellerScore } from "@/components/market/score";
-import { getPosts, getSellerSummary } from "@/lib/queries";
+import { getMyPages, getPosts, getSellerSummary } from "@/lib/queries";
 import { PROFILE_COLUMNS, requireMember } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 
-type Props = { params: Promise<{ username: string }> };
+type Props = { params: Promise<{ username: string }>; searchParams: Promise<{ vue?: unknown }> };
 
 export async function generateMetadata({ params }: Props) {
   return { title: `@${decodeURIComponent((await params).username)}` };
 }
 
-export default async function ProfilePage({ params }: Props) {
+export default async function ProfilePage({ params, searchParams }: Props) {
+  const view = mediaView((await searchParams).vue);
   const username = decodeURIComponent((await params).username).toLowerCase();
   const me = await requireMember();
   const supabase = await createClient();
@@ -31,115 +33,132 @@ export default async function ProfilePage({ params }: Props) {
   const person = data as Profile;
   const isMe = person.id === me.id;
 
-  const [follow, block, shop] = await Promise.all([
+  const [follow, block, shop, owned] = await Promise.all([
     supabase.from("follows").select("status").match({ follower_id: me.id, following_id: person.id }).maybeSingle(),
     supabase.from("blocks").select("blocked_id").match({ blocker_id: me.id, blocked_id: person.id }).maybeSingle(),
     getSellerSummary(person.id),
+    getMyPages(person.id),
   ]);
   const status = follow.data?.status as "pending" | "accepted" | undefined;
   const blocked = Boolean(block.data);
   const locked = !isMe && person.is_private && status !== "accepted";
-  const source = { kind: "author", authorId: person.id } as const;
+  const source = { kind: "author", authorId: person.id, ...(view ? { only: view } : {}) } as const;
+  const language = LANGUAGES.find((l) => l.code === person.language)?.label;
+  const pages = owned.filter((p) => !p.removed_at);
   const first = blocked || locked ? null : await getPosts(source);
 
   return (
     <div className="space-y-4">
-      <section className="sheet overflow-hidden">
-        <div className="h-32 bg-raised sm:h-44">
-          {person.cover_path && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={profileImageUrl(person.cover_path)} alt="" className="size-full object-cover" />
-          )}
-        </div>
-        <div className="space-y-4 px-4 pb-5 sm:px-6">
-          <div className="-mt-12 flex flex-wrap items-end justify-between gap-3">
-            <span className="rounded-full border-4 border-surface bg-surface">
-              <Avatar person={person} size="lg" />
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              {isMe ? (
-                <Link href="/parametres" className={buttonClass("line")}>
-                  <Settings className="size-4" aria-hidden />
-                  Modifier
-                </Link>
-              ) : blocked ? (
-                <RelationButton action="unblock" personId={person.id} label="Débloquer" />
+      <ProfileHeader
+        person={person}
+        cover={person.cover_path}
+        title={
+          <>
+            <PersonName person={person} />
+            {person.is_private && <Lock className="size-4 text-muted" aria-label="Compte privé" />}
+          </>
+        }
+        subtitle={`@${person.username}`}
+        counts={[
+          [person.followers_count, "abonné"],
+          [person.following_count, "abonnement"],
+        ]}
+        bio={person.bio}
+        edit={isMe ? { me: me.id, href: "/parametres/profil" } : null}
+        actions={
+          isMe ? (
+            <>
+              <Link href="/publier" className={buttonClass()}>
+                <SquarePen className="size-5" aria-hidden />
+                Publier
+              </Link>
+              <Link href="/promouvoir" className={buttonClass("soft")}>
+                <Megaphone className="size-5" aria-hidden />
+                Promouvoir
+              </Link>
+              <Link href="/story/nouvelle" className={buttonClass("soft", "basis-full!")}>
+                <CirclePlus className="size-5" aria-hidden />
+                Ajouter à la story
+              </Link>
+            </>
+          ) : (
+            <>
+              {blocked ? (
+                <RelationButton action="unblock" personId={person.id} label="Débloquer" variant="soft" />
               ) : status === "accepted" ? (
-                <RelationButton action="unfollow" personId={person.id} label="Abonné" />
+                <RelationButton action="unfollow" personId={person.id} label="Abonné" variant="soft" />
               ) : status === "pending" ? (
-                <RelationButton action="unfollow" personId={person.id} label="Demande envoyée" />
+                <RelationButton action="unfollow" personId={person.id} label="Demande envoyée" variant="soft" />
               ) : (
                 <RelationButton action="follow" personId={person.id} label="S'abonner" variant="gold" />
               )}
-              {!isMe && !blocked && (
-                <Link href={`/messages/${person.username}`} className={buttonClass("line")}>
-                  <MessageCircle className="size-4" aria-hidden />
+              {!blocked && (
+                <Link href={`/messages/${person.username}`} className={buttonClass("soft")}>
+                  <MessageCircle className="size-5" aria-hidden />
                   Message
                 </Link>
               )}
-            </div>
-          </div>
-          <div>
-            <h1 className="flex items-center gap-2 font-display text-2xl">
-              <PersonName person={person} />
-              {person.is_private && <Lock className="size-4 text-muted" aria-label="Compte privé" />}
-            </h1>
-            <p className="text-muted">
-              @{person.username}
-              {person.country && ` · ${countryName(person.country)}`}
-            </p>
-          </div>
-          {person.bio && (
-            <p dir="auto" className="whitespace-pre-wrap break-words leading-relaxed">
-              {person.bio}
-            </p>
+            </>
+          )
+        }
+      >
+        {first && <ProfileTabs base={`/u/${person.username}`} active={view} />}
+        <Glance>
+          {language && (
+            <li>
+              <Languages aria-hidden />
+              Parle {language}
+            </li>
           )}
-          <dl className="flex flex-wrap gap-x-6 gap-y-1">
-            {(
-              [
-                ["Publication", person.posts_count],
-                ["Abonné", person.followers_count],
-                ["Abonnement", person.following_count],
-              ] as const
-            ).map(([label, value]) => (
-              <div key={label} className="flex flex-row-reverse gap-1.5">
-                <dt className="text-muted">
-                  {label}
-                  {value > 1 && "s"}
-                </dt>
-                <dd className="font-semibold">{formatCount(value)}</dd>
-              </div>
-            ))}
-          </dl>
+          {person.country && (
+            <li>
+              <MapPin aria-hidden />
+              {countryName(person.country)}
+            </li>
+          )}
+          <li>
+            <Newspaper aria-hidden />
+            {formatCount(person.posts_count)} publication{person.posts_count > 1 && "s"}
+          </li>
+          {pages.map((page) => (
+            <li key={page.id}>
+              <Flag aria-hidden />
+              <Link href={`/pages/${page.id}`} className="min-w-0 truncate font-semibold">
+                {page.name}
+              </Link>
+            </li>
+          ))}
           {shop && (shop.listings > 0 || shop.reviews > 0) && (
-            <Link href={`/marche/vendeur/${person.username}`} className="flex min-h-11 items-center gap-3 rounded-xl border border-line px-4 py-3 hover:border-accent">
-              <Store className="size-5 shrink-0 text-accent" aria-hidden />
-              <span className="min-w-0">
+            <li>
+              <Store aria-hidden />
+              <Link href={`/marche/vendeur/${person.username}`} className="min-w-0 py-1">
                 <span className="block font-semibold">
                   Marché : {shop.listings} annonce{shop.listings > 1 && "s"}
                 </span>
                 <SellerScore summary={shop} />
-              </span>
-            </Link>
+              </Link>
+            </li>
           )}
-          {!isMe && (
-            <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-              {!blocked && (
-                <RelationButton
-                  action="block"
-                  personId={person.id}
-                  label="Bloquer"
-                  variant="quiet"
-                  confirm={`Bloquer @${person.username} ? Vous ne verrez plus vos publications respectives et les abonnements seront supprimés.`}
-                />
-              )}
-              <ItemMenu target="profile_id" id={person.id} canReport />
-            </div>
-          )}
-        </div>
-      </section>
+        </Glance>
+        {!isMe && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+            {!blocked && (
+              <RelationButton
+                action="block"
+                personId={person.id}
+                label="Bloquer"
+                variant="quiet"
+                confirm={`Bloquer @${person.username} ? Vous ne verrez plus vos publications respectives et les abonnements seront supprimés.`}
+              />
+            )}
+            <ItemMenu target="profile_id" id={person.id} canReport />
+          </div>
+        )}
+      </ProfileHeader>
 
-      {first ? (
+      {first && view ? (
+        <MediaGrid key={view} first={first} source={source} empty={<EmptyState title={view === "photos" ? "Aucune photo" : "Aucun réel"} />} />
+      ) : first ? (
         <PostList
           key={first.items[0]?.id ?? "vide"}
           first={first}

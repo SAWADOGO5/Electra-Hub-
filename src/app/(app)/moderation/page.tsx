@@ -5,7 +5,7 @@ import { Ads, Verifications } from "@/components/moderation/requests";
 import { PersonRow } from "@/components/profile/person-row";
 import { EmptyState } from "@/components/ui/states";
 import { timeAgo } from "@/lib/locale";
-import { messageMediaUrl, postImageUrl, videoUrl } from "@/lib/media";
+import { messageMediaUrl, postImageUrl, profileImageUrl, videoUrl } from "@/lib/media";
 import { ACTION_LABELS, KIND_LABELS, REASONS, suspensionEnd, type Reason } from "@/lib/moderation";
 import { getAdminRequests, getModeration } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
@@ -128,7 +128,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
                           <audio key={m.path} src={item.kind === "message" ? messageMediaUrl(m.path) : postImageUrl(m.path)} controls preload="none" className="w-full" />
                         ) : (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img key={m.path} src={item.kind === "message" ? messageMediaUrl(m.path) : postImageUrl(m.path)} alt={m.alt || "Photo signalée"} width={m.width} height={m.height} loading="lazy" className="h-auto w-full rounded-xl bg-raised" />
+                          <img key={m.path} src={item.kind === "page" ? profileImageUrl(m.path) : item.kind === "message" ? messageMediaUrl(m.path) : postImageUrl(m.path)} alt={m.alt || "Photo signalée"} width={m.width} height={m.height} loading="lazy" className="h-auto w-full rounded-xl bg-raised" />
                         ),
                       )}
                     </div>

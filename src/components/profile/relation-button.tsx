@@ -8,7 +8,7 @@ type Props = {
   action: Parameters<typeof relate>[0];
   personId: string;
   label: string;
-  variant?: "gold" | "line" | "quiet" | "danger";
+  variant?: "gold" | "line" | "soft" | "quiet" | "danger";
   confirm?: string;
 };
 

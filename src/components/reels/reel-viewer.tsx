@@ -10,6 +10,7 @@ import { useSaved } from "@/components/posts/use-saved";
 import { Avatar, PersonName } from "@/components/profile/avatar";
 import { useDataSaver } from "@/components/settings-context";
 import { postImageUrl, videoUrl } from "@/lib/media";
+import { signature } from "@/lib/pages";
 import { markPostSeen } from "@/lib/post-views";
 import type { Page } from "@/lib/queries";
 import type { Post } from "@/lib/types";
@@ -79,6 +80,7 @@ function Reel({ post, me, active, muted, onMuted, onActive, onDeleted }: Props) 
   const [open, setOpen] = useState(false);
   const { saved, toggleSaved, error } = useSaved(post);
   const media = post.media[0]!;
+  const by = signature(post);
   // Avec l'économiseur de données, chaque vidéo attend un appui.
   const load = active && (!saver || asked);
 
@@ -120,7 +122,7 @@ function Reel({ post, me, active, muted, onMuted, onActive, onDeleted }: Props) 
   }
 
   return (
-    <article ref={box} aria-label={`Réel de ${post.author.display_name}`} className="mx-auto flex h-dvh max-w-xl snap-start snap-always flex-col pb-[env(safe-area-inset-bottom)]">
+    <article ref={box} aria-label={`Réel de ${by.person.display_name}`} className="mx-auto flex h-dvh max-w-xl snap-start snap-always flex-col pb-[env(safe-area-inset-bottom)]">
       <button type="button" onClick={toggle} aria-label={load && !paused ? "Mettre en pause" : "Lire la vidéo"} className="relative min-h-0 flex-1">
         {load ? (
           <video
@@ -154,9 +156,9 @@ function Reel({ post, me, active, muted, onMuted, onActive, onDeleted }: Props) 
       )}
       <div className="max-h-[65%] shrink-0 overflow-y-auto">
         <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-3">
-          <Link href={`/u/${post.author.username}`} className="flex min-w-0 flex-1 items-center gap-3">
-            <Avatar person={post.author} />
-            <PersonName person={post.author} />
+          <Link href={by.href} className="flex min-w-0 flex-1 items-center gap-3">
+            <Avatar person={by.person} />
+            <PersonName person={by.person} />
           </Link>
           <PostOptions post={post} mine={post.author.id === me} saved={saved} onSave={toggleSaved} onDeleted={onDeleted} />
         </header>
