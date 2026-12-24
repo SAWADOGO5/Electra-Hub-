@@ -21,16 +21,16 @@ export async function GET() {
     }
   }
 
-  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, notifications, verifications, sponsorships, adPayments, devices, messages, invited, invitedBy, adDays, groups, listings, marketContacts, reviews, stories, storyViews, postViews, anonymousReceived, anonymousSent] = await Promise.all([
+  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, notifications, verifications, sponsorships, adPayments, devices, messages, invited, invitedBy, adDays, groups, listings, marketContacts, reviews, stories, storyViews, postViews] = await Promise.all([
     supabase.auth.getUser(),
-    all("profile_private", "birth_date,ads_by_country,message_requests,anonymous_messages,invite_code,phone,theme,text_size,high_contrast,reduce_motion,data_saver,sounds,post_visibility,post_comments,notify_reactions,notify_comments,notify_follows,notify_shares,notify_messages", "user_id", ["user_id"]),
+    all("profile_private", "birth_date,ads_by_country,message_requests,invite_code,phone,theme,text_size,high_contrast,reduce_motion,data_saver,sounds,post_visibility,post_comments,notify_reactions,notify_comments,notify_follows,notify_shares,notify_messages", "user_id", ["user_id"]),
     all("posts", "id,body,visibility,comments_from,created_at,edited_at,pinned_at,trashed_at,removed_at,is_share,shared_post_id,link_url,link_title,link_source,media:post_media(path,alt,video_path,video_seconds)", "author_id", ["created_at", "id"]),
     all("comments", "id,post_id,parent_id,body,media_path,media_seconds,created_at,removed_at", "author_id", ["created_at", "id"]),
     all("reactions", "post_id,type,created_at", "user_id", ["post_id"]),
     all("follows", "following_id,status,created_at", "follower_id", ["following_id"]),
     all("follows", "follower_id,status,created_at", "following_id", ["follower_id"]),
     all("blocks", "blocked_id,created_at", "blocker_id", ["blocked_id"]),
-    all("reports", "post_id,comment_id,profile_id,message_id,listing_id,review_id,story_id,anonymous_id,reason,outcome,created_at", "reporter_id", ["created_at", "id"]),
+    all("reports", "post_id,comment_id,profile_id,message_id,listing_id,review_id,story_id,reason,outcome,created_at", "reporter_id", ["created_at", "id"]),
     all("saves", "post_id,created_at", "user_id", ["post_id"]),
     all("notifications", "type,actor_id,post_id,comment_id,created_at,read_at", "user_id", ["created_at", "id"]),
     all("verification_requests", "category,evidence,status,note,created_at,decided_at", "user_id", ["created_at", "id"]),
@@ -48,11 +48,6 @@ export async function GET() {
     all("stories", "id,body,color,visibility,media_path,created_at,expires_at", "author_id", ["created_at", "id"]),
     all("story_views", "story_id,seen_at", "viewer_id", ["story_id"]),
     all("post_views", "post_id,seen_at", "viewer_id", ["post_id"]),
-    all("anonymous_messages", "id,post_id,body,created_at", "recipient_id", ["created_at", "id"]),
-    supabase.rpc("my_anonymous_sent").then(({ data, error }) => {
-      if (error) throw new Error("Export impossible : messages anonymes");
-      return data as Row[];
-    }),
   ]);
 
   const content = {
@@ -83,8 +78,6 @@ export async function GET() {
     stories,
     stories_seen: storyViews,
     posts_seen: postViews,
-    anonymous_messages_received: anonymousReceived,
-    anonymous_messages_sent: anonymousSent,
   };
   return new Response(JSON.stringify(content, null, 2), {
     headers: {

@@ -37,7 +37,7 @@ test("accueil : barres, cartes de story, texte coupé et publication masquée", 
   await expect(page.getByText("Publication masquée sur cet appareil.")).toHaveCount(0);
 });
 
-test("sous une publication : commenter, message anonyme, statistiques", async ({ browser }) => {
+test("sous une publication : commenter, statistiques", async ({ browser }) => {
   const [awa, issa] = await Promise.all([createMember("awa"), createMember("issa")]);
   const id = randomUUID().slice(0, 8);
   await createPost(issa, `Donnez votre avis ${id}`);
@@ -56,10 +56,6 @@ test("sous une publication : commenter, message anonyme, statistiques", async ({
   await reader.post.getByLabel("Votre commentaire").fill("Très beau");
   await reader.post.getByRole("button", { name: "Envoyer", exact: true }).click();
   await expect(reader.post.getByRole("link", { name: "Commentaires : 1" })).toBeVisible();
-  await reader.post.getByRole("button", { name: "Message anonyme" }).click();
-  await reader.post.getByLabel("Message anonyme à l'auteur").fill(`Secret ${id}`);
-  await reader.post.getByRole("button", { name: "Envoyer sans mon nom" }).click();
-  await expect(reader.post.getByText("Envoyé sans votre nom.")).toBeVisible();
   await expect.poll(async () => (await issa.db.rpc("post_stats", { p_id: (await issa.db.from("posts").select("id").eq("author_id", issa.id).single()).data!.id })).data.views, { timeout: 10_000 }).toBe(1);
 
   const author = await open(issa.email);
@@ -67,14 +63,6 @@ test("sous une publication : commenter, message anonyme, statistiques", async ({
   const stats = author.post.getByRole("region", { name: "Statistiques" });
   await expect(stats).toContainText("Personnes qui l'ont vue1");
   await expect(stats).toContainText("Commentaires1");
-  await author.page.goto("/notifications");
-  await author.page.getByRole("link", { name: /Vous avez reçu un message anonyme/ }).click();
-  await expect(author.page).toHaveURL(/\/anonymes/);
-  const secret = author.page.getByRole("listitem").filter({ hasText: `Secret ${id}` });
-  await expect(secret).toBeVisible();
-  await expect(author.page.getByRole("main")).not.toContainText("awa Test");
-  await secret.getByRole("button", { name: "Bloquer cette personne" }).click();
-  await expect(secret.getByText("ne pourra plus vous envoyer")).toBeVisible();
-  await secret.getByRole("button", { name: "Supprimer" }).click();
-  await expect(author.page.getByText("Aucun message anonyme")).toBeVisible();
+  await author.page.context().close();
+  await reader.page.context().close();
 });

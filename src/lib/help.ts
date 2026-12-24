@@ -55,13 +55,6 @@ export const HELP: HelpEntry[] = [
       "Touchez « Publier », puis « Vidéo ». Touchez « Choisir une vidéo » : VELORA l'allège dans votre téléphone, gardez la page ouverte. Ajoutez une description si vous voulez, choisissez qui peut voir, puis touchez « Publier le réel ». Une vidéo dure une minute au maximum : si elle est plus longue, seule la première minute est gardée. Vous pouvez envoyer 10 vidéos par jour. Pour regarder les réels, touchez l'icône de vidéo en bas de l'écran et faites glisser vers le haut.",
   },
   {
-    question: "Comment marche le message anonyme ?",
-    words: "anonymes secret cacher inconnu",
-    link: { href: "/anonymes", label: "Messages anonymes" },
-    answer:
-      "Sous la publication d'un membre, touchez « Message anonyme », écrivez, puis « Envoyer sans mon nom ». L'auteur ne voit pas qui vous êtes, mais VELORA garde votre nom pour agir en cas de signalement. Pour lire ceux que vous recevez, ouvrez le menu ☰, puis « Messages anonymes » : vous pouvez y supprimer, signaler, bloquer la personne, ou ne plus en recevoir.",
-  },
-  {
     question: "Où voir les statistiques de mes publications ?",
     words: "statistique vues nombre combien personnes audience",
     answer:

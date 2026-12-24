@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, Bookmark, CirclePlus, Clapperboard, Gift, LifeBuoy, Megaphone, MessageCircle, Newspaper, Phone, Search, Settings, ShieldCheck, SquarePen, Store, UserRoundPlus, Users, UsersRound, VenetianMask, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Bell, Bookmark, CirclePlus, Clapperboard, Gift, LifeBuoy, Megaphone, MessageCircle, Newspaper, Phone, Search, Settings, ShieldCheck, SquarePen, Store, UserRoundPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { SignOutForm } from "@/components/notifications/push";
 import { LegalLinks } from "@/components/legal/legal";
@@ -28,7 +28,6 @@ export default async function MenuPage() {
     { href: "/story/nouvelle", label: "Créer une story", Icon: CirclePlus, gem: "amethyst" },
     { href: "/fil?vue=actualites", label: "Actualités", Icon: Newspaper, gem: "ruby" },
     { href: "/messages", label: "Messages", Icon: MessageCircle, gem: "emerald", count: messages },
-    { href: "/anonymes", label: "Messages anonymes", Icon: VenetianMask, gem: "amethyst" },
     { href: "/groupes/nouveau", label: "Nouveau groupe", Icon: UsersRound, gem: "sapphire" },
     { href: "/numero", label: "Trouver par numéro", Icon: Phone, gem: "turquoise" },
     { href: "/parrainage", label: "Inviter des amis", Icon: Gift, gem: "amber" },

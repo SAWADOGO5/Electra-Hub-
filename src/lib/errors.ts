@@ -35,8 +35,6 @@ const MESSAGES: Record<string, string> = {
   requests_off: "Pour vendre, activez d'abord « Demandes de message » dans Paramètres, « Confidentialité » : les acheteurs doivent pouvoir vous écrire.",
   cannot_review: "Vous pourrez laisser un avis quand ce vendeur aura répondu à votre message.",
   adults_only: "Cette fonction est réservée aux personnes de 18 ans ou plus.",
-  no_anonymous: "Ce membre ne reçoit pas de messages anonymes.",
-  anonymous_limit: "Vous avez déjà envoyé trois messages anonymes pour cette publication.",
   content_gone: "Ce contenu n'existe plus.",
   protected_member: "Ce membre fait partie de l'équipe : vous ne pouvez pas le sanctionner.",
   // Codes de Supabase Auth

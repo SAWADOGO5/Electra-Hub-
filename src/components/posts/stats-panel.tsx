@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { loadPostStats } from "@/actions/anonymous";
+import { loadPostStats } from "@/actions/stats";
 import { formatCount } from "@/lib/locale";
 import type { PostStats } from "@/lib/types";
 

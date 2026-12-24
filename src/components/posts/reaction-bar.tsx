@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, ChartNoAxesColumn, MessageCircle, Share2, SmilePlus, ThumbsUp, VenetianMask } from "lucide-react";
+import { Bookmark, ChartNoAxesColumn, MessageCircle, Share2, SmilePlus, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { react } from "@/actions/posts";
@@ -8,7 +8,6 @@ import { showToast } from "@/components/ui/toast";
 import { formatCount } from "@/lib/locale";
 import { playSound } from "@/lib/sounds";
 import type { Post, ReactionType } from "@/lib/types";
-import { AnonymousPanel } from "./anonymous-panel";
 import { CommentForm } from "./comments";
 import { SharePanel } from "./share-panel";
 import { StatsPanel } from "./stats-panel";
@@ -18,7 +17,7 @@ const pill = "inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-s
 /** Le mot disparaît quand la place manque (petit écran ou très grand texte) ; l'icône et son nom lu à voix haute restent. */
 const label = "hidden @min-[20rem]:inline";
 
-type Panel = "" | "reactions" | "comment" | "share" | "anonymous" | "stats";
+type Panel = "" | "reactions" | "comment" | "share" | "stats";
 type Props = { post: Post; me: string; full?: boolean; saved: boolean; onSave: () => Promise<void> };
 
 /** Sous chaque publication. Un seul volet ouvert à la fois. */
@@ -124,18 +123,11 @@ export function ReactionBar({ post, me, full = false, saved, onSave }: Props) {
           </button>
         </div>
         <div className="flex items-center justify-between">
-          {own ? (
+          {own && (
             <button type="button" aria-expanded={panel === "stats"} onClick={toggle("stats")} className={`${pill} ${panel === "stats" ? "text-accent" : "text-muted"}`}>
               <ChartNoAxesColumn className="size-5" aria-hidden />
               Statistiques
             </button>
-          ) : post.accepts_anonymous ? (
-            <button type="button" aria-expanded={panel === "anonymous"} onClick={toggle("anonymous")} className={`${pill} ${panel === "anonymous" ? "text-accent" : "text-muted"}`}>
-              <VenetianMask className="size-5" aria-hidden />
-              Message anonyme
-            </button>
-          ) : (
-            <span />
           )}
           <button
             type="button"
@@ -150,6 +142,7 @@ export function ReactionBar({ post, me, full = false, saved, onSave }: Props) {
             className={`${pill} ${saved ? "text-accent" : "text-muted"}`}
           >
             <Bookmark className="size-5" fill={saved ? "currentColor" : "none"} aria-hidden />
+            {saved ? "Enregistrée" : "Enregistrer"}
           </button>
         </div>
       </div>
@@ -189,7 +182,6 @@ export function ReactionBar({ post, me, full = false, saved, onSave }: Props) {
           )}
         </div>
       )}
-      {panel === "anonymous" && <AnonymousPanel postId={post.id} />}
       {panel === "stats" && <StatsPanel postId={post.id} createdAt={post.created_at} />}
       {panel === "share" && <SharePanel postId={post.id} inside={post.visibility === "public" && !post.removed_at && (!post.is_share || post.original !== null)} />}
       {error && (

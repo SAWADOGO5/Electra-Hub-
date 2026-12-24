@@ -88,17 +88,6 @@ export default function PrivacyPage() {
           <li>Si vous supprimez votre compte, vos conversations sont effacées pour les deux personnes.</li>
         </ul>
       </LegalSection>
-      <LegalSection title="Messages anonymes">
-        <ul>
-          <li>La personne qui reçoit votre message anonyme voit le texte, l&apos;heure et la publication concernée, jamais votre nom.</li>
-          <li>
-            VELORA conserve quand même votre identité. Si le message est signalé, l&apos;équipe de modération voit qui l&apos;a écrit. La personne
-            qui administre la base de données peut techniquement y accéder.
-          </li>
-          <li>Vous pouvez ne plus en recevoir : Paramètres, « Confidentialité », « Messages anonymes ».</li>
-          <li>Le destinataire peut supprimer un message reçu. Supprimer votre compte efface aussi ceux que vous avez envoyés.</li>
-        </ul>
-      </LegalSection>
       <LegalSection title="Groupes de discussion">
         <ul>
           <li>Tous les membres d&apos;un groupe voient votre nom, votre photo et ce que vous y envoyez. Vous voyez les messages envoyés après votre arrivée.</li>

@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Settings } from "@/lib/types";
 
 const COLUMNS =
-  "ads_by_country,message_requests,anonymous_messages,theme,text_size,high_contrast,reduce_motion,data_saver,sounds,post_visibility,post_comments,notify_reactions,notify_comments,notify_follows,notify_shares,notify_messages";
+  "ads_by_country,message_requests,theme,text_size,high_contrast,reduce_motion,data_saver,sounds,post_visibility,post_comments,notify_reactions,notify_comments,notify_follows,notify_shares,notify_messages";
 
 /** Réglages du membre, lus une seule fois par page. */
 export const getSettings = cache(async (me: string): Promise<Settings> => {

@@ -7,7 +7,6 @@ export const NOTIFICATION_TEXT = {
   comment: "a commenté votre publication.",
   reply: "a répondu à votre commentaire.",
   share: "a partagé votre publication.",
-  anonymous: "Vous avez reçu un message anonyme.",
   referral: "a publié grâce à votre invitation : vous gagnez 1 jour de publicité.",
   message: "vous a envoyé un message.",
   message_request: "souhaite vous écrire.",
@@ -33,7 +32,6 @@ export const isAdNotification = (type: NotificationType) => type.startsWith("spo
 export function notificationUrl(type: NotificationType, username: string | null | undefined, postId: string | null): string {
   if (type.startsWith("admin_")) return "/moderation?vue=publicites";
   if (type.startsWith("group_")) return "/messages";
-  if (type === "anonymous") return "/anonymes";
   if (!username) return isAdNotification(type) ? "/promouvoir" : "/verification";
   if (type === "message" || type === "message_request") return `/messages/${username}`;
   if (type === "referral") return "/parrainage";

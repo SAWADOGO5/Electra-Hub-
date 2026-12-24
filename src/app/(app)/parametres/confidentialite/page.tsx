@@ -24,12 +24,6 @@ export default async function PrivacySettings() {
           checked={settings.message_requests}
         />
         <SettingToggle
-          name="anonymous_messages"
-          label="Messages anonymes"
-          hint="Les personnes qui voient vos publications peuvent vous écrire sans montrer leur nom."
-          checked={settings.anonymous_messages}
-        />
-        <SettingToggle
           name="ads_by_country"
           label="Publicités de mon pays"
           hint="Votre pays peut servir à choisir les publicités que vous voyez. L'annonceur ne sait pas qui vous êtes."
