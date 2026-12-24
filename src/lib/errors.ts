@@ -17,6 +17,7 @@ const MESSAGES: Record<string, string> = {
   not_sponsorable: "Seule une publication visible par tout le monde, sur un compte public, peut être boostée.",
   payment_in_review: "Votre paiement est en cours de vérification.",
   reference_used: "Ce numéro de transaction a déjà été utilisé.",
+  proof_missing: "Indiquez votre prénom, votre nom, votre numéro, et ajoutez la capture d'écran.",
   assistant_busy: "L'assistant a reçu trop de questions aujourd'hui. Réessayez demain, ou contactez-nous ci-dessous.",
   not_enough_days: "Vous n'avez pas assez de jours offerts pour cette durée.",
   cannot_write: "Vous ne pouvez pas écrire à ce membre.",

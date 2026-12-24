@@ -83,7 +83,7 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
                     Vue par <strong>{formatCount(ad.reach)}</strong> personne{ad.reach > 1 && "s"}
                   </p>
                 )}
-                {details.get(ad.id) && <PaymentForm adId={ad.id} amount={ad.amount!} details={details.get(ad.id)!} />}
+                {details.get(ad.id) && <PaymentForm userId={me.id} adId={ad.id} amount={ad.amount!} details={details.get(ad.id)!} />}
                 {isOpenAd(ad.status, ad.ends_at) && !inReview.has(ad.id) && (
                   <CancelAdButton id={ad.id} pendingRequest={ad.status !== "active"} paid={ad.amount !== null} />
                 )}

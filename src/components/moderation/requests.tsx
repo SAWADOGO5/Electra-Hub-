@@ -3,9 +3,9 @@ import { PersonRow } from "@/components/profile/person-row";
 import { EmptyState } from "@/components/ui/states";
 import { WithLinks } from "@/components/ui/with-links";
 import { countryName, formatCount, timeAgo } from "@/lib/locale";
-import { postImageUrl } from "@/lib/media";
+import { paymentProofUrl, postImageUrl } from "@/lib/media";
 import { buttonClass } from "@/components/ui/button-class";
-import { adStatusLabel, CATEGORIES, daysLabel, OPERATORS, priceLabel } from "@/lib/promotion";
+import { adStatusLabel, CATEGORIES, daysLabel, OPERATORS, phoneLabel, priceLabel } from "@/lib/promotion";
 import type { AdminRequests } from "@/lib/types";
 import { RequestDecision, StopButton } from "./request-decision";
 
@@ -101,6 +101,22 @@ export function Ads({ ads }: Pick<AdminRequests, "ads">) {
                     Cherchez sur votre compte <strong>{OPERATORS[ad.payment.operator]}</strong> un paiement de <strong>{priceLabel(ad.amount!)}</strong> :
                   </p>
                   <p className="select-all break-all text-lg font-semibold">{ad.payment.reference}</p>
+                  {ad.payment.phone && (
+                    <p>
+                      Payé par{" "}
+                      <strong className="break-words">
+                        {ad.payment.first_name} {ad.payment.last_name}
+                      </strong>
+                      , depuis le <strong className="select-all whitespace-nowrap">{phoneLabel(ad.payment.phone)}</strong>
+                    </p>
+                  )}
+                  {ad.payment.proof && (
+                    <a href={paymentProofUrl(ad.payment.proof)} target="_blank" rel="noreferrer" className="block py-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={paymentProofUrl(ad.payment.proof)} alt="Capture d'écran du paiement" loading="lazy" className="max-h-96 max-w-full rounded-xl" />
+                      <span className="text-sm text-accent underline underline-offset-4">Agrandir la capture</span>
+                    </a>
+                  )}
                   <p className="text-sm text-muted">
                     Déclaré : {timeAgo(ad.payment.created_at)}. Regardez votre solde ou l&apos;historique de l&apos;opérateur : un SMS ou une capture
                     peuvent être faux.

@@ -14,6 +14,9 @@ export function PaymentSettingsForm({ settings }: { settings: PaymentSettings })
     holder: settings.holder,
     orange: settings.orange ?? "",
     moov: settings.moov ?? "",
+    wave: settings.wave ?? "",
+    orange_code: settings.orange_code,
+    moov_code: settings.moov_code,
     ...Object.fromEntries(DAYS.map((n) => [`price_${n}`, String(settings.prices[n] ?? "")])),
   });
   const bind = (name: string) => ({
@@ -26,7 +29,16 @@ export function PaymentSettingsForm({ settings }: { settings: PaymentSettings })
     <form action={action} onReset={(e) => e.preventDefault()} className="space-y-4">
       <Field label="Nom du titulaire" hint="Le nom que l'acheteur voit au moment d'envoyer l'argent." maxLength={80} {...bind("holder")} />
       <Field label="Numéro Orange Money" type="tel" inputMode="tel" placeholder="8 chiffres" {...bind("orange")} />
+      <Field
+        label="Code Orange Money"
+        hint="Le code que le client compose. Écrivez NUMERO et MONTANT à leur place : VELORA les remplit. Testez-le d'abord sur votre téléphone."
+        maxLength={60}
+        autoComplete="off"
+        {...bind("orange_code")}
+      />
       <Field label="Numéro Moov Money" type="tel" inputMode="tel" placeholder="8 chiffres" {...bind("moov")} />
+      <Field label="Code Moov Money" hint="Même règle. *555# ouvre seulement le menu." maxLength={60} autoComplete="off" {...bind("moov_code")} />
+      <Field label="Numéro Wave" hint="Le client paie dans son application Wave, sans code." type="tel" inputMode="tel" placeholder="8 chiffres" {...bind("wave")} />
       <fieldset className="space-y-3">
         <legend className="mb-2 text-lg font-semibold">Prix en FCFA</legend>
         <div className="grid grid-cols-2 gap-3">

@@ -35,7 +35,7 @@ export async function GET() {
     all("notifications", "type,actor_id,post_id,comment_id,created_at,read_at", "user_id", ["created_at", "id"]),
     all("verification_requests", "category,evidence,status,note,created_at,decided_at", "user_id", ["created_at", "id"]),
     all("sponsorships", "post_id,country,days,status,note,starts_at,ends_at,reach,amount,free_days,created_at", "user_id", ["created_at", "id"]),
-    all("ad_payments", "amount,operator,reference,status,created_at,decided_at", "user_id", ["created_at", "id"]),
+    all("ad_payments", "amount,operator,reference,payer_first_name,payer_last_name,payer_phone,proof_path,status,created_at,decided_at", "user_id", ["created_at", "id"]),
     all("push_subscriptions", "endpoint,created_at", "user_id", ["created_at"]),
     all("messages", "id,conversation_id,group_id,event,body,media_path,media_seconds,created_at,deleted_at,removed_at", "author_id", ["created_at", "id"]),
     all("referrals", "referred_id,created_at,validated_at", "referrer_id", ["created_at", "referred_id"]),

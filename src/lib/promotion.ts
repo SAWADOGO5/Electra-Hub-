@@ -16,10 +16,13 @@ export function adStatusLabel(status: AdStatus, endsAt: string | null): string {
 export const isOpenAd = (status: AdStatus, endsAt: string | null) =>
   status === "pending" || status === "awaiting_payment" || (status === "active" && Boolean(endsAt) && new Date(endsAt!) > new Date());
 
-export const OPERATORS = { orange: "Orange Money", moov: "Moov Money" } as const;
+export const OPERATORS = { orange: "Orange Money", moov: "Moov Money", wave: "Wave" } as const;
 export type Operator = keyof typeof OPERATORS;
 export type PaymentStatus = "submitted" | "confirmed" | "rejected";
 export const PAYMENT_STATUS: Record<PaymentStatus, string> = { submitted: "À vérifier", confirmed: "Reçu", rejected: "Non reçu" };
+
+/** Code à composer (Wave n'en a pas : tout se fait dans son application), une fois le numéro et le montant remplis. */
+export const paymentCode = (template: string, number: string, amount: number) => template.replace("NUMERO", number).replace("MONTANT", String(amount));
 
 /** 12500 → « 12 500 FCFA » */
 export const priceLabel = (amount: number) => `${String(amount).replace(/\B(?=(\d{3})+$)/g, "\u00a0")}\u00a0FCFA`;

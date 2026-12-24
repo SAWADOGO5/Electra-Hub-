@@ -205,17 +205,19 @@ export type Ad = {
   /** FCFA ; vide = gratuite. */
   amount: number | null;
 };
-export type PaymentDetails = { holder: string } & Record<Operator, string | null>;
+/** Vide pour un ancien paiement ou un compte supprimé. */
+export type Payer = { first_name: string | null; last_name: string | null; phone: string | null; proof: string | null };
+export type PaymentDetails = { holder: string } & Record<Operator, string | null> & Record<"orange_code" | "moov_code", string>;
 export type PaymentSettings = PaymentDetails & {
   enabled: boolean;
   prices: Record<string, number>;
-  payments: { id: string; amount: number; operator: Operator; reference: string; status: PaymentStatus; created_at: string; username: string | null }[];
+  payments: (Payer & { id: string; amount: number; operator: Operator; reference: string; status: PaymentStatus; created_at: string; username: string | null })[];
 };
 export type MyAd = Ad & { note: string; post: { body: string } | null; payments: { status: PaymentStatus; reference: string }[] };
 export type AdminRequests = {
   verifications: { id: string; category: Category; evidence: string; created_at: string; member_since: string; person: Person }[];
   verified: Person[];
-  ads: (Ad & { person: Person; body: string; allowed: boolean; payment: { id: string; operator: Operator; reference: string; created_at: string } | null; media: Pick<Media, "path" | "width" | "height" | "alt">[] })[];
+  ads: (Ad & { person: Person; body: string; allowed: boolean; payment: (Payer & { id: string; operator: Operator; reference: string; created_at: string }) | null; media: Pick<Media, "path" | "width" | "height" | "alt">[] })[];
 };
 
 /** Annonce dans un groupe ; l'auteur est la personne concernée. */

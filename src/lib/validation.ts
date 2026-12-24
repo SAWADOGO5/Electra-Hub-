@@ -232,31 +232,43 @@ export const sponsorshipSchema = z.object({
   days: z.coerce.number().int().min(1).max(30),
   free: z.literal("on").optional(),
 });
+/** Numéro du Burkina, avec ou sans 226 ; vide accepté. */
+const localPhone = z
+  .string()
+  .transform((v) => v.replace(/[\s.-]/g, "").replace(/^(\+|00)?226(?=\d{8}$)/, ""))
+  .pipe(z.string().regex(/^(\d{8})?$/, "Écrivez les 8 chiffres du numéro."));
+const payerName = (missing: string) => z.string().trim().min(1, missing).max(60, "60 caractères maximum.");
 export const adPaymentSchema = z.object({
   id: z.uuid(),
-  operator: z.enum(["orange", "moov"]),
+  operator: z.enum(["orange", "moov", "wave"]),
+  first_name: payerName("Écrivez votre prénom."),
+  last_name: payerName("Écrivez votre nom."),
+  phone: localPhone.refine((v) => v, "Écrivez le numéro utilisé pour payer."),
+  proof: z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|jpg)$/, "Ajoutez la capture d'écran du paiement."),
   reference: z
     .string()
     .transform((v) => v.replace(/\s/g, "").toUpperCase())
     .pipe(z.string().regex(/^[A-Z0-9.-]{6,40}$/, "Recopiez le numéro de transaction du SMS : lettres, chiffres et points.")),
 });
 
-/** Numéro du Burkina, avec ou sans 226 ; vide accepté. */
-const localPhone = z
-  .string()
-  .transform((v) => v.replace(/[\s.-]/g, "").replace(/^(\+|00)?226(?=\d{8}$)/, ""))
-  .pipe(z.string().regex(/^(\d{8})?$/, "Écrivez les 8 chiffres du numéro."));
 const price = z
   .string()
   .transform((v) => v.replace(/\s/g, ""))
   .pipe(z.string().regex(/^\d*$/, "Des chiffres seulement."))
   .refine((v) => !v || (Number(v) >= 100 && Number(v) <= 1_000_000), "Entre 100 et 1 000 000 FCFA.");
+const ussd = z
+  .string()
+  .transform((v) => v.replace(/\s/g, "").toUpperCase())
+  .pipe(z.string().regex(/^\*[0-9]{3}(\*([0-9]{1,10}|NUMERO|MONTANT))*#$/, "Le code commence par * et finit par #. Exemple : *144*2*1*NUMERO*MONTANT#"));
 export const paymentSettingsSchema = z
   .object({
     enabled: z.literal("on").optional(),
     holder: z.string().trim().max(80),
     orange: localPhone,
     moov: localPhone,
+    wave: localPhone,
+    orange_code: ussd,
+    moov_code: ussd,
     price_1: price,
     price_3: price,
     price_7: price,
@@ -267,7 +279,7 @@ export const paymentSettingsSchema = z
     if (!v.enabled) return;
     const need = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
     if (!v.holder) need("holder", "Indiquez le nom du titulaire.");
-    if (!v.orange && !v.moov) need("orange", "Indiquez au moins un numéro.");
+    if (!v.orange && !v.moov && !v.wave) need("orange", "Indiquez au moins un numéro.");
     for (const key of ["price_1", "price_3", "price_7", "price_14", "price_30"] as const) if (!v[key]) need(key, "Indiquez un prix.");
   });
 export const pushSchema = z.object({

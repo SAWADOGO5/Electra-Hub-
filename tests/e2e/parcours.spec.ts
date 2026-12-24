@@ -417,6 +417,7 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await expect(page.getByText("Indiquez au moins un numéro.")).toBeVisible();
   await page.getByLabel("Nom du titulaire").fill("Titulaire Test");
   await page.getByLabel("Numéro Orange Money").fill("+226 70 00 00 00");
+  await page.getByLabel("Numéro Wave").fill("70 00 00 01");
   for (const [label, price] of [["1 jour", "500"], ["3 jours", "1 200"], ["7 jours", "2500"], ["14 jours", "4500"], ["30 jours", "9000"]] as const) {
     await page.getByLabel(label, { exact: true }).fill(price);
   }
@@ -458,8 +459,21 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await page.context().addCookies(site);
   await page.goto("/promouvoir");
   const reference = `pp${Date.now()}.1234`;
+  await page.getByLabel("Prénom").fill("Awa");
+  await page.getByLabel("Nom", { exact: true }).fill("Traoré");
+  await expect(page.getByRole("link", { name: "Payer avec Orange Money" })).toHaveAttribute("href", "tel:*144*2*1*70000000*1200%23");
+  await page.getByLabel("Payer avec").selectOption("Wave");
+  await expect(page.getByText("70 00 00 01")).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Payer avec/ })).toHaveCount(0);
+  await page.getByLabel("Payer avec").selectOption("Orange Money");
+  await page.getByLabel("Votre numéro Orange Money").fill("+226 70 11 22 33");
   await page.getByLabel("Numéro de transaction").fill(reference);
-  await page.getByRole("button", { name: "J'ai payé" }).click();
+  await page.getByRole("button", { name: "Envoyer", exact: true }).click();
+  await expect(page.getByText("Ajoutez la capture d'écran du paiement.")).toBeVisible();
+  await page.getByLabel("Ajouter une photo").setInputFiles({ name: "capture.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByLabel("Prénom")).toHaveValue("Awa");
+  if (process.env.CAPTURE) await page.screenshot({ path: `${process.env.CAPTURE}/payer.png`, fullPage: true });
+  await page.getByRole("button", { name: "Envoyer", exact: true }).click();
   await expect(page.getByText(/Paiement en cours de vérification/)).toBeVisible();
 
   await page.context().clearCookies();
@@ -468,6 +482,12 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await page.getByRole("link", { name: /awa Test dit avoir payé sa publicité/ }).click();
   await expect(page).toHaveURL(/moderation\?vue=publicites/);
   await expect(paidAd.getByText(reference.toUpperCase())).toBeVisible();
+  await expect(paidAd.getByText("Awa Traoré")).toBeVisible();
+  await expect(paidAd.getByText("70 11 22 33")).toBeVisible();
+  const proof = paidAd.getByAltText("Capture d'écran du paiement");
+  await proof.scrollIntoViewIfNeeded();
+  await expect.poll(() => proof.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  if (process.env.CAPTURE) await page.screenshot({ path: `${process.env.CAPTURE}/verifier.png`, fullPage: true });
   await paidAd.getByRole("button", { name: "Paiement reçu" }).click();
   await expect(paidAd.getByText(/En ligne jusqu'au/)).toBeVisible();
   await page.goto("/moderation/paiements");

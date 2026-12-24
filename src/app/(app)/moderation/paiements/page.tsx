@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PaymentSettingsForm } from "@/components/moderation/payment-settings";
 import { timeAgo } from "@/lib/locale";
-import { OPERATORS, PAYMENT_STATUS, priceLabel } from "@/lib/promotion";
+import { paymentProofUrl } from "@/lib/media";
+import { OPERATORS, PAYMENT_STATUS, phoneLabel, priceLabel } from "@/lib/promotion";
 import { getPaymentSettings } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
@@ -50,6 +51,16 @@ export default async function PaymentSettingsPage() {
                 <p className="text-sm text-muted">
                   {p.username ? `@${p.username}` : "Compte supprimé"} · {timeAgo(p.created_at)}
                 </p>
+                {p.phone && (
+                  <p className="break-words text-sm text-muted">
+                    {p.first_name} {p.last_name} · {phoneLabel(p.phone)}
+                  </p>
+                )}
+                {p.proof && (
+                  <a href={paymentProofUrl(p.proof)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4">
+                    Voir la capture
+                  </a>
+                )}
               </li>
             ))}
           </ul>

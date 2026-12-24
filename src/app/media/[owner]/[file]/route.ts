@@ -5,7 +5,7 @@ const TYPES = { webp: "image/webp", jpg: "image/jpeg", webm: "audio/webm", m4a: 
 
 /**
  * Sert une photo de publication, ou une photo ou un message vocal de conversation
- * (« ?message »), si le membre a le droit de le voir (la décision est prise par la
+ * (« ?message »), ou la capture d'un paiement (« ?paiement »), si le membre a le droit de le voir (la décision est prise par la
  * RLS du Storage). Une adresse fixe permet au téléphone de garder le fichier en
  * mémoire et de ne pas le retélécharger.
  */
@@ -19,7 +19,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (!data) return new Response(null, { status: 404 });
     return new Response(null, { status: 302, headers: { Location: data.signedUrl, "Cache-Control": "private, max-age=3000" } });
   }
-  const { data, error } = await supabase.storage.from(request.nextUrl.searchParams.has("message") ? "message-media" : "post-media").download(`${owner}/${file}`);
+  const { searchParams } = request.nextUrl;
+  const bucket = searchParams.has("message") ? "message-media" : searchParams.has("paiement") ? "payment-proofs" : "post-media";
+  const { data, error } = await supabase.storage.from(bucket).download(`${owner}/${file}`);
   if (error) return new Response(null, { status: 404 });
   // Les iPhone lisent un son par morceaux et refusent un serveur qui ne sait pas le faire.
   const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get("range") ?? "");

@@ -144,7 +144,8 @@ export default function PrivacyPage() {
             votre nom.
           </li>
           <li>
-            Si vous payez une publicité, nous conservons le montant, l&apos;opérateur et le numéro de transaction que vous écrivez. VELORA ne
+            Si vous payez une publicité, nous conservons le montant, l&apos;opérateur, le numéro de transaction, votre prénom, votre nom, le
+            numéro utilisé pour payer et votre capture d&apos;écran. Ils servent à vérifier le paiement ; seuls vous et l&apos;administrateur pouvez les voir. VELORA ne
             reçoit jamais votre code secret et n&apos;a pas accès à votre compte Mobile Money.
           </li>
           <li>Pour le badge, nous conservons les preuves publiques que vous écrivez. Nous ne demandons pas de pièce d&apos;identité.</li>
@@ -183,7 +184,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           Exception : la trace d&apos;un paiement (montant, opérateur, numéro de transaction, date) est gardée pour la comptabilité, sans votre
-          nom.
+          nom, votre numéro ni votre capture d&apos;écran, effacée au prochain nettoyage de nuit, un jour au moins après son envoi.
         </p>
         <p>Une photo ou une vidéo déjà vue, ou un message vocal déjà écouté peut rester jusqu&apos;à sept jours dans la mémoire du téléphone de la personne qui l&apos;a reçu.</p>
       </LegalSection>

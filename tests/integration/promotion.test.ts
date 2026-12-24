@@ -127,8 +127,16 @@ describe("publications sponsorisées", () => {
   });
 });
 
+const PAYER = { p_first_name: "Awa", p_last_name: "Traoré", p_phone: "70112233" };
+const upload = async (m: Member) => {
+  const path = `${m.id}/${crypto.randomUUID()}.webp`;
+  const { error } = await m.db.storage.from("payment-proofs").upload(path, new Blob([new Uint8Array([1])], { type: "image/webp" }));
+  return { path, error };
+};
+const pay = async (m: Member, p_id: string, p_reference: string, more = {}) =>
+  m.db.rpc("submit_ad_payment", { p_id, p_operator: "orange", p_reference, ...PAYER, p_proof: (await upload(m)).path, ...more });
+
 describe("paiement manuel des publicités", () => {
-  const pay = (m: Member, p_id: string, p_reference: string, p_operator = "orange") => m.db.rpc("submit_ad_payment", { p_id, p_operator, p_reference });
   const settle = (m: Member, p_payment: string, p_received: boolean) => m.db.rpc("decide_ad_payment", { p_payment, p_received });
   const ref = () => `PP${Date.now()}.${Math.floor(Math.random() * 1e6)}`;
   const paymentOf = async (id: string) =>
@@ -169,7 +177,9 @@ describe("paiement manuel des publicités", () => {
     await setPayments(chef, true, { p_prices: { ...PRICES, 3: 9999 } });
     await decide(chef, id, "approve");
     expect([await shown(issa), (await adOf(post)).status]).toEqual([undefined, "awaiting_payment"]);
-    expect(await details(awa)).toEqual({ holder: "Titulaire Test", orange: "70000000", moov: null });
+    expect(await details(awa)).toEqual({
+      holder: "Titulaire Test", orange: "70000000", moov: null, wave: null, orange_code: "*144*2*1*NUMERO*MONTANT#", moov_code: "*555#",
+    });
     expect(await details(issa)).toBeNull();
     expect((await pay(issa, id, ref())).error?.message).toBe("content_gone");
     expect((await pay(awa, id, "x")).error).not.toBeNull();
@@ -201,14 +211,39 @@ describe("paiement manuel des publicités", () => {
     expect((await decide(chef, two.id, "refuse")).error).toBeNull();
   });
 
+  it("exige l'identité et une capture que seuls le payeur et l'administrateur voient", async () => {
+    await setPayments(chef, true, { p_orange: "", p_wave: "70000001" });
+    expect((await upload(awa)).error).not.toBeNull(); // rien à payer : pas d'envoi
+    const { id } = await acceptedAd();
+    const { path, error } = await upload(awa);
+    expect(error).toBeNull();
+    expect((await upload(issa)).error).not.toBeNull();
+    for (const missing of [{ p_first_name: " " }, { p_last_name: "" }, { p_phone: null }, { p_proof: null }, { p_proof: `${awa.id}/absente.webp` }]) {
+      expect((await pay(awa, id, ref(), { p_proof: path, ...missing })).error?.message).toBe("proof_missing");
+    }
+    expect((await pay(awa, id, ref(), { p_phone: "12" })).error).not.toBeNull();
+    expect((await pay(awa, id, ref(), { p_operator: "wave", p_proof: path })).error).toBeNull();
+    await admin.from("user_roles").insert({ user_id: issa.id, role: "moderator" });
+    const reads = async (m: Member) => (await m.db.storage.from("payment-proofs").download(path)).error === null;
+    expect([await reads(awa), await reads(chef), await reads(issa)]).toEqual([true, true, false]);
+    await awa.db.storage.from("payment-proofs").remove([path]);
+    expect(await reads(chef)).toBe(true); // une preuve ne s'efface pas
+    expect((await chef.db.rpc("admin_requests")).data.ads[0].payment).toMatchObject({
+      operator: "wave", first_name: "Awa", last_name: "Traoré", phone: "70112233", proof: path,
+    });
+    for (const p_orange_code of ["0612345678", "*144*2*1*NUMERO#;", "*144"]) expect((await setPayments(chef, true, { p_orange_code })).error).not.toBeNull();
+  });
+
   it("garde une trace sans nom si le compte est supprimé", async () => {
     await setPayments(chef, true);
     const { id } = await acceptedAd();
     await pay(awa, id, ref());
     const payment = await paymentOf(id);
     expect((await awa.db.rpc("delete_my_account")).error).toBeNull();
-    const { data } = await admin.from("ad_payments").select("user_id,sponsorship_id,amount").eq("id", payment.id).single();
-    expect(data).toEqual({ user_id: null, sponsorship_id: null, amount: 1200 });
+    const { data } = await admin.from("ad_payments").select("user_id,sponsorship_id,amount,payer_first_name,payer_last_name,payer_phone,proof_path").eq("id", payment.id).single();
+    expect(data).toEqual({
+      user_id: null, sponsorship_id: null, amount: 1200, payer_first_name: null, payer_last_name: null, payer_phone: null, proof_path: null,
+    });
     expect((await settle(chef, payment.id, true)).error?.message).toBe("content_gone");
   });
 });
@@ -227,7 +262,7 @@ describe("alertes de l'administrateur", () => {
     await decide(chef, id, "approve");
     expect(await alerts(chef)).toEqual([]);
 
-    const declare = () => awa.db.rpc("submit_ad_payment", { p_id: id, p_operator: "orange", p_reference: `AL${Date.now()}.${Math.floor(Math.random() * 1e6)}` });
+    const declare = () => pay(awa, id, `AL${Date.now()}.${Math.floor(Math.random() * 1e6)}`);
     const settle = async (p_received: boolean) => {
       const { data } = await admin.from("ad_payments").select("id").eq("sponsorship_id", id).eq("status", "submitted").single();
       return chef.db.rpc("decide_ad_payment", { p_payment: data!.id, p_received });

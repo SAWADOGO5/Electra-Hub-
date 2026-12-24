@@ -50,8 +50,8 @@ export async function submitAdPayment(_: ActionState, form: FormData): Promise<A
   const parsed = adPaymentSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
   if (await isStoreApp()) return { ok: false, message: STORE_REFUSAL };
-  const { id, operator, reference } = parsed.data;
-  return call("submit_ad_payment", { p_id: id, p_operator: operator, p_reference: reference });
+  const { id, operator, reference, first_name, last_name, phone, proof } = parsed.data;
+  return call("submit_ad_payment", { p_id: id, p_operator: operator, p_reference: reference, p_first_name: first_name, p_last_name: last_name, p_phone: phone, p_proof: proof });
 }
 
 export async function savePaymentSettings(_: ActionState, form: FormData): Promise<ActionState> {
@@ -65,6 +65,9 @@ export async function savePaymentSettings(_: ActionState, form: FormData): Promi
     p_holder: v.holder,
     p_orange: v.orange,
     p_moov: v.moov,
+    p_orange_code: v.orange_code,
+    p_moov_code: v.moov_code,
+    p_wave: v.wave,
     p_prices: prices,
   });
   return result.ok ? { ok: true, message: v.enabled ? "Enregistré : les publicités sont payantes." : "Enregistré : les publicités sont gratuites." } : result;
