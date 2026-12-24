@@ -30,7 +30,7 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
         <p className="text-muted">
           Montrez une publication à plus de monde. Chaque demande est validée par une personne, puis affichée avec la mention « Sponsorisé ».
           {" "}
-          {freeOnly ? "Ici, une publicité se fait avec vos jours offerts." : prices ? "Vous payez après l'acceptation, par Mobile Money." : "C'est gratuit pendant la phase d'essai."}
+          {freeOnly ? "Ici, une publicité se fait avec vos jours offerts." : prices ? "Vous payez tout de suite, par Mobile Money. En cas de refus, vous êtes remboursé." : "C'est gratuit pendant la phase d'essai."}
         </p>
         <p>
           <Link href="/parrainage" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">
@@ -74,8 +74,10 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
                   {ad.post?.body || "Publication avec photo"}
                 </Link>
                 <p className="text-sm text-muted">
-                  {!store && inReview.has(ad.id) ? "Paiement en cours de vérification" : store && ad.status === "awaiting_payment" ? "Acceptée" : adStatusLabel(ad.status, ad.ends_at)} · {daysLabel(ad.days)} · {ad.country ? countryName(ad.country) : "Tous les pays"}
+                  {!store && inReview.has(ad.id) ? "Paiement en cours de vérification" : store && ad.status === "awaiting_payment" ? "En attente" : adStatusLabel(ad.status, ad.ends_at)} · {daysLabel(ad.days)} · {ad.country ? countryName(ad.country) : "Tous les pays"}
                   {!store && ad.amount && ` · ${priceLabel(ad.amount)}`}
+                  {!store && ad.payments.some((p) => p.status === "to_refund") && " · Remboursement à venir"}
+                  {!store && ad.payments.some((p) => p.status === "refunded") && " · Remboursée"}
                 </p>
                 {ad.note && <p className="text-sm">Réponse : {ad.note}</p>}
                 {ad.reach > 0 && (

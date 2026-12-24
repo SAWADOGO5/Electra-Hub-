@@ -59,7 +59,7 @@ export function SponsorForm({ postId, countries, prices, freeDays, freeOnly }: {
       <Select
         label="Durée"
         options={DAYS.filter((n) => !freeOnly || n <= freeDays).map((n) => ({ code: String(n), label: prices?.[n] ? `${daysLabel(n)} : ${priceLabel(prices[n])}` : daysLabel(n) }))}
-        hint={freeOnly ? `Il vous reste ${daysLabel(freeDays)} à utiliser.` : prices ? "Vous payez seulement si votre demande est acceptée." : undefined}
+        hint={freeOnly ? `Il vous reste ${daysLabel(freeDays)} à utiliser.` : prices ? "Vous payez à l'étape suivante. Si la publicité est refusée, vous êtes remboursé." : undefined}
         {...bind("days")}
       />
       {prices && freeDays > 0 && (
@@ -71,7 +71,7 @@ export function SponsorForm({ postId, countries, prices, freeDays, freeOnly }: {
         </label>
       )}
       {state.message && <Notice>{state.message}</Notice>}
-      <SubmitButton>Envoyer la demande</SubmitButton>
+      <SubmitButton>{prices && !free && !freeOnly ? "Continuer vers le paiement" : "Envoyer la demande"}</SubmitButton>
     </form>
   );
 }

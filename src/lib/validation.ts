@@ -299,7 +299,7 @@ export const assistantSchema = z
   .max(7)
   .refine((list) => list.length % 2 === 1 && list.every((m, i) => m.role === (i % 2 ? "assistant" : "user")));
 export const requestDecisionSchema = z.object({
-  target: z.enum(["verification", "ad", "badge", "payment"]),
+  target: z.enum(["verification", "ad", "badge", "payment", "refund"]),
   id: z.uuid(),
   action: z.enum(["approve", "refuse", "stop"]),
   note: z.string().trim().max(300),

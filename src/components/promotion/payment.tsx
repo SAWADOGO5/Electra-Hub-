@@ -143,7 +143,7 @@ export function PaymentForm({ userId, adId, amount, details }: { userId: string;
 
       {state.message && <Notice>{state.message}</Notice>}
       <SubmitButton>Envoyer</SubmitButton>
-      <p className="text-sm text-muted">Une personne vérifie le paiement. La publicité commence après.</p>
+      <p className="text-sm text-muted">Une personne vérifie la publicité et le paiement, puis la publicité commence. Si elle est refusée, l&apos;argent reçu vous est renvoyé.</p>
     </form>
   );
 }

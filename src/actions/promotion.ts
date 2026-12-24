@@ -89,6 +89,7 @@ export async function decideRequest(input: unknown): Promise<ActionState> {
   const { target, id, action, note } = parsed.data;
   if (target === "badge") return call("revoke_verification", { p_user: id });
   if (target === "verification") return call("decide_verification", { p_id: id, p_approve: action === "approve", p_note: note });
+  if (target === "refund") return call("mark_ad_refunded", { p_payment: id });
   if (target === "payment") return call("decide_ad_payment", { p_payment: id, p_received: action === "approve", p_note: note });
   return call("decide_sponsorship", { p_id: id, p_action: action, p_note: note });
 }

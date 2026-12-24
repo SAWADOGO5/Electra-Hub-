@@ -430,21 +430,7 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await signIn(page, awa);
   await page.goto(`/promouvoir?publication=${paidPost}`);
   await page.getByLabel("Durée").selectOption({ label: "3 jours : 1\u00a0200\u00a0FCFA" });
-  await page.getByRole("button", { name: "Envoyer la demande" }).click();
-  await expect(page.getByText(/En attente de validation/)).toBeVisible();
-  await expect(page.getByText("70 00 00 00")).toHaveCount(0);
-
-  await page.context().clearCookies();
-  await signIn(page, chef);
-  await page.goto("/moderation?vue=publicites");
-  const paidAd = page.getByRole("listitem").filter({ hasText: paidText });
-  await paidAd.getByRole("button", { name: "Accepter" }).click();
-  await expect(paidAd.getByText(/En attente du paiement/)).toBeVisible();
-
-  await page.context().clearCookies();
-  await signIn(page, awa);
-  await page.goto("/notifications");
-  await page.getByRole("link", { name: /Il reste à la payer/ }).click();
+  await page.getByRole("button", { name: "Continuer vers le paiement" }).click();
   await expect(page.getByText("70 00 00 00")).toBeVisible();
   // Application Play Store : ni prix, ni numéro, ni paiement, même sur une publicité acceptée.
   const site = await page.context().cookies();
@@ -479,6 +465,7 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await page.context().clearCookies();
   await signIn(page, chef);
   await page.goto("/notifications");
+  const paidAd = page.getByRole("listitem").filter({ hasText: paidText });
   await page.getByRole("link", { name: /awa Test dit avoir payé sa publicité/ }).click();
   await expect(page).toHaveURL(/moderation\?vue=publicites/);
   await expect(paidAd.getByText(reference.toUpperCase())).toBeVisible();
@@ -492,6 +479,29 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await expect(paidAd.getByText(/En ligne jusqu'au/)).toBeVisible();
   await page.goto("/moderation/paiements");
   await expect(page.getByText("1\u00a0200\u00a0FCFA · Reçu").first()).toBeVisible();
+
+  // Une autre publicité, payée puis refusée : l'administrateur suit le remboursement.
+  const refusedText = `Promo refusée ${randomUUID()}`;
+  const refusedPost = await createPost(awa, refusedText);
+  await awa.db.rpc("request_sponsorship", { p_post: refusedPost, p_country: null, p_days: 1 });
+  const refusedId = (await admin.from("sponsorships").select("id").eq("post_id", refusedPost).single()).data!.id;
+  const proofPath = `${awa.id}/${randomUUID()}.webp`;
+  await awa.db.storage.from("payment-proofs").upload(proofPath, new Blob([new Uint8Array(png)], { type: "image/webp" }));
+  const declared = await awa.db.rpc("submit_ad_payment", {
+    p_id: refusedId, p_operator: "wave", p_reference: `W${Date.now()}`, p_first_name: "Awa", p_last_name: "Traoré", p_phone: "70112233", p_proof: proofPath,
+  });
+  expect(declared.error).toBeNull();
+  await page.goto("/moderation?vue=publicites");
+  const refusedAd = page.getByRole("listitem").filter({ hasText: refusedText });
+  if (process.env.CAPTURE) await refusedAd.screenshot({ path: `${process.env.CAPTURE}/refuser.png` });
+  await refusedAd.getByRole("button", { name: "Refuser la publicité" }).click();
+  await expect(refusedAd).toHaveCount(0);
+  await page.goto("/moderation/paiements");
+  const refund = page.getByRole("listitem").filter({ hasText: "À rembourser" }).first();
+  await expect(refund.getByText("70 11 22 33").last()).toBeVisible();
+  if (process.env.CAPTURE) await refund.screenshot({ path: `${process.env.CAPTURE}/rembourser.png` });
+  await refund.getByRole("button", { name: "J'ai remboursé" }).click();
+  await expect(page.getByText("500\u00a0FCFA · Remboursé").first()).toBeVisible();
 
   // Troisième partie : un jour gagné par parrainage remplace le paiement.
   await admin.from("ad_day_entries").insert({ user_id: awa.id, days: 1, reason: "referral" });

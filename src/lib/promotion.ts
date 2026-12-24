@@ -7,7 +7,7 @@ export const daysLabel = (n: number) => `${n} jour${n > 1 ? "s" : ""}`;
 export type AdStatus = "pending" | "awaiting_payment" | "active" | "refused" | "stopped";
 export function adStatusLabel(status: AdStatus, endsAt: string | null): string {
   if (status === "pending") return "En attente de validation";
-  if (status === "awaiting_payment") return "Acceptée, à payer";
+  if (status === "awaiting_payment") return "À payer";
   if (status === "refused") return "Refusée";
   if (status === "stopped") return "Arrêtée";
   if (endsAt && new Date(endsAt) <= new Date()) return "Terminée";
@@ -18,8 +18,8 @@ export const isOpenAd = (status: AdStatus, endsAt: string | null) =>
 
 export const OPERATORS = { orange: "Orange Money", moov: "Moov Money", wave: "Wave" } as const;
 export type Operator = keyof typeof OPERATORS;
-export type PaymentStatus = "submitted" | "confirmed" | "rejected";
-export const PAYMENT_STATUS: Record<PaymentStatus, string> = { submitted: "À vérifier", confirmed: "Reçu", rejected: "Non reçu" };
+export type PaymentStatus = "submitted" | "confirmed" | "rejected" | "to_refund" | "refunded";
+export const PAYMENT_STATUS: Record<PaymentStatus, string> = { submitted: "À vérifier", confirmed: "Reçu", rejected: "Non reçu", to_refund: "À rembourser", refunded: "Remboursé" };
 
 /** Code à composer (Wave n'en a pas : tout se fait dans son application), une fois le numéro et le montant remplis. */
 export const paymentCode = (template: string, number: string, amount: number) => template.replace("NUMERO", number).replace("MONTANT", String(amount));

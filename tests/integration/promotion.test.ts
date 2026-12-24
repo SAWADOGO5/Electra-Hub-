@@ -141,12 +141,10 @@ describe("paiement manuel des publicités", () => {
   const ref = () => `PP${Date.now()}.${Math.floor(Math.random() * 1e6)}`;
   const paymentOf = async (id: string) =>
     (await admin.from("ad_payments").select("id,status,amount").eq("sponsorship_id", id).order("created_at", { ascending: false }).limit(1).single()).data!;
-  async function acceptedAd() {
+  async function paidAd() {
     const post = await createPost(awa, "Boutique");
     expect((await ask(awa, post)).error).toBeNull();
-    const { id } = await adOf(post);
-    expect((await decide(chef, id, "approve")).error).toBeNull();
-    return { post, id };
+    return { post, id: (await adOf(post)).id };
   }
 
   it("se règle par l'administrateur seulement, et refuse un réglage incomplet", async () => {
@@ -172,10 +170,8 @@ describe("paiement manuel des publicités", () => {
     await ask(awa, post);
     const { id } = await adOf(post);
     const details = async (m: Member) => (await m.db.rpc("payment_details", { p_id: id })).data;
-    expect(await details(awa)).toBeNull(); // pas de numéro avant l'acceptation
-    expect((await pay(awa, id, ref())).error?.message).toBe("content_gone");
     await setPayments(chef, true, { p_prices: { ...PRICES, 3: 9999 } });
-    await decide(chef, id, "approve");
+    expect((await decide(chef, id, "approve")).error?.message).toBe("content_gone"); // rien n'est en ligne sans paiement
     expect([await shown(issa), (await adOf(post)).status]).toEqual([undefined, "awaiting_payment"]);
     expect(await details(awa)).toEqual({
       holder: "Titulaire Test", orange: "70000000", moov: null, wave: null, orange_code: "*144*2*1*NUMERO*MONTANT#", moov_code: "*555#",
@@ -195,12 +191,12 @@ describe("paiement manuel des publicités", () => {
     expect((await settle(chef, payment.id, true)).error).toBeNull();
     expect((await settle(chef, payment.id, true)).error?.message).toBe("content_gone");
     expect(await shown(issa)).toBe(post);
-    expect(await types(awa)).toEqual(expect.arrayContaining(["sponsor_to_pay", "sponsor_active"]));
+    expect(await types(awa)).toEqual(["sponsor_active"]);
   });
 
   it("refuse un numéro de transaction déjà utilisé et permet de corriger", async () => {
     await setPayments(chef, true);
-    const [one, two] = [await acceptedAd(), await acceptedAd()];
+    const [one, two] = [await paidAd(), await paidAd()];
     const reference = ref();
     await pay(awa, one.id, reference);
     expect((await pay(awa, two.id, reference.toLowerCase())).error?.message).toBe("reference_used");
@@ -211,10 +207,27 @@ describe("paiement manuel des publicités", () => {
     expect((await decide(chef, two.id, "refuse")).error).toBeNull();
   });
 
+  it("suit le remboursement d'une publicité refusée après paiement", async () => {
+    await setPayments(chef, true);
+    const { id } = await paidAd();
+    await pay(awa, id, ref());
+    const { id: payment } = await paymentOf(id);
+    const refunded = (m: Member) => m.db.rpc("mark_ad_refunded", { p_payment: payment });
+    expect((await refunded(chef)).error?.message).toBe("content_gone"); // rien à rembourser
+    expect((await decide(chef, id, "refuse")).error).toBeNull();
+    expect([(await paymentOf(id)).status, await shown(issa)]).toEqual(["to_refund", undefined]);
+    expect((await settle(chef, payment, true)).error?.message).toBe("content_gone");
+    expect((await refunded(awa)).error?.message).toBe("not_moderator");
+    expect((await refunded(chef)).error).toBeNull();
+    expect((await paymentOf(id)).status).toBe("refunded");
+    expect((await refunded(chef)).error?.message).toBe("content_gone");
+    expect(await types(awa)).toEqual(["sponsor_refused"]);
+  });
+
   it("exige l'identité et une capture que seuls le payeur et l'administrateur voient", async () => {
     await setPayments(chef, true, { p_orange: "", p_wave: "70000001" });
     expect((await upload(awa)).error).not.toBeNull(); // rien à payer : pas d'envoi
-    const { id } = await acceptedAd();
+    const { id } = await paidAd();
     const { path, error } = await upload(awa);
     expect(error).toBeNull();
     expect((await upload(issa)).error).not.toBeNull();
@@ -236,7 +249,7 @@ describe("paiement manuel des publicités", () => {
 
   it("garde une trace sans nom si le compte est supprimé", async () => {
     await setPayments(chef, true);
-    const { id } = await acceptedAd();
+    const { id } = await paidAd();
     await pay(awa, id, ref());
     const payment = await paymentOf(id);
     expect((await awa.db.rpc("delete_my_account")).error).toBeNull();
@@ -256,11 +269,8 @@ describe("alertes de l'administrateur", () => {
     await setPayments(chef, true);
     const post = await createPost(awa, "Boutique");
     await ask(awa, post);
-    expect(await alerts(chef)).toEqual([["admin_ad", awa.id]]);
-    expect([await alerts(awa), await alerts(issa)]).toEqual([[], []]);
+    expect(await alerts(chef)).toEqual([]); // pas encore payée : rien à faire
     const { id } = await adOf(post);
-    await decide(chef, id, "approve");
-    expect(await alerts(chef)).toEqual([]);
 
     const declare = () => pay(awa, id, `AL${Date.now()}.${Math.floor(Math.random() * 1e6)}`);
     const settle = async (p_received: boolean) => {
@@ -269,6 +279,7 @@ describe("alertes de l'administrateur", () => {
     };
     expect((await declare()).error).toBeNull();
     expect(await alerts(chef)).toEqual([["admin_payment", awa.id]]);
+    expect([await alerts(awa), await alerts(issa)]).toEqual([[], []]);
     expect((await settle(false)).error).toBeNull();
     expect(await alerts(chef)).toEqual([]);
     // Une nouvelle déclaration prévient de nouveau.
@@ -281,6 +292,7 @@ describe("alertes de l'administrateur", () => {
   it("s'efface si le membre annule, et ignore ses propres demandes", async () => {
     const post = await createPost(awa, "Boutique");
     await ask(awa, post);
+    expect(await alerts(chef)).toEqual([["admin_ad", awa.id]]);
     await awa.db.rpc("cancel_sponsorship", { p_id: (await adOf(post)).id });
     expect(await alerts(chef)).toEqual([]);
     await ask(chef, await createPost(chef, "Le mien"));

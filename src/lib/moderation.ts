@@ -24,7 +24,8 @@ export type LogAction =
   | "stop_sponsor"
   | "accept_sponsor"
   | "payment_received"
-  | "payment_missing";
+  | "payment_missing"
+  | "refunded";
 export const ACTION_LABELS: Record<LogAction, string> = {
   verify: "Badge accordé",
   refuse_verification: "Badge refusé",
@@ -34,6 +35,7 @@ export const ACTION_LABELS: Record<LogAction, string> = {
   payment_received: "Paiement reçu",
   payment_missing: "Paiement non reçu",
   refuse_sponsor: "Publicité refusée",
+  refunded: "Paiement remboursé",
   stop_sponsor: "Publicité arrêtée",
   dismiss: "Classé sans suite",
   remove: "Contenu retiré",

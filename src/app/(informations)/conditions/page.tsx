@@ -22,9 +22,9 @@ export default function TermsPage() {
           aux règles. Nous ne garantissons aucun nombre de vues.
         </p>
         <p>
-          Si un prix est affiché au moment de la demande, la publicité est payante ; sinon, elle est gratuite. Vous payez seulement après
-          l&apos;acceptation, par Mobile Money, directement auprès de votre opérateur. La publicité démarre quand nous avons vérifié
-          l&apos;arrivée de l&apos;argent. Si vous l&apos;arrêtez vous-même, elle n&apos;est pas remboursée automatiquement : écrivez-nous en cas
+          Si un prix est affiché au moment de la demande, la publicité est payante ; sinon, elle est gratuite. Vous payez au moment de la
+          demande, par Mobile Money, directement auprès de votre opérateur. La publicité démarre quand nous l&apos;avons examinée et avons vérifié
+          l&apos;arrivée de l&apos;argent. Si nous la refusons, nous vous renvoyons la somme reçue sur le numéro qui a payé. Si vous l&apos;arrêtez vous-même, elle n&apos;est pas remboursée automatiquement : écrivez-nous en cas
           de problème.
         </p>
         <p>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StopButton } from "@/components/moderation/request-decision";
 import { PaymentSettingsForm } from "@/components/moderation/payment-settings";
 import { timeAgo } from "@/lib/locale";
 import { paymentProofUrl } from "@/lib/media";
@@ -27,7 +28,7 @@ export default async function PaymentSettingsPage() {
       <section className="sheet space-y-5 p-4 sm:p-6">
         <div className="space-y-2 text-sm text-muted">
           <p>
-            Vos numéros sont montrés seulement au membre dont vous avez accepté la publicité. N&apos;écrivez jamais de code secret ici.
+            Vos numéros sont montrés seulement au membre qui a une publicité à payer. N&apos;écrivez jamais de code secret ici.
           </p>
           <p>
             Avant d&apos;activer : confirmez auprès de l&apos;opérateur que votre compte peut recevoir des paiements de clients, et passez
@@ -60,6 +61,14 @@ export default async function PaymentSettingsPage() {
                   <a href={paymentProofUrl(p.proof)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4">
                     Voir la capture
                   </a>
+                )}
+                {p.status === "to_refund" && (
+                  <div className="space-y-2">
+                    <p className="text-sm">
+                      Renvoyez <strong>{priceLabel(p.amount)}</strong>{p.phone && <> au <strong className="select-all whitespace-nowrap">{phoneLabel(p.phone)}</strong></>} si vous avez reçu cet argent.
+                    </p>
+                    <StopButton target="refund" id={p.id} name={p.username ? `@${p.username}` : "ce membre"} />
+                  </div>
                 )}
               </li>
             ))}

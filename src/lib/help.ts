@@ -212,7 +212,7 @@ export const HELP: HelpEntry[] = [
     web: true,
     link: { href: "/promouvoir", label: "Ouvrir Publicités" },
     answer:
-      "Touchez les trois points sur votre publication, puis « Booster la publication ». Elle doit être visible par tout le monde. Choisissez le pays et la durée : le prix s'affiche s'il y en a un. Après l'acceptation, ouvrez Menu, puis Publicités : écrivez votre prénom, votre nom et votre numéro, puis payez avec le code affiché. Écrivez le numéro de transaction, ajoutez la capture d'écran du paiement et touchez « Envoyer ». Une personne vérifie, puis la publicité commence. Ne donnez jamais votre code secret.",
+      "Touchez les trois points sur votre publication, puis « Booster la publication ». Elle doit être visible par tout le monde. Choisissez le pays et la durée : le prix s'affiche s'il y en a un. Touchez « Continuer vers le paiement » : écrivez votre prénom, votre nom et votre numéro, puis payez avec le code affiché. Écrivez le numéro de transaction, ajoutez la capture d'écran du paiement et touchez « Envoyer ». Une personne vérifie, puis la publicité commence. Si elle est refusée, l'argent reçu vous est renvoyé. Pour finir plus tard, ouvrez Menu, puis Publicités. Ne donnez jamais votre code secret.",
   },
   {
     question: "Comment récupérer mes données ou supprimer mon compte ?",

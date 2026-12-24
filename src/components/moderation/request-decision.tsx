@@ -17,15 +17,16 @@ const QUESTIONS: Record<Target, { yes: string; no: string; approve: (name: strin
   },
 };
 
-export function RequestDecision({ target, id, name, canApprove = true }: { target: Target; id: string; name: string; canApprove?: boolean }) {
+/** « adId » : publicité liée à un paiement, pour pouvoir la refuser alors que l'argent est arrivé. */
+export function RequestDecision({ target, id, name, canApprove = true, adId }: { target: Target; id: string; name: string; canApprove?: boolean; adId?: string }) {
   const [pending, start] = useTransition();
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const field = useId();
-  const run = (action: "approve" | "refuse" | "stop", question: string) => {
+  const run = (action: "approve" | "refuse" | "stop", question: string, on: { target: Target; id: string } = { target, id }) => {
     if (!window.confirm(question)) return;
     start(async () => {
-      const result = await decideRequest({ target, id, action, note }).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
+      const result = await decideRequest({ ...on, action, note }).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
       setError(result.ok ? "" : (result.message ?? ""));
     });
   };
@@ -49,6 +50,15 @@ export function RequestDecision({ target, id, name, canApprove = true }: { targe
         <Button variant="danger" pending={pending} onClick={() => run("refuse", QUESTIONS[target].refuse(name))}>
           {QUESTIONS[target].no}
         </Button>
+        {adId && (
+          <Button
+            variant="danger"
+            pending={pending}
+            onClick={() => run("refuse", `Refuser la publicité de ${name} ? Vous devrez lui renvoyer l'argent reçu. Le rappel sera dans l'historique des paiements.`, { target: "ad", id: adId })}
+          >
+            Refuser la publicité
+          </Button>
+        )}
       </div>
       {error && (
         <p role="alert" className="text-sm text-danger">
@@ -59,7 +69,13 @@ export function RequestDecision({ target, id, name, canApprove = true }: { targe
   );
 }
 
-export function StopButton({ target, id, name }: { target: "ad" | "badge"; id: string; name: string }) {
+const STOP = {
+  ad: { label: "Arrêter", question: (n: string) => `Arrêter la publicité de ${n} ?` },
+  badge: { label: "Retirer le badge", question: (n: string) => `Retirer le badge de ${n} ?` },
+  refund: { label: "J'ai remboursé", question: (n: string) => `Avez-vous bien renvoyé l'argent à ${n} ?` },
+};
+
+export function StopButton({ target, id, name }: { target: "ad" | "badge" | "refund"; id: string; name: string }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   return (
@@ -68,7 +84,7 @@ export function StopButton({ target, id, name }: { target: "ad" | "badge"; id: s
         variant="line"
         pending={pending}
         onClick={() => {
-          if (!window.confirm(target === "ad" ? `Arrêter la publicité de ${name} ?` : `Retirer le badge de ${name} ?`)) return;
+          if (!window.confirm(STOP[target].question(name))) return;
           start(async () => {
             const result = await decideRequest({ target, id, action: "stop", note: "" }).catch(() => ({
               ok: false,
@@ -78,7 +94,7 @@ export function StopButton({ target, id, name }: { target: "ad" | "badge"; id: s
           });
         }}
       >
-        {target === "ad" ? "Arrêter" : "Retirer le badge"}
+        {STOP[target].label}
       </Button>
       {error && (
         <span role="alert" className="text-sm text-danger">

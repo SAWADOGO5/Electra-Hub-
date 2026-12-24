@@ -117,12 +117,13 @@ export function Ads({ ads }: Pick<AdminRequests, "ads">) {
                       <span className="text-sm text-accent underline underline-offset-4">Agrandir la capture</span>
                     </a>
                   )}
+                  <p className="text-sm">Regardez aussi la publicité : « Paiement reçu » la met en ligne tout de suite.</p>
                   <p className="text-sm text-muted">
                     Déclaré : {timeAgo(ad.payment.created_at)}. Regardez votre solde ou l&apos;historique de l&apos;opérateur : un SMS ou une capture
                     peuvent être faux.
                   </p>
                 </div>
-                <RequestDecision target="payment" id={ad.payment.id} name={`@${ad.person.username}`} canApprove={ad.allowed} />
+                <RequestDecision target="payment" id={ad.payment.id} name={`@${ad.person.username}`} canApprove={ad.allowed} adId={ad.id} />
               </>
             ) : ad.status === "awaiting_payment" ? (
               <p className="border-t border-line pt-4 text-muted">En attente du paiement par le membre. Rien à faire pour l&apos;instant.</p>
