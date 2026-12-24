@@ -123,7 +123,7 @@ export const HELP: HelpEntry[] = [
     question: "Qu'est-ce que je gagne en invitant des amis ?",
     link: { href: "/parrainage", label: "Inviter des amis" },
     answer:
-      "Ouvrez Menu, puis « Inviter des amis », et envoyez votre lien. Quand un ami s'inscrit avec ce lien et publie pour la première fois, vous gagnez 1 jour de publicité. Pour l'utiliser, touchez « Sponsoriser » sous votre publication et cochez « Utiliser mes jours offerts ». Ces jours ne sont pas de l'argent et ne se retirent pas. Maximum : 30 invitations récompensées en 30 jours.",
+      "Ouvrez Menu, puis « Inviter des amis », et envoyez votre lien. Quand un ami s'inscrit avec ce lien et publie pour la première fois, vous gagnez 1 jour de publicité. Pour l'utiliser, touchez les trois points sur votre publication, puis « Booster la publication », et cochez « Utiliser mes jours offerts ». Ces jours ne sont pas de l'argent et ne se retirent pas. Maximum : 30 invitations récompensées en 30 jours.",
   },
   {
     question: "Comment modifier une publication ?",
@@ -208,11 +208,11 @@ export const HELP: HelpEntry[] = [
       "Ouvrez Menu, puis Vérification. Donnez des preuves publiques de votre identité, comme un site ou une page officielle, puis touchez « Demander la vérification ». Une personne examine la demande. N'envoyez pas de pièce d'identité.",
   },
   {
-    question: "Comment faire une publicité et la payer ?",
+    question: "Comment booster une publication et payer la publicité ?",
     web: true,
     link: { href: "/promouvoir", label: "Ouvrir Publicités" },
     answer:
-      "Ouvrez votre profil et touchez « Sponsoriser » sous une publication visible par tout le monde. Choisissez le pays et la durée : le prix s'affiche s'il y en a un. Après l'acceptation, ouvrez Menu, puis Publicités : vous y trouverez le numéro où payer. Envoyez l'argent, écrivez le numéro de transaction et touchez « J'ai payé ». Une personne vérifie, puis la publicité commence. Ne donnez jamais votre code secret.",
+      "Touchez les trois points sur votre publication, puis « Booster la publication ». Elle doit être visible par tout le monde. Choisissez le pays et la durée : le prix s'affiche s'il y en a un. Après l'acceptation, ouvrez Menu, puis Publicités : vous y trouverez le numéro où payer. Envoyez l'argent, écrivez le numéro de transaction et touchez « J'ai payé ». Une personne vérifie, puis la publicité commence. Ne donnez jamais votre code secret.",
   },
   {
     question: "Comment récupérer mes données ou supprimer mon compte ?",

@@ -14,7 +14,7 @@ const MESSAGES: Record<string, string> = {
   suspended: "Votre compte est suspendu : cette action n'est pas possible.",
   already_requested: "Une demande est déjà en cours.",
   already_verified: "Votre compte est déjà vérifié.",
-  not_sponsorable: "Seule une publication visible par tout le monde, sur un compte public, peut être sponsorisée.",
+  not_sponsorable: "Seule une publication visible par tout le monde, sur un compte public, peut être boostée.",
   payment_in_review: "Votre paiement est en cours de vérification.",
   reference_used: "Ce numéro de transaction a déjà été utilisé.",
   assistant_busy: "L'assistant a reçu trop de questions aujourd'hui. Réessayez demain, ou contactez-nous ci-dessous.",

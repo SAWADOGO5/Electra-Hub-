@@ -101,7 +101,7 @@ export function PostCard({ post, me, full = false, sponsored = false, showPin = 
           className="flex min-h-12 items-center gap-2 border-t border-line px-5 text-sm text-accent hover:bg-raised"
         >
           <Megaphone className="size-4" aria-hidden />
-          Sponsoriser
+          Booster la publication
         </Link>
       )}
     </article>

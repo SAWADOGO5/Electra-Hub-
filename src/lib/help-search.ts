@@ -32,7 +32,7 @@ const FAMILIES = [
   "bloquer signaler deranger derange harceler harcelement insulte menace",
   "notification alerte son sonnerie",
   "badge verifie verification certifie certification",
-  "publicite pub sponsoriser promouvoir promotion",
+  "publicite pub booster boost sponsoriser promouvoir promotion",
   "payer paiement argent prix orange moov",
   "inviter invitation ami parrainage gagner",
   "passe password mdp oublie connexion connecter",

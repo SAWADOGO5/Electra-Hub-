@@ -360,7 +360,18 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await page.getByRole("button", { name: "Demander la vérification" }).click();
   await expect(page.getByText("Demande en cours d'examen")).toBeVisible();
   await page.goto(`/u/${awa.username}`);
-  await page.getByRole("article").filter({ hasText: text }).getByRole("link", { name: "Sponsoriser" }).click();
+  // Partage de sa propre publication : le menu booste l'originale.
+  const { data: mine } = await admin.from("posts").select("id").eq("body", text).single();
+  const { data: shared, error: shareError } = await awa.db.rpc("create_post", { p_body: "", p_visibility: "public", p_media: [], p_shared: mine!.id });
+  expect(shareError).toBeNull();
+  await page.goto(`/publication/${shared}`);
+  await page.getByRole("article").first().getByRole("button", { name: "Options" }).click();
+  await expect(page.getByRole("link", { name: "Booster la publication" })).toHaveAttribute("href", `/promouvoir?publication=${mine!.id}`);
+  await admin.from("posts").delete().eq("id", shared);
+  await page.goto(`/publication/${mine!.id}`);
+  await page.getByRole("article").first().getByRole("button", { name: "Options" }).click();
+  await page.getByRole("link", { name: "Booster la publication" }).first().click();
+  await expect(page.getByRole("heading", { name: "Booster cette publication" })).toBeVisible();
   await page.getByLabel("Durée").selectOption("7");
   await page.getByRole("button", { name: "Envoyer la demande" }).click();
   await expect(page.getByText("En attente de validation · 7 jours · Tous les pays")).toBeVisible();
@@ -581,7 +592,11 @@ test("partager, modifier, épingler, limiter les commentaires", async ({ page })
   await expect(page).toHaveURL(/\/fil/);
   const share = page.getByRole("article").filter({ hasText: "Mon avis dessus" }).filter({ hasText: original });
   await expect(share).toHaveCount(1);
-  await expect(share.getByRole("link", { name: "Sponsoriser" })).toHaveCount(0);
+  await expect(share.getByRole("link", { name: "Booster la publication" })).toHaveCount(0);
+  // Le partage d'une publication écrite par quelqu'un d'autre ne se booste pas.
+  await share.getByRole("button", { name: "Options" }).click();
+  await expect(share.getByRole("link", { name: "Modifier la publication" })).toBeVisible();
+  await expect(share.getByRole("link", { name: "Booster la publication" })).toHaveCount(0);
   await page.goto(`/publication/${id}/modifier`);
   await expect(page.getByLabel("Votre publication")).toHaveCount(0);
 

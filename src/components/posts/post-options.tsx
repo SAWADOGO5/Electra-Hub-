@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, ChevronDown, Ellipsis, Flag, MessageCircle, Pencil, Pin, PinOff, Trash2, type LucideIcon } from "lucide-react";
+import { Bookmark, ChevronDown, Ellipsis, Flag, Megaphone, MessageCircle, Pencil, Pin, PinOff, Trash2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { pinPost, setCommentsFrom, trashPost } from "@/actions/posts";
@@ -37,6 +37,8 @@ export function PostOptions({ post, mine, saved, onSave, onDeleted }: Props) {
       {more && <ChevronDown className={`size-4 text-muted ${sub === more ? "rotate-180" : ""}`} aria-hidden />}
     </button>
   );
+  // On ne booste que ce qu'on a écrit : pour un partage de sa propre publication, l'originale.
+  const boost = !mine || post.removed_at || post.link_url ? null : !post.is_share ? post.id : post.original?.author.id === post.author.id && !post.original.link_url ? post.original.id : null;
   const toggle = (value: "comments" | "report") => () => setSub(sub === value ? "" : value);
 
   return (
@@ -56,6 +58,12 @@ export function PostOptions({ post, mine, saved, onSave, onDeleted }: Props) {
       </button>
       {open && (
         <div className="animate-rise w-full basis-full space-y-1 rounded-2xl border border-line bg-raised p-2 text-[0.95rem]">
+          {boost && (
+            <Link href={`/promouvoir?publication=${boost}`} className={row}>
+              <Megaphone className="size-5 shrink-0 text-emerald" aria-hidden />
+              Booster la publication
+            </Link>
+          )}
           {mine && !post.removed_at && (
             <Link href={`/publication/${post.id}/modifier`} className={row}>
               <Pencil className="size-5 shrink-0 text-sapphire" aria-hidden />

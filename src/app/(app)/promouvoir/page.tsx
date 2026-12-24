@@ -41,7 +41,7 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
 
       {post && !running && (
         <section className="sheet space-y-5 p-4 sm:p-6">
-          <h2 className="font-display text-xl">Sponsoriser cette publication</h2>
+          <h2 className="font-display text-xl">Booster cette publication</h2>
           <p dir="auto" className="line-clamp-3 break-words border-l-2 border-accent pl-3 text-muted">
             {post.body || "Publication avec photo"}
           </p>
@@ -52,7 +52,14 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
               <SponsorForm postId={post.id} countries={countries()} prices={freeOnly ? null : prices} freeDays={freeDays} freeOnly={freeOnly} />
             )
           ) : (
-            <p>Seule une publication visible par tout le monde, sur un compte public, peut être sponsorisée.</p>
+            <div className="space-y-3">
+              <p>Seule une publication visible par tout le monde, sur un compte public, peut être boostée.</p>
+              {!post.removed_at && (
+                <Link href={me.is_private ? "/parametres/confidentialite" : `/publication/${post.id}/modifier`} className={buttonClass("line")}>
+                  {me.is_private ? "Ouvrir les réglages de confidentialité" : "Changer qui peut la voir"}
+                </Link>
+              )}
+            </div>
           )}
         </section>
       )}
@@ -95,7 +102,7 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
                 </Link>
               }
             >
-              Ouvrez votre profil, puis touchez « Sponsoriser » sous une publication visible par tout le monde.
+              Touchez les trois points sur une de vos publications, puis « Booster la publication ».
             </EmptyState>
           </div>
         )
