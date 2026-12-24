@@ -9,7 +9,7 @@ export default function TermsPage() {
       <LegalSection title="Le service">
         <p>
           VELORA permet de publier des textes et des photos, de suivre d&apos;autres membres et d&apos;échanger avec eux. L&apos;inscription
-          et l&apos;utilisation sont gratuites.
+          et l&apos;utilisation sont gratuites. Deux options sont payantes : la publicité et le badge de vérification.
         </p>
         <p>
           Pendant la phase d&apos;essai, il peut s&apos;interrompre ou changer, et des données peuvent être perdues. Gardez une copie de ce qui
@@ -36,6 +36,12 @@ export default function TermsPage() {
         <p>
           Le badge indique que nous avons examiné des preuves publiques sur l&apos;identité d&apos;un compte. Ce n&apos;est ni une recommandation ni une
           garantie de ses contenus ou de ses produits. Il peut être retiré, et disparaît si le nom du compte change.
+        </p>
+        <p>
+          Il est payant, pour un an, au prix affiché au moment de la demande. Rien n&apos;est prélevé automatiquement : vous choisissez de
+          renouveler ou non. Payer ne suffit pas : nous examinons d&apos;abord vos preuves. Si nous refusons, nous vous renvoyons la somme reçue sur le numéro
+          qui a payé. Après un changement de nom, une nouvelle demande est gratuite jusqu&apos;à la fin de la période payée. Un badge retiré pour tromperie
+          ou usurpation d&apos;identité n&apos;est pas remboursé automatiquement : écrivez-nous en cas de désaccord.
         </p>
       </LegalSection>
       <LegalSection title="Votre compte">
@@ -78,7 +84,7 @@ export default function TermsPage() {
       </LegalSection>
       <LegalSection title="Changements">
         <p>
-          Ces conditions évolueront avec le service, notamment si le badge ou d&apos;autres fonctions deviennent payants. La date de la version en
+          Ces conditions évolueront avec le service, notamment si d&apos;autres fonctions deviennent payants. La date de la version en
           cours est indiquée en haut de cette page.
         </p>
       </LegalSection>

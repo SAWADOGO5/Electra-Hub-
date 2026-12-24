@@ -15,7 +15,7 @@ const START: ActionState = { ok: false };
 const STEP = "text-lg font-semibold";
 
 /** Le membre s'identifie, paie depuis son téléphone, puis envoie la capture. L'administrateur vérifie ensuite. */
-export function PaymentForm({ userId, adId, amount, details }: { userId: string; adId: string; amount: number; details: PaymentDetails }) {
+export function PaymentForm({ userId, targetId, badge = false, amount, details }: { userId: string; /** Publicité ou demande de badge. */ targetId: string; badge?: boolean; amount: number; details: PaymentDetails }) {
   const available = (Object.keys(OPERATORS) as Operator[]).filter((o) => details[o]);
   const [operator, setOperator] = useState<Operator>(available[0] ?? "orange");
   const [photoError, setPhotoError] = useState("");
@@ -45,7 +45,7 @@ export function PaymentForm({ userId, adId, amount, details }: { userId: string;
   return (
     <form action={action} onReset={(e) => e.preventDefault()} className="space-y-6 rounded-2xl border border-line bg-raised p-4">
       <h3 className="text-xl font-semibold">À payer : {priceLabel(amount)}</h3>
-      <input type="hidden" name="id" value={adId} />
+      <input type="hidden" name="id" value={targetId} />
 
       <div className="space-y-4">
         <h4 className={STEP}>1. Vos informations</h4>
@@ -143,7 +143,9 @@ export function PaymentForm({ userId, adId, amount, details }: { userId: string;
 
       {state.message && <Notice>{state.message}</Notice>}
       <SubmitButton>Envoyer</SubmitButton>
-      <p className="text-sm text-muted">Une personne vérifie la publicité et le paiement, puis la publicité commence. Si elle est refusée, l&apos;argent reçu vous est renvoyé.</p>
+      <p className="text-sm text-muted">{badge
+          ? "Une personne examine vos preuves et le paiement, puis donne le badge pour un an. Si la demande est refusée, l'argent reçu vous est renvoyé."
+          : "Une personne vérifie la publicité et le paiement, puis la publicité commence. Si elle est refusée, l'argent reçu vous est renvoyé."}</p>
     </form>
   );
 }

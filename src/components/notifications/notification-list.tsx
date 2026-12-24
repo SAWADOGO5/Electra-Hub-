@@ -1,6 +1,6 @@
 "use client";
 
-import { Gift, Heart, Megaphone, MessageCircle, Share2, Star, UserRoundCheck, UserRoundPlus, Wallet, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Gift, Heart, Megaphone, MessageCircle, Share2, Star, UserRoundCheck, UserRoundPlus, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { markNotificationsRead } from "@/actions/notifications";
@@ -23,6 +23,7 @@ const MARK: Partial<Record<Notification["type"], [LucideIcon, Gem]>> = {
   review_reply: [MessageCircle, "turquoise"],
   admin_ad: [Megaphone, "amber"],
   admin_payment: [Wallet, "emerald"],
+  admin_badge: [BadgeCheck, "emerald"],
 };
 function Mark({ type }: { type: Notification["type"] }) {
   const mark = MARK[type];
@@ -37,7 +38,8 @@ function Mark({ type }: { type: Notification["type"] }) {
   );
 }
 
-const isAd = (n: Notification) => isAdNotification(n.type);
+// Un paiement sans publication concerne le badge.
+const isAd = (n: Notification) => isAdNotification(n.type) && !(n.type === "payment_missing" && !n.post_id);
 const target = (n: Notification) => notificationUrl(n.type, n.actor?.username, n.post_id);
 
 export function NotificationList({ items }: { items: Notification[] }) {

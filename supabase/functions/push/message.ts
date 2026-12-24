@@ -16,9 +16,12 @@ export const NOTIFICATION_TEXT = {
   review_reply: "a répondu à votre avis.",
   admin_ad: "demande une publicité. À valider.",
   admin_payment: "dit avoir payé sa publicité. À vérifier.",
+  admin_badge: "demande le badge vert. À examiner.",
   verified: "Votre compte est vérifié. Le badge apparaît à côté de votre nom.",
   verification_refused: "Votre demande de badge a été refusée.",
   unverified: "Votre badge de vérification a été retiré.",
+  badge_ending: "Votre badge s'arrête bientôt. Renouvelez-le pour le garder.",
+  badge_ended: "Votre badge est arrivé à sa fin. Vous pouvez le reprendre.",
   sponsor_to_pay: "Votre publicité est acceptée. Il reste à la payer.",
   payment_missing: "Votre paiement n'a pas été retrouvé. Vérifiez le numéro de transaction.",
   sponsor_active: "Votre publicité est en ligne.",
@@ -30,6 +33,9 @@ export type NotificationType = keyof typeof NOTIFICATION_TEXT;
 export const isAdNotification = (type: NotificationType) => type.startsWith("sponsor") || type === "payment_missing";
 
 export function notificationUrl(type: NotificationType, username: string | null | undefined, postId: string | null): string {
+  if (type === "admin_badge") return "/moderation?vue=badges";
+  // Sans publication, le paiement concerne le badge.
+  if (type === "payment_missing" && !postId) return "/verification";
   if (type.startsWith("admin_")) return "/moderation?vue=publicites";
   if (type.startsWith("group_")) return "/messages";
   if (!username) return isAdNotification(type) ? "/promouvoir" : "/verification";

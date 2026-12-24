@@ -352,7 +352,7 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await admin.from("user_roles").insert({ user_id: chef.id, role: "admin" });
   // Une seule publicité s'affiche par fil : on retire celles laissées par d'autres essais.
   await admin.from("sponsorships").delete().neq("user_id", awa.id);
-  await chef.db.rpc("save_payment_settings", { p_enabled: false, p_holder: "", p_orange: "", p_moov: "", p_prices: {} });
+  await chef.db.rpc("save_payment_settings", { p_enabled: false, p_holder: "Titulaire Test", p_orange: "70000000", p_moov: "", p_prices: {}, p_badge: 15000 });
   const text = `Promo tissus ${randomUUID()}`;
   await createPost(awa, text);
 
@@ -360,7 +360,16 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await page.goto("/verification");
   await page.getByLabel("Vous êtes").selectOption("business");
   await page.getByLabel("Vos preuves publiques").fill("Notre site : https://example.com/boutique-awa");
-  await page.getByRole("button", { name: "Demander la vérification" }).click();
+  await expect(page.getByRole("heading", { name: "Obtenir le badge : 15\u00a0000\u00a0FCFA pour un an" })).toBeVisible();
+  await page.getByRole("button", { name: "Continuer vers le paiement" }).click();
+  await expect(page.getByRole("link", { name: "Payer avec Orange Money" })).toHaveAttribute("href", "tel:*144*2*1*70000000*15000%23");
+  if (process.env.CAPTURE) await page.screenshot({ path: `${process.env.CAPTURE}/badge-payer.png`, fullPage: true });
+  await page.getByLabel("Prénom").fill("Awa");
+  await page.getByLabel("Nom", { exact: true }).fill("Traoré");
+  await page.getByLabel("Votre numéro Orange Money").fill("70 11 22 33");
+  await page.getByLabel("Numéro de transaction").fill(`BA${Date.now()}`);
+  await page.getByLabel("Ajouter une photo").setInputFiles({ name: "capture.png", mimeType: "image/png", buffer: png });
+  await page.getByRole("button", { name: "Envoyer", exact: true }).click();
   await expect(page.getByText("Demande en cours d'examen")).toBeVisible();
   await page.goto(`/u/${awa.username}`);
   // Partage de sa propre publication : le menu booste l'originale.
@@ -381,10 +390,13 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
 
   await page.context().clearCookies();
   await signIn(page, chef);
-  await page.goto("/moderation?vue=badges");
-  const request = page.getByRole("listitem").filter({ hasText: awa.username }).filter({ has: page.getByRole("button", { name: "Accepter" }) });
+  await page.goto("/notifications");
+  await page.getByRole("link", { name: /awa Test demande le badge vert/ }).first().click();
+  await expect(page).toHaveURL(/vue=badges/);
+  const request = page.getByRole("listitem").filter({ hasText: awa.username }).filter({ has: page.getByRole("button", { name: "Paiement reçu" }) });
   await expect(request.getByRole("link", { name: "https://example.com/boutique-awa" })).toBeVisible();
-  await request.getByRole("button", { name: "Accepter" }).click();
+  if (process.env.CAPTURE) await page.screenshot({ path: `${process.env.CAPTURE}/badge-verifier.png`, fullPage: true });
+  await request.getByRole("button", { name: "Paiement reçu" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: awa.username }).getByRole("button", { name: "Retirer le badge" })).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: /^Publicités/ }).click();
   const ad = page.getByRole("listitem").filter({ hasText: text });
@@ -416,6 +428,8 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await page.goto("/moderation?vue=publicites");
   await page.getByRole("link", { name: /Prix, numéros/ }).click();
   await page.getByLabel("Rendre les publicités payantes").check();
+  await page.getByLabel("Nom du titulaire").fill("");
+  await page.getByLabel("Numéro Orange Money").fill("");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Indiquez au moins un numéro.")).toBeVisible();
   await page.getByLabel("Nom du titulaire").fill("Titulaire Test");
@@ -439,13 +453,15 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   const site = await page.context().cookies();
   await page.goto("/?app=play");
   await expect(page).toHaveURL(/\/fil$/);
-  for (const path of ["/promouvoir", `/promouvoir?publication=${await createPost(awa, "Autre promo")}`, "/parrainage", "/notifications", "/aide"]) {
+  for (const path of ["/promouvoir", `/promouvoir?publication=${await createPost(awa, "Autre promo")}`, "/parrainage", "/notifications", "/aide", "/verification"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText(/FCFA|70 00 00 00|« J'ai payé »|à la payer|à payer|et la payer/)).toHaveCount(0);
   }
   await page.context().clearCookies();
   await page.context().addCookies(site);
+  await page.goto("/verification");
+  await expect(page.getByRole("heading", { name: /Votre compte est vérifié jusqu'au/ })).toBeVisible();
   await page.goto("/promouvoir");
   const reference = `pp${Date.now()}.1234`;
   await page.getByLabel("Prénom").fill("Awa");

@@ -26,7 +26,14 @@ export async function requestVerification(_: ActionState, form: FormData): Promi
   await requireMember();
   const parsed = verificationSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
+  if (await isStoreApp()) return { ok: false, message: STORE_REFUSAL };
   return call("request_verification", { p_category: parsed.data.category, p_evidence: parsed.data.evidence });
+}
+
+export async function cancelVerification(id: string): Promise<ActionState> {
+  await requireMember();
+  if (!z.uuid().safeParse(id).success) return { ok: false, message: friendlyError(null) };
+  return call("cancel_verification", { p_id: id });
 }
 
 export async function requestSponsorship(_: ActionState, form: FormData): Promise<ActionState> {
@@ -69,6 +76,7 @@ export async function savePaymentSettings(_: ActionState, form: FormData): Promi
     p_moov_code: v.moov_code,
     p_wave: v.wave,
     p_prices: prices,
+    p_badge: v.badge ? Number(v.badge) : null,
   });
   return result.ok ? { ok: true, message: v.enabled ? "Enregistré : les publicités sont payantes." : "Enregistré : les publicités sont gratuites." } : result;
 }

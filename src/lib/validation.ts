@@ -280,6 +280,7 @@ export const paymentSettingsSchema = z
     wave: localPhone,
     orange_code: ussd,
     moov_code: ussd,
+    badge: price,
     price_1: price,
     price_3: price,
     price_7: price,
@@ -287,11 +288,11 @@ export const paymentSettingsSchema = z
     price_30: price,
   })
   .superRefine((v, ctx) => {
-    if (!v.enabled) return;
+    if (!v.enabled && !v.badge) return;
     const need = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
     if (!v.holder) need("holder", "Indiquez le nom du titulaire.");
     if (!v.orange && !v.moov && !v.wave) need("orange", "Indiquez au moins un numéro.");
-    for (const key of ["price_1", "price_3", "price_7", "price_14", "price_30"] as const) if (!v[key]) need(key, "Indiquez un prix.");
+    if (v.enabled) for (const key of ["price_1", "price_3", "price_7", "price_14", "price_30"] as const) if (!v[key]) need(key, "Indiquez un prix.");
   });
 export const pushSchema = z.object({
   endpoint: z.url({ protocol: /^https$/ }).max(1000),

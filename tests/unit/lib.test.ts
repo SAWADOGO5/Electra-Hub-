@@ -70,13 +70,13 @@ describe("réactions", () => {
 });
 
 describe("paiement manuel", () => {
-  const base = { orange_code: "*144*2*1*NUMERO*MONTANT#", moov_code: "*555#", wave: "70 00 00 01", holder: "A", orange: "+226 70 12 34 56", moov: "", price_1: "500", price_3: "1 200", price_7: "2500", price_14: "4500", price_30: "9000" };
+  const base = { orange_code: "*144*2*1*NUMERO*MONTANT#", moov_code: "*555#", wave: "70 00 00 01", holder: "A", orange: "+226 70 12 34 56", moov: "", badge: "15 000", price_1: "500", price_3: "1 200", price_7: "2500", price_14: "4500", price_30: "9000" };
   it("nettoie numéros, prix et références", () => {
     const ok = paymentSettingsSchema.parse({ ...base, enabled: "on" });
     expect([ok.orange, ok.price_3]).toEqual(["70123456", "1200"]);
     expect(paymentSettingsSchema.safeParse({ ...base, orange: "7012" }).success).toBe(false);
-    expect(paymentSettingsSchema.safeParse({ ...base, price_1: "", enabled: "on" }).success).toBe(false);
-    expect(paymentSettingsSchema.safeParse({ ...base, price_1: "" }).success).toBe(true);
+    expect(paymentSettingsSchema.safeParse({ ...base, badge: "15 000", price_1: "", enabled: "on" }).success).toBe(false);
+    expect(paymentSettingsSchema.safeParse({ ...base, badge: "15 000", price_1: "" }).success).toBe(true);
     const id = "7d9f3c1e-2b4a-4c6d-8e0f-1a2b3c4d5e6f";
     const paid = { id, operator: "wave", reference: " pp2612.22 31.a1 ", first_name: " Awa ", last_name: "Traoré", phone: "+226 70 11 22 33", proof: `${id}/${id}.webp` };
     expect(adPaymentSchema.parse(paid)).toMatchObject({ reference: "PP2612.2231.A1", first_name: "Awa", phone: "70112233" });

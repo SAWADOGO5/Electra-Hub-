@@ -137,6 +137,9 @@ export type Notification = {
     | "verified"
     | "verification_refused"
     | "unverified"
+    | "badge_ending"
+    | "badge_ended"
+    | "admin_badge"
     | "sponsor_active"
     | "sponsor_refused"
     | "sponsor_stopped"
@@ -230,13 +233,16 @@ export type PaymentDetails = { holder: string } & Record<Operator, string | null
 export type PaymentSettings = PaymentDetails & {
   enabled: boolean;
   prices: Record<string, number>;
-  payments: (Payer & { id: string; amount: number; operator: Operator; reference: string; status: PaymentStatus; created_at: string; username: string | null })[];
+  /** FCFA pour un an ; vide = demandes de badge fermées. */
+  badge_price: number | null;
+  payments: (Payer & { id: string; badge: boolean; amount: number; operator: Operator; reference: string; status: PaymentStatus; created_at: string; username: string | null })[];
 };
+export type DeclaredPayment = Payer & { id: string; operator: Operator; reference: string; created_at: string };
 export type MyAd = Ad & { note: string; post: { body: string } | null; payments: { status: PaymentStatus; reference: string }[] };
 export type AdminRequests = {
-  verifications: { id: string; category: Category; evidence: string; created_at: string; member_since: string; person: Person }[];
+  verifications: { id: string; category: Category; evidence: string; created_at: string; amount: number | null; renewal: boolean; payment: DeclaredPayment | null; member_since: string; person: Person }[];
   verified: Person[];
-  ads: (Ad & { person: Person; body: string; allowed: boolean; payment: (Payer & { id: string; operator: Operator; reference: string; created_at: string }) | null; media: Pick<Media, "path" | "width" | "height" | "alt">[] })[];
+  ads: (Ad & { person: Person; body: string; allowed: boolean; payment: DeclaredPayment | null; media: Pick<Media, "path" | "width" | "height" | "alt">[] })[];
 };
 
 /** Annonce dans un groupe ; l'auteur est la personne concernée. */

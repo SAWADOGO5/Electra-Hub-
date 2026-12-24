@@ -11,7 +11,7 @@ export default async function NotificationsPage() {
   const me = await requireMember();
   const [store, all] = await Promise.all([isStoreApp(), getNotifications(me.id)]);
   // Rien sur le paiement dans l'application Play Store.
-  const items = store ? all.filter((n) => n.type !== "sponsor_to_pay" && n.type !== "payment_missing") : all;
+  const items = store ? all.filter((n) => n.type !== "sponsor_to_pay" && n.type !== "payment_missing" && !n.type.startsWith("badge_")) : all;
   return (
     <div className="space-y-4">
       <h1 className="px-1 font-display text-2xl font-light">Notifications</h1>

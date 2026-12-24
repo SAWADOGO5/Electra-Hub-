@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { cancelSponsorship, requestSponsorship, requestVerification } from "@/actions/promotion";
+import { cancelSponsorship, cancelVerification, requestSponsorship, requestVerification } from "@/actions/promotion";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { Notice, Select, TextArea } from "@/components/ui/field";
 import { CATEGORIES, DAYS, daysLabel, priceLabel } from "@/lib/promotion";
@@ -21,9 +21,9 @@ function useValues(initial: Record<string, string>, state: ActionState) {
   });
 }
 
-export function VerificationForm() {
+export function VerificationForm({ price, last }: { /** Vide = rien à payer. */ price: number | null; last?: { category: string; evidence: string } | null }) {
   const [state, action] = useActionState(requestVerification, START);
-  const bind = useValues({ category: "person", evidence: "" }, state);
+  const bind = useValues({ category: last?.category ?? "person", evidence: last?.evidence ?? "" }, state);
   return (
     <form action={action} className="space-y-4">
       <Select label="Vous êtes" options={Object.entries(CATEGORIES).map(([code, label]) => ({ code, label }))} {...bind("category")} />
@@ -36,7 +36,7 @@ export function VerificationForm() {
         {...bind("evidence")}
       />
       {state.message && <Notice>{state.message}</Notice>}
-      <SubmitButton>Demander la vérification</SubmitButton>
+      <SubmitButton>{price ? "Continuer vers le paiement" : "Demander la vérification"}</SubmitButton>
     </form>
   );
 }
@@ -73,6 +73,29 @@ export function SponsorForm({ postId, countries, prices, freeDays, freeOnly }: {
       {state.message && <Notice>{state.message}</Notice>}
       <SubmitButton>{prices && !free && !freeOnly ? "Continuer vers le paiement" : "Envoyer la demande"}</SubmitButton>
     </form>
+  );
+}
+
+export function CancelVerificationButton({ id }: { id: string }) {
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  return (
+    <div className="space-y-1">
+      <Button
+        variant="line"
+        pending={pending}
+        onClick={() => {
+          if (!window.confirm("Annuler cette demande de badge ? Si vous avez déjà envoyé l'argent, n'annulez pas : envoyez la preuve.")) return;
+          start(async () => {
+            const result = await cancelVerification(id).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
+            setError(result.ok ? "" : (result.message ?? ""));
+          });
+        }}
+      >
+        Annuler la demande
+      </Button>
+      {error && <Notice>{error}</Notice>}
+    </div>
   );
 }
 

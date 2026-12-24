@@ -129,6 +129,9 @@ Automatique, à faire avec un prestataire agréé (RCCM et IFU nécessaires) : u
 validation, et une adresse appelée par le prestataire qui vérifie sa signature. Seule cette adresse confirme un paiement, jamais le
 navigateur. La clé secrète du prestataire reste dans Vercel. Hébergement Vercel payant obligatoire avant tout encaissement.
 
+Badge : payant, valable un an (`badge_price`, réglé au même endroit ; vide = demandes fermées). Même paiement (`ad_payments.verification_id`), une seule
+validation : preuves et argent ensemble. `public.end_badges()` (pg_cron, chaque heure) retire les badges finis et envoie un rappel 15 jours avant.
+
 ### Options des publications et réglages
 
 - Partage : `is_share` + `shared_post_id` (toujours l'original) ou `link_*` (titre copié depuis `public.news`). `original(posts)` relit

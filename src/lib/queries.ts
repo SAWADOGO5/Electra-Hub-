@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { groupCodeSchema, MESSAGES_PAGE } from "@/lib/validation";
-import type { Category } from "@/lib/promotion";
+import type { Category, PaymentStatus } from "@/lib/promotion";
 import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, MemberPage, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary, Story, StoryAuthor } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
@@ -315,6 +315,14 @@ export async function getAdPrices(): Promise<Record<string, number> | null> {
   return data as Record<string, number> | null;
 }
 
+/** Prix du badge pour un an, ou null quand les demandes sont fermées. */
+export async function getBadgePrice(): Promise<number | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("badge_price");
+  if (error) throw new Error("Prix indisponible");
+  return data as number | null;
+}
+
 export async function getPaymentDetails(id: string): Promise<PaymentDetails | null> {
   const supabase = await createClient();
   const { data } = await supabase.rpc("payment_details", { p_id: id });
@@ -328,16 +336,31 @@ export async function getPaymentSettings(): Promise<PaymentSettings> {
   return data as PaymentSettings;
 }
 
-export async function getLastVerification() {
+/** Ma dernière demande de badge, et la fin de la période déjà payée. */
+export async function getMyVerification() {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("verification_requests")
-    .select("category,status,note")
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error) throw new Error("Demande indisponible");
-  return data as { category: Category; status: "pending" | "approved" | "refused"; note: string } | null;
+  const [last, paid] = await Promise.all([
+    supabase
+      .from("verification_requests")
+      .select("id,category,evidence,status,note,amount,ends_at,payments:ad_payments(status)")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase.from("verification_requests").select("ends_at").eq("status", "approved").not("ends_at", "is", null).order("ends_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  if (last.error || paid.error) throw new Error("Demande indisponible");
+  return {
+    last: last.data as {
+      id: string;
+      category: Category;
+      evidence: string;
+      status: "pending" | "awaiting_payment" | "approved" | "refused";
+      note: string;
+      amount: number | null;
+      payments: { status: PaymentStatus }[];
+    } | null,
+    paidUntil: (paid.data?.ends_at ?? null) as string | null,
+  };
 }
 
 export async function getAdminRequests(): Promise<AdminRequests> {

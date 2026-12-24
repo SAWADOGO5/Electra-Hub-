@@ -17,6 +17,7 @@ export function PaymentSettingsForm({ settings }: { settings: PaymentSettings })
     wave: settings.wave ?? "",
     orange_code: settings.orange_code,
     moov_code: settings.moov_code,
+    badge: String(settings.badge_price ?? ""),
     ...Object.fromEntries(DAYS.map((n) => [`price_${n}`, String(settings.prices[n] ?? "")])),
   });
   const bind = (name: string) => ({
@@ -40,7 +41,7 @@ export function PaymentSettingsForm({ settings }: { settings: PaymentSettings })
       <Field label="Code Moov Money" hint="Même règle. *555# ouvre seulement le menu." maxLength={60} autoComplete="off" {...bind("moov_code")} />
       <Field label="Numéro Wave" hint="Le client paie dans son application Wave, sans code." type="tel" inputMode="tel" placeholder="8 chiffres" {...bind("wave")} />
       <fieldset className="space-y-3">
-        <legend className="mb-2 text-lg font-semibold">Prix en FCFA</legend>
+        <legend className="mb-2 text-lg font-semibold">Prix des publicités, en FCFA</legend>
         <div className="grid grid-cols-2 gap-3">
           {DAYS.map((n) => (
             <Field key={n} label={daysLabel(n)} inputMode="numeric" {...bind(`price_${n}`)} />
@@ -57,6 +58,12 @@ export function PaymentSettingsForm({ settings }: { settings: PaymentSettings })
         />
         <span>Rendre les publicités payantes</span>
       </label>
+      <Field
+        label="Prix du badge pour un an, en FCFA"
+        hint="Laissez vide pour fermer les demandes de badge."
+        inputMode="numeric"
+        {...bind("badge")}
+      />
       {state.message && <Notice tone={state.ok ? "success" : "error"}>{state.message}</Notice>}
       <SubmitButton>Enregistrer</SubmitButton>
     </form>

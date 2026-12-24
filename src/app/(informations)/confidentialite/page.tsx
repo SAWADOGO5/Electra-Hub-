@@ -157,7 +157,7 @@ export default function PrivacyPage() {
             votre nom.
           </li>
           <li>
-            Si vous payez une publicité, nous conservons le montant, l&apos;opérateur, le numéro de transaction, votre prénom, votre nom, le
+            Si vous payez une publicité ou le badge, nous conservons le montant, l&apos;opérateur, le numéro de transaction, votre prénom, votre nom, le
             numéro utilisé pour payer et votre capture d&apos;écran. Ils servent à vérifier le paiement ; seuls vous et l&apos;administrateur pouvez les voir. VELORA ne
             reçoit jamais votre code secret et n&apos;a pas accès à votre compte Mobile Money.
           </li>

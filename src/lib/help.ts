@@ -222,10 +222,18 @@ export const HELP: HelpEntry[] = [
       "Ouvrez « Notifications », touchez « Activer les notifications », puis « Autoriser ». Sur iPhone, ajoutez d'abord VELORA à l'écran d'accueil. Les sons se règlent dans Menu, Paramètres, « Notifications et sons ».",
   },
   {
+    question: "VELORA est-il gratuit ?",
+    words: "prix payer payant cout abonnement",
+    web: true,
+    answer:
+      "Oui. S'inscrire, publier, discuter, faire des stories et des réels, créer une page et vendre au Marché est gratuit. Deux options sont payantes : la publicité et le badge vert.",
+  },
+  {
     question: "Comment obtenir le badge vert ?",
+    web: true,
     link: { href: "/verification", label: "Demander le badge" },
     answer:
-      "Ouvrez le menu ☰ en haut à gauche, puis Vérification. Donnez des preuves publiques de votre identité, comme un site ou une page officielle, puis touchez « Demander la vérification ». Une personne examine la demande. N'envoyez pas de pièce d'identité.",
+      "Ouvrez le menu ☰ en haut à gauche, puis Vérification. Donnez des preuves publiques de votre identité, comme un site ou une page officielle, puis touchez « Continuer vers le paiement ». Le badge est payant et valable un an : le prix s'affiche sur la page. Payez avec Orange Money, Moov Money ou Wave, ajoutez la capture d'écran et touchez « Envoyer ». Une personne examine vos preuves et le paiement. Si la demande est refusée, l'argent reçu vous est renvoyé. N'envoyez pas de pièce d'identité et ne donnez jamais votre code secret.",
   },
   {
     question: "Comment booster une publication et payer la publicité ?",

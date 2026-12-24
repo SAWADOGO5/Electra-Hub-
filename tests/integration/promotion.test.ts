@@ -14,11 +14,12 @@ const PRICES = { 1: 500, 3: 1200, 7: 2500, 14: 4500, 30: 9000 };
 const setPayments = (m: Member, p_enabled: boolean, more = {}) =>
   m.db.rpc("save_payment_settings", { p_enabled, p_holder: "Titulaire Test", p_orange: "70000000", p_moov: "", p_prices: PRICES, ...more });
 
+/** Badge ouvert, au prix de 15 000 FCFA. */
+const openBadge = (p_badge: number | null = 15000) => setPayments(chef, false, { p_badge });
+
 const PROOF = "Ma page officielle : https://example.com/awa";
 const askBadge = (m: Member) => m.db.rpc("request_verification", { p_category: "business", p_evidence: PROOF });
 const badge = async (m: Member) => (await admin.from("profiles").select("is_verified,account_type").eq("id", m.id).single()).data;
-const requestId = async (m: Member) =>
-  (await m.db.from("verification_requests").select("id").eq("status", "pending").single()).data?.id as string;
 const ask = (m: Member, p_post: string, p_country: string | null = null, p_days = 3) =>
   m.db.rpc("request_sponsorship", { p_post, p_country, p_days });
 const adOf = async (post: string) => (await admin.from("sponsorships").select("id,status,reach").eq("post_id", post).order("created_at", { ascending: false }).limit(1).single()).data!;
@@ -33,37 +34,150 @@ async function activeAd(country: string | null = null) {
   return { post, id };
 }
 
-describe("badge de vérification", () => {
-  it("se demande une fois, et seul l'administrateur décide", async () => {
+const ref = () => `PP${Date.now()}.${Math.floor(Math.random() * 1e6)}`;
+const DAY = 86_400_000;
+/** Demande ouverte de badge, et son paiement déclaré. */
+const openRequest = async (m: Member) => (await admin.from("verification_requests").select("id,status,amount").eq("user_id", m.id).in("status", ["pending", "awaiting_payment"]).single()).data!;
+const badgePayment = async (id: string) =>
+  (await admin.from("ad_payments").select("id,status,amount").eq("verification_id", id).order("created_at", { ascending: false }).limit(1).single()).data!;
+const settleBadge = async (id: string, p_received = true) => chef.db.rpc("decide_ad_payment", { p_payment: (await badgePayment(id)).id, p_received });
+async function buyBadge(m: Member) {
+  expect((await askBadge(m)).error).toBeNull();
+  const { id } = await openRequest(m);
+  expect((await pay(m, id, ref())).error).toBeNull();
+  expect((await settleBadge(id)).error).toBeNull();
+  return id;
+}
+const endsAt = async (id: string) => new Date((await admin.from("verification_requests").select("ends_at").eq("id", id).single()).data!.ends_at).getTime();
+const setEnd = (id: string, days: number) => admin.from("verification_requests").update({ ends_at: new Date(Date.now() + days * DAY).toISOString() }).eq("id", id);
+
+describe("badge de vérification payant", () => {
+  it("reste fermé sans prix, et se paie avant d'être examiné", async () => {
+    expect((await askBadge(awa)).error?.message).toBe("badge_closed");
+    expect((await setPayments(chef, false, { p_badge: 15000, p_orange: "" })).error).not.toBeNull(); // un prix sans numéro
+    expect((await openBadge()).error).toBeNull();
+    expect((await awa.db.rpc("badge_price")).data).toBe(15000);
     expect((await askBadge(awa)).error).toBeNull();
     expect((await askBadge(awa)).error?.message).toBe("already_requested");
-    const id = await requestId(awa);
-    const approve = (m: Member) => m.db.rpc("decide_verification", { p_id: id, p_approve: true });
+    const { id, ...request } = await openRequest(awa);
+    expect(request).toEqual({ status: "awaiting_payment", amount: 15000 });
+    expect((await chef.db.rpc("decide_verification", { p_id: id, p_approve: true })).error?.message).toBe("content_gone"); // jamais donné sans paiement
+    expect((await chef.db.rpc("admin_requests")).data.verifications.some((r: { id: string }) => r.id === id)).toBe(false);
+    expect((await awa.db.rpc("payment_details", { p_id: id })).data.orange).toBe("70000000");
+    expect((await issa.db.rpc("payment_details", { p_id: id })).data).toBeNull();
+    expect((await pay(awa, id, ref(), { p_proof: null })).error?.message).toBe("proof_missing");
+    expect((await issa.db.rpc("submit_ad_payment", { p_id: id, p_operator: "orange", p_reference: ref(), ...PAYER, p_proof: "x" })).error?.message).toBe("content_gone");
+    expect((await pay(awa, id, ref())).error).toBeNull();
+    expect((await pay(awa, id, ref())).error?.message).toBe("payment_in_review");
+    expect((await awa.db.rpc("cancel_verification", { p_id: id })).error?.message).toBe("payment_in_review");
+  });
+
+  it("est donné pour un an, par l'administrateur seul", async () => {
+    await openBadge();
+    await askBadge(awa);
+    const { id } = await openRequest(awa);
+    await pay(awa, id, ref());
+    const payment = await badgePayment(id);
+    expect(payment.amount).toBe(15000);
+    const alerts = async () => (await chef.db.from("notifications").select("type,actor_id").eq("type", "admin_badge")).data;
+    expect(await alerts()).toEqual([{ type: "admin_badge", actor_id: awa.id }]);
+    expect((await chef.db.rpc("admin_requests")).data.verifications.find((r: { id: string }) => r.id === id)).toMatchObject({ amount: 15000, renewal: false, payment: { id: payment.id, last_name: "Traoré" } });
     await admin.from("user_roles").insert({ user_id: issa.id, role: "moderator" });
     for (const m of [awa, issa]) {
-      expect((await approve(m)).error?.message).toBe("not_moderator");
+      expect((await m.db.rpc("decide_ad_payment", { p_payment: payment.id, p_received: true })).error?.message).toBe("not_moderator");
+      expect((await m.db.rpc("decide_verification", { p_id: id, p_approve: false })).error?.message).toBe("not_moderator");
       expect((await m.db.rpc("admin_requests")).error?.message).toBe("not_moderator");
       expect((await m.db.rpc("revoke_verification", { p_user: chef.id })).error?.message).toBe("not_moderator");
     }
     expect((await issa.db.from("verification_requests").select("id")).data).toEqual([]);
     expect((await awa.db.from("verification_requests").update({ status: "approved" }).eq("id", id)).error).not.toBeNull();
-    expect((await approve(chef)).error).toBeNull();
+    expect((await settleBadge(id)).error).toBeNull();
+    expect((await settleBadge(id)).error?.message).toBe("content_gone");
     expect(await badge(awa)).toEqual({ is_verified: true, account_type: "business" });
-    expect(await types(awa)).toEqual(["verified"]);
+    expect(Math.round((await endsAt(id) - Date.now()) / DAY)).toBeGreaterThanOrEqual(365);
+    expect([await types(awa), await alerts()]).toEqual([["verified"], []]);
     expect((await askBadge(awa)).error?.message).toBe("already_verified");
   });
-  it("disparaît si le membre change de nom ou si l'administrateur le retire", async () => {
-    for (const lose of [
-      () => awa.db.from("profiles").update({ display_name: "Une autre marque" }).eq("id", awa.id),
-      () => chef.db.rpc("revoke_verification", { p_user: awa.id }),
-    ]) {
-      await askBadge(awa);
-      await chef.db.rpc("decide_verification", { p_id: await requestId(awa), p_approve: true });
-      await awa.db.from("profiles").update({ bio: "x" }).eq("id", awa.id);
-      expect((await badge(awa))?.is_verified).toBe(true);
-      expect((await lose()).error).toBeNull();
-      expect(await badge(awa)).toEqual({ is_verified: false, account_type: "standard" });
-    }
+
+  it("rembourse si les preuves sont refusées, et laisse corriger un paiement introuvable", async () => {
+    await openBadge();
+    await askBadge(awa);
+    const { id } = await openRequest(awa);
+    await pay(awa, id, ref());
+    expect((await settleBadge(id, false)).error).toBeNull();
+    expect([(await badge(awa))?.is_verified, (await openRequest(awa)).status, await types(awa)]).toEqual([false, "awaiting_payment", ["payment_missing"]]);
+    expect((await pay(awa, id, ref())).error).toBeNull();
+    const { id: payment } = await badgePayment(id);
+    expect((await chef.db.rpc("decide_verification", { p_id: id, p_approve: false, p_note: "Preuves insuffisantes" })).error).toBeNull();
+    expect([(await badgePayment(id)).status, (await badge(awa))?.is_verified]).toEqual(["to_refund", false]);
+    expect((await chef.db.rpc("admin_payment_settings")).data.payments.find((p: { id: string }) => p.id === payment)).toMatchObject({ badge: true, status: "to_refund" });
+    expect((await chef.db.rpc("mark_ad_refunded", { p_payment: payment })).error).toBeNull();
+    expect((await badgePayment(id)).status).toBe("refunded");
+    // Une demande non payée s'annule, par son auteur seulement.
+    await askBadge(awa);
+    const again = await openRequest(awa);
+    expect((await issa.db.rpc("cancel_verification", { p_id: again.id })).error?.message).toBe("content_gone");
+    expect((await awa.db.rpc("cancel_verification", { p_id: again.id })).error).toBeNull();
+  });
+
+  it("disparaît au changement de nom, puis se redemande sans payer deux fois", async () => {
+    await openBadge();
+    const first = await buyBadge(awa);
+    await awa.db.from("profiles").update({ bio: "x" }).eq("id", awa.id);
+    expect((await badge(awa))?.is_verified).toBe(true);
+    await awa.db.from("profiles").update({ display_name: "Une autre marque" }).eq("id", awa.id);
+    expect(await badge(awa)).toEqual({ is_verified: false, account_type: "standard" });
+    expect((await askBadge(awa)).error).toBeNull();
+    const second = await openRequest(awa);
+    expect(second).toMatchObject({ status: "pending", amount: null });
+    expect((await chef.db.rpc("decide_verification", { p_id: second.id, p_approve: true })).error).toBeNull();
+    expect((await badge(awa))?.is_verified).toBe(true);
+    expect(await endsAt(second.id)).toBe(await endsAt(first)); // pas un jour de plus
+    // Retiré par l'administrateur : il faut payer de nouveau.
+    expect((await chef.db.rpc("revoke_verification", { p_user: awa.id })).error).toBeNull();
+    expect((await badge(awa))?.is_verified).toBe(false);
+    expect((await askBadge(awa)).error).toBeNull();
+    expect((await openRequest(awa)).status).toBe("awaiting_payment");
+  });
+
+  it("se renouvelle dans le dernier mois, et ajoute un an au temps restant", async () => {
+    await openBadge();
+    const first = await buyBadge(awa);
+    await setEnd(first, 20);
+    const second = await buyBadge(awa);
+    expect((await endsAt(second) - await endsAt(first)) / DAY).toBeGreaterThanOrEqual(365);
+  });
+
+  it("prévient avant la fin, puis retire le badge", async () => {
+    await openBadge();
+    const [a, i] = [await buyBadge(awa), await buyBadge(issa)];
+    await Promise.all([setEnd(a, 10), setEnd(i, 100)]);
+    const end = () => admin.rpc("end_badges");
+    expect((await awa.db.rpc("end_badges")).error).not.toBeNull();
+    expect((await end()).error).toBeNull();
+    await end();
+    expect((await types(awa)).sort()).toEqual(["badge_ending", "verified"]);
+    expect([(await badge(awa))?.is_verified, await types(issa)]).toEqual([true, ["verified"]]);
+    await setEnd(a, -1);
+    await end();
+    expect([await badge(awa), (await badge(issa))?.is_verified]).toEqual([{ is_verified: false, account_type: "standard" }, true]);
+    expect(await types(awa)).toContain("badge_ended");
+    expect((await askBadge(awa)).error).toBeNull();
+    expect((await openRequest(awa)).status).toBe("awaiting_payment");
+  });
+
+  it("ne coûte rien à l'administrateur, et garde une trace sans nom après suppression du compte", async () => {
+    expect((await askBadge(chef)).error).toBeNull();
+    const mine = await openRequest(chef);
+    expect(mine.status).toBe("pending");
+    expect((await chef.db.rpc("decide_verification", { p_id: mine.id, p_approve: true })).error).toBeNull();
+    expect((await badge(chef))?.is_verified).toBe(true);
+    await openBadge();
+    const id = await buyBadge(awa);
+    const { id: payment } = await badgePayment(id);
+    expect((await awa.db.rpc("delete_my_account")).error).toBeNull();
+    const { data } = await admin.from("ad_payments").select("user_id,verification_id,amount,payer_phone,proof_path").eq("id", payment).single();
+    expect(data).toEqual({ user_id: null, verification_id: null, amount: 15000, payer_phone: null, proof_path: null });
   });
 });
 
