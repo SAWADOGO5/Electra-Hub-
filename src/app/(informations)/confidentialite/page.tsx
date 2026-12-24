@@ -61,6 +61,11 @@ export default function PrivacyPage() {
           <li>Votre photo de profil et votre couverture peuvent être ouvertes par toute personne qui possède leur adresse exacte.</li>
           <li>Vous seul voyez vos enregistrements et vos notifications.</li>
           <li>
+            Nous retenons quelles publications se sont affichées sur votre écran, pour compter chaque personne une seule fois. L&apos;auteur voit
+            seulement des nombres : vues, réactions, commentaires, partages et enregistrements. Il ne voit pas la liste des personnes qui ont vu ou
+            enregistré sa publication.
+          </li>
+          <li>
             La page de modération montre seulement les contenus signalés, par un membre ou automatiquement : une publication, un commentaire ou une
             présentation qui semble vendre un produit interdit est signalé tout seul. Les messages privés ne sont jamais analysés. Elle n&apos;indique pas qui les a signalés.
           </li>
@@ -81,6 +86,17 @@ export default function PrivacyPage() {
           <li>Le micro s&apos;ouvre seulement quand vous touchez son bouton, et se coupe dès la fin de l&apos;enregistrement. Rien n&apos;est envoyé avant votre accord.</li>
           <li>Supprimer un message l&apos;efface pour vous deux. Votre correspondant a pu le lire ou en garder une copie avant.</li>
           <li>Si vous supprimez votre compte, vos conversations sont effacées pour les deux personnes.</li>
+        </ul>
+      </LegalSection>
+      <LegalSection title="Messages anonymes">
+        <ul>
+          <li>La personne qui reçoit votre message anonyme voit le texte, l&apos;heure et la publication concernée, jamais votre nom.</li>
+          <li>
+            VELORA conserve quand même votre identité. Si le message est signalé, l&apos;équipe de modération voit qui l&apos;a écrit. La personne
+            qui administre la base de données peut techniquement y accéder.
+          </li>
+          <li>Vous pouvez ne plus en recevoir : Paramètres, « Confidentialité », « Messages anonymes ».</li>
+          <li>Le destinataire peut supprimer un message reçu. Supprimer votre compte efface aussi ceux que vous avez envoyés.</li>
         </ul>
       </LegalSection>
       <LegalSection title="Groupes de discussion">

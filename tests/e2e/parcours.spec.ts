@@ -99,7 +99,10 @@ test("recherche, abonnement, réaction, commentaire, réponse", async ({ page })
   await post.getByRole("button", { name: "Choisir une réaction" }).click();
   await post.getByRole("button", { name: "Bravo" }).click();
   await expect(post.getByRole("button", { name: "Retirer ma réaction : Bravo" })).toBeEnabled();
-  await post.getByRole("link", { name: /Commentaires/ }).click();
+  await post.getByRole("link", { name: /Abonnés uniquement/ }).click(); // l'heure et l'icône ouvrent la publication
+  await expect(page).toHaveURL(/\/publication\//);
+  await page.getByRole("button", { name: "Commenter" }).click();
+  await expect(page.getByLabel("Votre commentaire")).toBeFocused();
   await page.getByLabel("Votre commentaire").fill("Magnifique !");
   await page.getByRole("button", { name: "Envoyer" }).click();
   await expect(page.getByText("Magnifique !")).toBeVisible();

@@ -36,3 +36,45 @@ test("accueil : barres, cartes de story, texte coupé et publication masquée", 
   await expect(page.getByText(`Longue histoire ${id}`)).toHaveCount(0);
   await expect(page.getByText("Publication masquée sur cet appareil.")).toHaveCount(0);
 });
+
+test("sous une publication : commenter, message anonyme, statistiques", async ({ browser }) => {
+  const [awa, issa] = await Promise.all([createMember("awa"), createMember("issa")]);
+  const id = randomUUID().slice(0, 8);
+  await createPost(issa, `Donnez votre avis ${id}`);
+  const open = async (email: string) => {
+    const page = await (await browser.newContext({ ...test.info().project.use })).newPage();
+    await page.goto("/connexion");
+    await page.getByLabel("Adresse e-mail").fill(email);
+    await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Se connecter" }).click();
+    await expect(page).toHaveURL(/\/fil/);
+    return { page, post: page.getByRole("article").filter({ hasText: `Donnez votre avis ${id}` }) };
+  };
+  const reader = await open(awa.email);
+  await expect(reader.post.getByRole("button", { name: "Statistiques" })).toHaveCount(0);
+  await reader.post.getByRole("button", { name: "Commenter" }).click();
+  await reader.post.getByLabel("Votre commentaire").fill("Très beau");
+  await reader.post.getByRole("button", { name: "Envoyer", exact: true }).click();
+  await expect(reader.post.getByRole("link", { name: "Commentaires : 1" })).toBeVisible();
+  await reader.post.getByRole("button", { name: "Message anonyme" }).click();
+  await reader.post.getByLabel("Message anonyme à l'auteur").fill(`Secret ${id}`);
+  await reader.post.getByRole("button", { name: "Envoyer sans mon nom" }).click();
+  await expect(reader.post.getByText("Envoyé sans votre nom.")).toBeVisible();
+  await expect.poll(async () => (await issa.db.rpc("post_stats", { p_id: (await issa.db.from("posts").select("id").eq("author_id", issa.id).single()).data!.id })).data.views, { timeout: 10_000 }).toBe(1);
+
+  const author = await open(issa.email);
+  await author.post.getByRole("button", { name: "Statistiques" }).click();
+  const stats = author.post.getByRole("region", { name: "Statistiques" });
+  await expect(stats).toContainText("Personnes qui l'ont vue1");
+  await expect(stats).toContainText("Commentaires1");
+  await author.page.goto("/notifications");
+  await author.page.getByRole("link", { name: /Vous avez reçu un message anonyme/ }).click();
+  await expect(author.page).toHaveURL(/\/anonymes/);
+  const secret = author.page.getByRole("listitem").filter({ hasText: `Secret ${id}` });
+  await expect(secret).toBeVisible();
+  await expect(author.page.getByRole("main")).not.toContainText("awa Test");
+  await secret.getByRole("button", { name: "Bloquer cette personne" }).click();
+  await expect(secret.getByText("ne pourra plus vous envoyer")).toBeVisible();
+  await secret.getByRole("button", { name: "Supprimer" }).click();
+  await expect(author.page.getByText("Aucun message anonyme")).toBeVisible();
+});

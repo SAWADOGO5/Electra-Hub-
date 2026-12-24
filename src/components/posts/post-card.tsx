@@ -2,9 +2,10 @@
 
 import { Globe, Lock, Megaphone, Pin, Users, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Avatar, PersonName } from "@/components/profile/avatar";
 import { timeAgo } from "@/lib/locale";
+import { usePostSeen } from "@/lib/post-views";
 import type { Post } from "@/lib/types";
 import { Photos } from "./photos";
 import { PostOptions } from "./post-options";
@@ -33,12 +34,14 @@ export function PostCard({ post, me, full = false, sponsored = false, showPin = 
   const { saved, toggleSaved, error } = useSaved(post);
   const { author } = post;
   const mine = author.id === me;
+  const box = useRef<HTMLElement>(null);
+  usePostSeen(box, post.id, !mine && !post.trashed_at);
   const limit = post.media.length ? LONG_WITH_PHOTO : LONG;
   // Un texte à peine trop long reste entier.
   const cut = !expanded && post.body.length > limit + 40;
 
   return (
-    <article className="sheet sheet-wide animate-rise overflow-hidden">
+    <article ref={box} className="sheet sheet-wide animate-rise overflow-hidden">
       {showPin && post.pinned_at && (
         <p className="flex items-center gap-2 px-4 pt-3 text-sm font-semibold text-accent">
           <Pin className="size-4" aria-hidden />
@@ -62,9 +65,9 @@ export function PostCard({ post, me, full = false, sponsored = false, showPin = 
               </time>
             )}
             <span aria-hidden>·</span>
-            {post.visibility === "public" && <Globe className="size-3.5" aria-label="Tout le monde" />}
-            {post.visibility === "followers" && <Users className="size-3.5" aria-label="Abonnés uniquement" />}
-            {post.visibility === "private" && <Lock className="size-3.5" aria-label="Moi uniquement" />}
+            {post.visibility === "public" && <Globe className="size-3.5" role="img" aria-label="Tout le monde" />}
+            {post.visibility === "followers" && <Users className="size-3.5" role="img" aria-label="Abonnés uniquement" />}
+            {post.visibility === "private" && <Lock className="size-3.5" role="img" aria-label="Moi uniquement" />}
             {post.edited_at && <span>· Modifiée</span>}
           </Link>
         </div>
@@ -99,7 +102,7 @@ export function PostCard({ post, me, full = false, sponsored = false, showPin = 
       {post.trashed_at ? (
         <TrashActions id={post.id} trashedAt={post.trashed_at} onDone={onDeleted} />
       ) : (
-        <ReactionBar post={post} saved={saved} onSave={toggleSaved} />
+        <ReactionBar post={post} me={me} full={full} saved={saved} onSave={toggleSaved} />
       )}
       {error && (
         <p role="alert" className="px-5 pb-3 text-sm text-danger">

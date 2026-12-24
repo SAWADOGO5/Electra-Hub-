@@ -66,7 +66,7 @@ test("stories : texte, photo, lecture, qui a vu, suppression", async ({ page, br
   const phone = await other.newPage();
   await signIn(phone, issa, "/fil");
   await phone.getByRole("link", { name: "Story de conteuse Test, nouvelle" }).first().click();
-  await expect(phone.getByText("Bonne fête à tous")).toBeVisible();
+  await expect(phone.getByRole("region", { name: "Story de conteuse Test" }).getByText("Bonne fête à tous")).toBeVisible();
   // Avance toute seule vers la photo, puis en pause.
   await expect(phone.getByAltText("Avec une photo")).toBeVisible({ timeout: 10_000 });
   await phone.getByRole("button", { name: "Mettre en pause" }).click();

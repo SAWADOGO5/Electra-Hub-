@@ -1,6 +1,6 @@
 "use client";
 
-import { Gift, Heart, Megaphone, MessageCircle, Share2, Star, UserRoundCheck, UserRoundPlus, Wallet, type LucideIcon } from "lucide-react";
+import { Gift, Heart, Megaphone, MessageCircle, Share2, Star, UserRoundCheck, UserRoundPlus, VenetianMask, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { markNotificationsRead } from "@/actions/notifications";
@@ -61,8 +61,8 @@ export function NotificationList({ items }: { items: Notification[] }) {
                   <Mark type={n.type} />
                 </span>
               ) : (
-                <span className={`grid size-11 shrink-0 place-items-center rounded-full border ${isAd(n) ? GEMS.amber : GEMS.emerald}`} aria-hidden>
-                  {isAd(n) ? <Megaphone className="size-5" strokeWidth={1.6} /> : <VerifiedBadge className="size-6" />}
+                <span className={`grid size-11 shrink-0 place-items-center rounded-full border ${isAd(n) ? GEMS.amber : n.type === "anonymous" ? GEMS.amethyst : GEMS.emerald}`} aria-hidden>
+                  {isAd(n) ? <Megaphone className="size-5" strokeWidth={1.6} /> : n.type === "anonymous" ? <VenetianMask className="size-6" strokeWidth={1.6} /> : <VerifiedBadge className="size-6" />}
                 </span>
               )}
               <span className="min-w-0 flex-1">

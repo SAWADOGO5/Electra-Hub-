@@ -74,6 +74,8 @@ export type Post = {
   comments_from: CommentsFrom;
   /** Le lecteur a-t-il le droit de commenter ? */
   can_comment: boolean;
+  /** L'auteur accepte-t-il un message anonyme du lecteur ? */
+  accepts_anonymous: boolean;
   shares_count: number;
   is_share: boolean;
   /** Publication partagée ; vide si elle n'est plus visible. */
@@ -88,12 +90,17 @@ export type Post = {
   is_saved: boolean;
 };
 
+export type PostStats = Record<"views" | "reactions" | "comments" | "shares" | "saves", number>;
+/** Message anonyme reçu : l'expéditeur n'est jamais transmis. */
+export type AnonymousMessage = { id: string; post_id: string; body: string; created_at: string; post: { body: string } | null };
+
 export type SharedPost = Pick<Post, "id" | "body" | "created_at" | "author" | "media" | "link_url" | "link_title" | "link_source">;
 
 /** Réglages du membre, dans la table « profile_private ». */
 export type Settings = Display & {
   ads_by_country: boolean;
   message_requests: boolean;
+  anonymous_messages: boolean;
   data_saver: boolean;
   sounds: boolean;
   post_visibility: Visibility;
@@ -124,6 +131,7 @@ export type Notification = {
     | "sponsor_stopped"
     | "sponsor_to_pay"
     | "payment_missing"
+    | "anonymous"
     | "admin_ad"
     | "admin_payment"
     | "referral"

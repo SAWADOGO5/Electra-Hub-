@@ -3,7 +3,7 @@ import { REASONS, type Reason } from "@/lib/moderation";
 import { COUNTRY_CODES, LANGUAGES } from "@/lib/locale";
 import { CONDITIONS, CURRENCIES, MARKET_CATEGORIES, type Condition, type Currency, type MarketCategory } from "@/lib/market";
 
-export const LIMITS = { post: 5000, comment: 2000, message: 2000, voice: 180, voiceComment: 60, reel: 60, reelBytes: 25 * 1024 * 1024, story: 300, bio: 300, name: 60, images: 4, title: 80, listing: 2000, contact: 500, review: 1000, password: 10 } as const;
+export const LIMITS = { post: 5000, comment: 2000, anonymous: 500, message: 2000, voice: 180, voiceComment: 60, reel: 60, reelBytes: 25 * 1024 * 1024, story: 300, bio: 300, name: 60, images: 4, title: 80, listing: 2000, contact: 500, review: 1000, password: 10 } as const;
 
 /** Nombre de messages chargés à la fois dans une conversation. */
 export const MESSAGES_PAGE = 40;
@@ -120,6 +120,7 @@ export const settingsSchema = z
   .strictObject({
     ads_by_country: z.boolean(),
     message_requests: z.boolean(),
+    anonymous_messages: z.boolean(),
     theme: z.enum(["clair", "sombre"]),
     text_size: z.enum(["normal", "grand", "tres-grand"]),
     high_contrast: z.boolean(),
@@ -209,13 +210,17 @@ export const replySchema = z.object({
 export const invitationSchema = z.string().regex(/^[0-9a-f]{10}$/);
 export const reactionSchema = z.enum(["like", "love", "care", "fire", "bravo", "party", "laugh", "wow", "thanks", "support", "sad", "angry"]);
 const reasonSchema = z.enum(Object.keys(REASONS) as [Reason, ...Reason[]]);
+export const anonymousSchema = z.object({
+  post_id: z.uuid(),
+  body: z.string().trim().min(1, "Écrivez votre message.").max(LIMITS.anonymous, "500 caractères maximum."),
+});
 export const reportSchema = z.object({
-  target: z.enum(["post_id", "comment_id", "profile_id", "message_id", "listing_id", "review_id", "story_id"]),
+  target: z.enum(["post_id", "comment_id", "profile_id", "message_id", "listing_id", "review_id", "story_id", "anonymous_id"]),
   id: z.uuid(),
   reason: reasonSchema,
 });
 export const moderationSchema = z.object({
-  kind: z.enum(["post", "comment", "profile", "message", "listing", "review"]),
+  kind: z.enum(["post", "comment", "profile", "message", "listing", "review", "story", "anonymous"]),
   id: z.uuid(),
   action: z.enum(["dismiss", "remove", "restore", "suspend", "unsuspend"]),
   reason: reasonSchema.nullable(),

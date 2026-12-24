@@ -47,9 +47,10 @@ test("réel : préparer, publier, regarder, commenter, lire dans le fil", async 
   await expect(reel.getByRole("button", { name: "Lire la vidéo" })).toBeVisible();
   await reel.getByRole("button", { name: "J'aime", exact: true }).click();
   await expect(reel.getByTestId("reactions-count")).toHaveText("1");
-  await reel.getByRole("link", { name: /^Commentaires/ }).click();
-  await phone.getByLabel("Votre commentaire").fill("Bravo !");
-  await phone.getByRole("button", { name: "Envoyer", exact: true }).click();
+  await reel.getByRole("button", { name: "Commenter" }).click();
+  await reel.getByLabel("Votre commentaire").fill("Bravo !");
+  await reel.getByRole("button", { name: "Envoyer", exact: true }).click();
+  await reel.getByRole("link", { name: "Commentaires : 1" }).click();
   await expect(phone.getByRole("listitem").getByText("Bravo !")).toBeVisible();
   // Sur la publication, rien ne se charge avant l'appui.
   await expect(phone.locator("video")).toHaveCount(0);

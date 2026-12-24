@@ -2,12 +2,12 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { groupCodeSchema, MESSAGES_PAGE } from "@/lib/validation";
 import type { Category } from "@/lib/promotion";
-import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary, Story, StoryAuthor } from "@/lib/types";
+import type { AdminRequests, AnonymousMessage, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary, Story, StoryAuthor } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
 const SHARED = `id,body,created_at,link_url,link_title,link_source,author:profiles!posts_author_id_fkey(${PERSON}),media:post_media(path,width,height,alt,position,video_path,video_seconds)`;
-const POST = `${SHARED},visibility,reactions_count,comments_count,shares_count,removed_at,edited_at,pinned_at,trashed_at,comments_from,can_comment,is_share,original(${SHARED}),my_reaction,reaction_counts,is_saved`;
+const POST = `${SHARED},visibility,reactions_count,comments_count,shares_count,removed_at,edited_at,pinned_at,trashed_at,comments_from,can_comment,accepts_anonymous,is_share,original(${SHARED}),my_reaction,reaction_counts,is_saved`;
 
 const inOrder = (media: Media[]) => [...media].sort((a, b) => a.position - b.position);
 const toPost = (row: Post): Post => ({
@@ -210,6 +210,18 @@ export async function getFollowing(me: string, limit: number): Promise<Person[]>
 }
 
 /** Les 50 plus récentes. */
+export async function getAnonymousMessages(me: string): Promise<AnonymousMessage[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("anonymous_messages")
+    .select("id,post_id,body,created_at,post:posts(body)")
+    .eq("recipient_id", me)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) throw new Error("Messages anonymes indisponibles");
+  return data as unknown as AnonymousMessage[];
+}
+
 export async function getNotifications(me: string): Promise<Notification[]> {
   const supabase = await createClient();
   const { data, error } = await supabase

@@ -44,13 +44,13 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         </div>
         <StoryBar me={me} authors={stories} saver={settings.data_saver} />
       </div>
-      <nav aria-label="Choix du fil" className="sheet sheet-wide flex gap-6 px-4">
+      <nav aria-label="Choix du fil" className="sheet sheet-wide flex gap-6 overflow-x-auto px-4">
         {tabs.map((tab) => (
           <Link
             key={tab.href}
             href={tab.href}
             aria-current={tab.active ? "page" : undefined}
-            className={`border-b-2 py-2 font-display text-base ${tab.active ? "border-gold text-ivory" : "border-transparent text-muted"}`}
+            className={`shrink-0 border-b-2 py-2 font-display text-base ${tab.active ? "border-gold text-ivory" : "border-transparent text-muted"}`}
           >
             {tab.label}
           </Link>

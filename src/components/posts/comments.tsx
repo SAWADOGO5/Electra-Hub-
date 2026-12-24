@@ -18,7 +18,7 @@ import { ItemMenu } from "./post-menu";
 
 type Props = { postId: string; postAuthorId: string; me: string; comments: Comment[]; canComment: boolean; from: CommentsFrom };
 
-function CommentForm({ me, postId, parentId, onDone }: { me: string; postId: string; parentId?: string; onDone?: () => void }) {
+export function CommentForm({ me, postId, parentId, focus = Boolean(parentId), onDone }: { me: string; postId: string; parentId?: string; focus?: boolean; onDone?: () => void }) {
   const [text, setText] = useState("");
   const [voice, setVoice] = useState<Voice | null>(null);
   const [sending, setSending] = useState(false);
@@ -70,7 +70,7 @@ function CommentForm({ me, postId, parentId, onDone }: { me: string; postId: str
     }
     return result;
   }, { ok: false });
-  const id = `comment-${parentId ?? "new"}`;
+  const id = `comment-${parentId ?? postId}`;
   if (recorder.seconds !== null || voice) {
     return (
       <div className="space-y-3">
@@ -126,7 +126,7 @@ function CommentForm({ me, postId, parentId, onDone }: { me: string; postId: str
           dir="auto"
           rows={1}
           required
-          autoFocus={Boolean(parentId)}
+          autoFocus={focus}
           maxLength={LIMITS.comment}
           value={text}
           onChange={(e) => setText(e.target.value)}

@@ -10,6 +10,7 @@ import { useSaved } from "@/components/posts/use-saved";
 import { Avatar, PersonName } from "@/components/profile/avatar";
 import { useDataSaver } from "@/components/settings-context";
 import { postImageUrl, videoUrl } from "@/lib/media";
+import { markPostSeen } from "@/lib/post-views";
 import type { Page } from "@/lib/queries";
 import type { Post } from "@/lib/types";
 
@@ -105,6 +106,12 @@ function Reel({ post, me, active, muted, onMuted, onActive, onDeleted }: Props) 
     return () => element.pause();
   }, [load]);
 
+  useEffect(() => {
+    if (!active || post.author.id === me) return;
+    const wait = setTimeout(() => markPostSeen(post.id), 1000);
+    return () => clearTimeout(wait);
+  }, [active, me, post.author.id, post.id]);
+
   function toggle() {
     if (!load) return setAsked(true);
     const element = player.current!;
@@ -163,7 +170,7 @@ function Reel({ post, me, active, muted, onMuted, onActive, onDeleted }: Props) 
             {error}
           </p>
         )}
-        <ReactionBar post={post} saved={saved} onSave={toggleSaved} />
+        <ReactionBar post={post} me={me} saved={saved} onSave={toggleSaved} />
       </div>
     </article>
   );
