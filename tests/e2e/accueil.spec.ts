@@ -63,6 +63,11 @@ test("sous une publication : commenter, statistiques", async ({ browser }) => {
   const stats = author.post.getByRole("region", { name: "Statistiques" });
   await expect(stats).toContainText("Personnes qui l'ont vue1");
   await expect(stats).toContainText("Commentaires1");
+  await author.page.goto("/menu");
+  await author.page.getByRole("link", { name: "Statistiques" }).click();
+  await expect(author.page.getByRole("heading", { level: 1, name: "Statistiques" })).toBeVisible();
+  await expect(author.page.getByRole("region", { name: "28 derniers jours" })).toContainText("Personnes touchées1");
+  await expect(author.page.getByRole("link", { name: `Donnez votre avis ${id}` })).toContainText("1 vue · 0 réaction · 1 commentaire");
   await author.page.context().close();
   await reader.page.context().close();
 });

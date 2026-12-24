@@ -112,6 +112,11 @@ export type Post = {
 };
 
 export type PostStats = Record<"views" | "reactions" | "comments" | "shares" | "saves", number>;
+/** Tableau « Statistiques » : « people » et « new_followers » portent sur 28 jours. */
+export type MyStats = PostStats &
+  Record<"people" | "followers" | "new_followers" | "posts", number> & {
+    recent: ({ id: string; body: string; created_at: string } & Omit<PostStats, "saves">)[];
+  };
 export type SharedPost = Pick<Post, "id" | "body" | "created_at" | "author" | "page" | "media" | "link_url" | "link_title" | "link_source">;
 
 /** Réglages du membre, dans la table « profile_private ». */

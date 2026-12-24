@@ -1,4 +1,4 @@
-import { CalendarDays, Clapperboard, Globe, Megaphone, MessageCircle, SquarePen, UserRound } from "lucide-react";
+import { CalendarDays, ChartNoAxesColumn, Clapperboard, Globe, Megaphone, MessageCircle, SquarePen, UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FollowPageButton } from "@/components/pages/page-forms";
@@ -60,7 +60,11 @@ export default async function MemberPagePage({ params, searchParams }: Props) {
                   <Megaphone className="size-5" aria-hidden />
                   Promouvoir
                 </Link>
-                <Link href={`/reels/nouveau?page=${page.id}`} className={buttonClass("soft", "basis-full!")}>
+                <Link href={`/statistiques?page=${page.id}`} className={buttonClass("soft")}>
+                <ChartNoAxesColumn className="size-5" aria-hidden />
+                Statistiques
+              </Link>
+                <Link href={`/reels/nouveau?page=${page.id}`} className={buttonClass("soft")}>
                   <Clapperboard className="size-5" aria-hidden />
                   Créer un réel
                 </Link>

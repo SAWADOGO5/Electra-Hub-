@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { groupCodeSchema, MESSAGES_PAGE } from "@/lib/validation";
 import type { Category, PaymentStatus } from "@/lib/promotion";
-import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, MemberPage, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary, Story, StoryAuthor } from "@/lib/types";
+import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, MemberPage, MyStats, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary, Story, StoryAuthor } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
@@ -163,6 +163,15 @@ export async function getPage(id: string): Promise<MemberPage | null> {
   const { data, error } = await supabase.from("pages").select(MEMBER_PAGE).eq("id", id).maybeSingle();
   if (error) throw new Error("Page indisponible");
   return data as unknown as MemberPage | null;
+}
+
+/** Rien si la page n'appartient pas au membre. */
+export async function getMyStats(page: string | null): Promise<MyStats | null> {
+  if (page !== null && !z.uuid().safeParse(page).success) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_stats", page ? { p_page: page } : {});
+  if (error) throw new Error("Statistiques indisponibles");
+  return data as MyStats | null;
 }
 
 export async function getMyPages(me: string): Promise<MemberPage[]> {

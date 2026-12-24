@@ -1,4 +1,4 @@
-import { CirclePlus, Flag, Lock, Megaphone, MessageCircle, Newspaper, SquarePen, Store } from "lucide-react";
+import { ChartNoAxesColumn, CirclePlus, Flag, Lock, Megaphone, MessageCircle, Newspaper, SquarePen, Store } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MediaGrid } from "@/components/posts/media-grid";
@@ -76,9 +76,13 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 <Megaphone className="size-5" aria-hidden />
                 Promouvoir
               </Link>
-              <Link href="/story/nouvelle" className={buttonClass("soft", "basis-full!")}>
+              <Link href="/statistiques" className={buttonClass("soft")}>
+                <ChartNoAxesColumn className="size-5" aria-hidden />
+                Statistiques
+              </Link>
+              <Link href="/story/nouvelle" className={buttonClass("soft")}>
                 <CirclePlus className="size-5" aria-hidden />
-                Ajouter à la story
+                Story
               </Link>
             </>
           ) : (

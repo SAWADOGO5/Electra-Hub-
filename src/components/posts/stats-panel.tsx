@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { loadPostStats } from "@/actions/stats";
 import { formatCount } from "@/lib/locale";
+import { COUNTED_NOTE, COUNTED_SINCE } from "@/lib/stats";
 import type { PostStats } from "@/lib/types";
 
 const ROWS: [keyof PostStats, string][] = [
@@ -12,8 +13,6 @@ const ROWS: [keyof PostStats, string][] = [
   ["shares", "Partages"],
   ["saves", "Enregistrements"],
 ];
-/** Mise en service du comptage des vues. */
-const COUNTED_SINCE = "2026-12-24T20:00:00Z";
 
 export function StatsPanel({ postId, createdAt }: { postId: string; createdAt: string }) {
   const [stats, setStats] = useState<PostStats | null | "failed">(null);
@@ -41,7 +40,7 @@ export function StatsPanel({ postId, createdAt }: { postId: string; createdAt: s
         </dl>
       )}
       <p className="text-sm text-muted">
-        Vous seul voyez ces chiffres. {Date.parse(createdAt) < Date.parse(COUNTED_SINCE) && "Les vues sont comptées depuis le 24 décembre 2026."}
+        Vous seul voyez ces chiffres. {Date.parse(createdAt) < Date.parse(COUNTED_SINCE) && COUNTED_NOTE}
       </p>
     </section>
   );

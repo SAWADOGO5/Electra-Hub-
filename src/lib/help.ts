@@ -78,8 +78,9 @@ export const HELP: HelpEntry[] = [
   {
     question: "Où voir les statistiques de mes publications ?",
     words: "statistique vues nombre combien personnes audience",
+    link: { href: "/statistiques", label: "Voir mes statistiques" },
     answer:
-      "Sous votre publication, touchez « Statistiques ». Vous voyez combien de personnes l'ont vue, et le nombre de réactions, de commentaires, de partages et d'enregistrements. Vous seul voyez ces chiffres. Les vues sont comptées depuis le 24 décembre 2026.",
+      "Ouvrez le menu ☰, puis « Statistiques » : vous voyez les chiffres de votre profil et de chacune de vos pages. Pour une seule publication, touchez « Statistiques » juste en dessous d'elle. Vous voyez combien de personnes l'ont vue, et le nombre de réactions, de commentaires, de partages et d'enregistrements. Vous seul voyez ces chiffres. Les vues sont comptées depuis le 24 décembre 2026.",
   },
   {
     question: "Comment ajouter une story ?",
