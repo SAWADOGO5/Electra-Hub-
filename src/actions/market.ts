@@ -43,7 +43,9 @@ export async function deleteListing(id: string): Promise<ActionState> {
   const { data: media } = await supabase.from("listing_media").select("path").eq("listing_id", id);
   const { data, error } = await supabase.from("listings").delete().eq("id", id).eq("seller_id", me.id).select("id");
   if (error || !data.length) return failed(error);
-  if (media?.length) await supabase.storage.from("post-media").remove(media.map((m) => m.path as string));
+  // Les photos d'un produit repris appartiennent au fournisseur.
+  const files = (media ?? []).map((m) => m.path as string).filter((path) => path.startsWith(`${me.id}/`));
+  if (files.length) await supabase.storage.from("post-media").remove(files);
   revalidatePath("/marche", "layout");
   redirect("/marche/mes-annonces");
 }

@@ -58,7 +58,7 @@ export default async function VerificationPage() {
                 Votre dernier paiement n&apos;a pas été retrouvé{open.note ? ` : ${open.note}` : "."} Vérifiez le numéro de transaction, puis renvoyez la preuve.
               </p>
             )}
-            <PaymentForm userId={me.id} targetId={open.id} badge amount={open.amount!} details={details} />
+            <PaymentForm userId={me.id} targetId={open.id} kind="badge" amount={open.amount!} details={details} />
             <CancelVerificationButton id={open.id} />
           </>
         )}
@@ -80,7 +80,7 @@ export default async function VerificationPage() {
                   <h2 className="font-display text-xl">{me.is_verified ? "Renouveler" : "Obtenir le badge"} : {priceLabel(price!)} pour un an</h2>
                   <p className="text-muted">
                     Payer ne suffit pas : une personne examine d&apos;abord vos preuves. Si la demande est refusée, l&apos;argent reçu vous est renvoyé. Rien
-                    n&apos;est prélevé automatiquement. Tout le reste de VELORA est gratuit, sauf la publicité.
+                    n&apos;est prélevé automatiquement. Seuls la publicité, le badge et l&apos;abonnement des boutiques sont payants.
                   </p>
                 </div>
               )}

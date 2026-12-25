@@ -11,7 +11,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
   if (listing?.seller.id !== me.id) notFound();
   return (
     <div className="space-y-4">
-      <h1 className="px-1 font-display text-2xl font-light">Modifier l&apos;annonce</h1>
+      <h1 className="px-1 font-display text-2xl font-light">{listing.page ? "Modifier le produit" : "Modifier l'annonce"}</h1>
       <section className="sheet p-4 sm:p-5">
         <ListingForm me={me.id} country={listing.country} countries={countries()} listing={listing} />
       </section>

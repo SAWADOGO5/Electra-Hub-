@@ -4,7 +4,7 @@ import { useId, useState, useTransition } from "react";
 import { decideRequest } from "@/actions/promotion";
 import { Button } from "@/components/ui/button";
 
-type Target = "verification" | "ad" | "payment" | "badge_payment";
+type Target = "verification" | "ad" | "payment" | "badge_payment" | "shop_payment";
 
 const QUESTIONS: Record<Target, { yes: string; no: string; approve: (name: string) => string; refuse: (name: string) => string }> = {
   verification: { yes: "Accepter", no: "Refuser", approve: (n) => `Donner le badge à ${n} ?`, refuse: (n) => `Refuser la demande de ${n} ?` },
@@ -13,6 +13,12 @@ const QUESTIONS: Record<Target, { yes: string; no: string; approve: (name: strin
     yes: "Paiement reçu",
     no: "Non reçu",
     approve: (n) => `Avez-vous vérifié les preuves de ${n} et bien vu l'argent arriver sur votre compte ? Le badge est donné tout de suite.`,
+    refuse: (n) => `Dire à ${n} que le paiement n'est pas arrivé ?`,
+  },
+  shop_payment: {
+    yes: "Paiement reçu",
+    no: "Non reçu",
+    approve: (n) => `Avez-vous bien vu l'argent de ${n} arriver sur votre compte ? Sa boutique est prolongée tout de suite.`,
     refuse: (n) => `Dire à ${n} que le paiement n'est pas arrivé ?`,
   },
   payment: {
@@ -33,7 +39,7 @@ export function RequestDecision({ target, id, name, canApprove = true, request }
   const run = (action: "approve" | "refuse" | "stop", question: string, on: { target: Target; id: string } = { target, id }) => {
     if (!window.confirm(question)) return;
     start(async () => {
-      const result = await decideRequest({ ...on, target: on.target === "badge_payment" ? "payment" : on.target, action, note }).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
+      const result = await decideRequest({ ...on, target: on.target === "badge_payment" || on.target === "shop_payment" ? "payment" : on.target, action, note }).catch(() => ({ ok: false, message: "Connexion interrompue. Réessayez." }));
       setError(result.ok ? "" : (result.message ?? ""));
     });
   };

@@ -1,6 +1,6 @@
 import { deviceName } from "@/lib/device";
 import { decodeDisplay, encodeDisplay } from "@/lib/display";
-import { moneyLabel } from "@/lib/market";
+import { moneyLabel, unitPrice } from "@/lib/market";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isBreached } from "@/lib/breached";
 import { HELP } from "@/lib/help";
@@ -12,7 +12,7 @@ import { REACTIONS, topReactions, withMine } from "@/components/posts/reactions"
 import { paymentCode, phoneLabel, priceLabel } from "@/lib/promotion";
 import { NOTIFICATION_TEXT, pushMessage, type NotificationType } from "../../supabase/functions/push/message";
 import { toInternational } from "@/lib/phone";
-import { adPaymentSchema, ageOn, listingSchema, paymentSettingsSchema, onboardingSchema, postSchema, reactionSchema, profileSchema, safePath, toLink, usernameSchema } from "@/lib/validation";
+import { adPaymentSchema, ageOn, listingSchema, resellSchema, paymentSettingsSchema, onboardingSchema, postSchema, reactionSchema, profileSchema, safePath, toLink, usernameSchema } from "@/lib/validation";
 
 describe("présentation", () => {
   it("adresses complétées ou refusées", () => {
@@ -90,13 +90,14 @@ describe("réactions", () => {
 });
 
 describe("paiement manuel", () => {
-  const base = { orange_code: "*144*2*1*NUMERO*MONTANT#", moov_code: "*555#", wave: "70 00 00 01", holder: "A", orange: "+226 70 12 34 56", moov: "", badge: "15 000", price_1: "500", price_3: "1 200", price_7: "2500", price_14: "4500", price_30: "9000" };
+  const base = { orange_code: "*144*2*1*NUMERO*MONTANT#", moov_code: "*555#", wave: "70 00 00 01", holder: "A", orange: "+226 70 12 34 56", moov: "", badge: "15 000", shop_month: "2 500", shop_year: "25000", price_1: "500", price_3: "1 200", price_7: "2500", price_14: "4500", price_30: "9000" };
   it("nettoie numéros, prix et références", () => {
     const ok = paymentSettingsSchema.parse({ ...base, enabled: "on" });
     expect([ok.orange, ok.price_3]).toEqual(["70123456", "1200"]);
     expect(paymentSettingsSchema.safeParse({ ...base, orange: "7012" }).success).toBe(false);
     expect(paymentSettingsSchema.safeParse({ ...base, badge: "15 000", price_1: "", enabled: "on" }).success).toBe(false);
     expect(paymentSettingsSchema.safeParse({ ...base, badge: "15 000", price_1: "" }).success).toBe(true);
+    expect(paymentSettingsSchema.safeParse({ ...base, shop_year: "" }).success).toBe(false);
     const id = "7d9f3c1e-2b4a-4c6d-8e0f-1a2b3c4d5e6f";
     const paid = { id, operator: "wave", reference: " pp2612.22 31.a1 ", first_name: " Awa ", last_name: "Traoré", phone: "+226 70 11 22 33", proof: `${id}/${id}.webp` };
     expect(adPaymentSchema.parse(paid)).toMatchObject({ reference: "PP2612.2231.A1", first_name: "Awa", phone: "70112233" });
@@ -145,10 +146,23 @@ describe("prix du Marché", () => {
     expect(moneyLabel(20, "EUR")).toBe("20\u00a0€");
   });
   it("lit un prix écrit avec des espaces ou des points, et refuse le reste", () => {
-    const price = (v: string) => listingSchema.shape.price.safeParse(v).data;
+    const price = (v: string) => resellSchema.shape.price.safeParse(v).data;
     expect(price("12 500")).toBe(12500);
     expect(price("1.250.000")).toBe(1250000);
     for (const wrong of ["", "-5", "12,5", "12.50", "cher", "9999999999"]) expect(price(wrong)).toBeUndefined();
+  });
+});
+
+describe("produits de boutique", () => {
+  const base = { title: "Pagne", description: "", price: "5 000", currency: "XOF", category: "fashion", condition: "", country: "BF", city: "Bobo" };
+  it("lit les prix par quantité, et accepte une annonce simple", () => {
+    expect(listingSchema.parse(base)).toMatchObject({ page_id: null, stock: null, min_quantity: 1, tiers: [], resale: false });
+    const p = listingSchema.parse({ ...base, stock: "1 000", min_quantity: "2", resale: "on", tier_quantity_1: "10", tier_price_1: "4 500", tier_quantity_3: "50", tier_price_3: "4000" });
+    expect(p).toMatchObject({ stock: 1000, min_quantity: 2, resale: true, tiers: [{ quantity: 10, price: 4500 }, { quantity: 50, price: 4000 }] });
+    expect(Object.keys(p).some((k) => k.startsWith("tier_"))).toBe(false);
+    expect([1, 10, 49, 50].map((n) => unitPrice(p, n))).toEqual([5000, 4500, 4500, 4000]);
+    for (const wrong of [{ tier_quantity_1: "10" }, { tier_quantity_1: "10", tier_price_1: "5000" }, { tier_quantity_1: "1", tier_price_1: "4000" }, { stock: "-1" }, { min_quantity: "x" }])
+      expect(listingSchema.safeParse({ ...base, ...wrong }).success).toBe(false);
   });
 });
 

@@ -77,6 +77,8 @@ export async function savePaymentSettings(_: ActionState, form: FormData): Promi
     p_wave: v.wave,
     p_prices: prices,
     p_badge: v.badge ? Number(v.badge) : null,
+    p_shop_month: v.shop_month ? Number(v.shop_month) : null,
+    p_shop_year: v.shop_year ? Number(v.shop_year) : null,
   });
   return result.ok ? { ok: true, message: v.enabled ? "Enregistré : les publicités sont payantes." : "Enregistré : les publicités sont gratuites." } : result;
 }

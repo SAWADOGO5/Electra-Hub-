@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Gift, Heart, Megaphone, MessageCircle, Share2, Star, UserRoundCheck, UserRoundPlus, Wallet, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Gift, Heart, Megaphone, MessageCircle, Package, Share2, Star, Store, UserRoundCheck, UserRoundPlus, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { markNotificationsRead } from "@/actions/notifications";
@@ -21,6 +21,11 @@ const MARK: Partial<Record<Notification["type"], [LucideIcon, Gem]>> = {
   referral: [Gift, "amber"],
   review: [Star, "gold"],
   review_reply: [MessageCircle, "turquoise"],
+  order_new: [Package, "gold"],
+  order_update: [Package, "sapphire"],
+  order_received: [Package, "emerald"],
+  order_cancelled: [Package, "ruby"],
+  admin_shop: [Store, "emerald"],
   admin_ad: [Megaphone, "amber"],
   admin_payment: [Wallet, "emerald"],
   admin_badge: [BadgeCheck, "emerald"],
@@ -64,7 +69,7 @@ export function NotificationList({ items }: { items: Notification[] }) {
                 </span>
               ) : (
                 <span className={`grid size-11 shrink-0 place-items-center rounded-full border ${isAd(n) ? GEMS.amber : GEMS.emerald}`} aria-hidden>
-                  {isAd(n) ? <Megaphone className="size-5" strokeWidth={1.6} /> : <VerifiedBadge className="size-6" />}
+                  {n.type.startsWith("shop_") ? <Store className="size-5" strokeWidth={1.6} /> : isAd(n) ? <Megaphone className="size-5" strokeWidth={1.6} /> : <VerifiedBadge className="size-6" />}
                 </span>
               )}
               <span className="min-w-0 flex-1">

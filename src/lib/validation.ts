@@ -4,7 +4,7 @@ import { parseLink } from "@/lib/links";
 import type { Entry } from "@/lib/types";
 import { REASONS, type Reason } from "@/lib/moderation";
 import { COUNTRY_CODES, LANGUAGES } from "@/lib/locale";
-import { CONDITIONS, CURRENCIES, MARKET_CATEGORIES, type Condition, type Currency, type MarketCategory } from "@/lib/market";
+import { CONDITIONS, CURRENCIES, MARKET_CATEGORIES, type Condition, type Currency, type MarketCategory, PLANS, type Plan, type Tier } from "@/lib/market";
 
 export const LIMITS = { post: 5000, comment: 2000, message: 2000, voice: 180, voiceComment: 60, reel: 60, reelBytes: 25 * 1024 * 1024, story: 300, bio: 300, entries: 10, name: 60, images: 4, title: 80, listing: 2000, contact: 500, review: 1000, password: 10 } as const;
 
@@ -230,22 +230,82 @@ export const pageSchema = z.object({
   ...aboutFields,
 });
 export const marketCategorySchema = z.enum(codes<MarketCategory>(MARKET_CATEGORIES), "Choisissez une catégorie.");
-export const listingSchema = z.object({
+const priceText = z
+  .string()
+  // Le point sépare les milliers (12.500) ; « 12.50 » est refusé plutôt que lu 1250.
+  .transform((v) => v.replace(/\s/g, "").replace(/^\d{1,3}(\.\d{3})+$/, (n) => n.replaceAll(".", "")))
+  .pipe(z.string().regex(/^\d{1,10}$/, "Écrivez le prix en chiffres, sans virgule. 0 = gratuit."))
+  .transform(Number)
+  .refine((v) => v <= 1_000_000_000, "Ce prix est trop élevé.");
+const listingFields = z.object({
   title: z.string().trim().min(3, "Donnez un titre d'au moins 3 lettres.").max(LIMITS.title, "80 caractères maximum."),
   description: z.string().trim().max(LIMITS.listing, "2 000 caractères maximum."),
-  price: z
-    .string()
-    // Le point sépare les milliers (12.500) ; « 12.50 » est refusé plutôt que lu 1250.
-    .transform((v) => v.replace(/\s/g, "").replace(/^\d{1,3}(\.\d{3})+$/, (n) => n.replaceAll(".", "")))
-    .pipe(z.string().regex(/^\d{1,10}$/, "Écrivez le prix en chiffres, sans virgule. 0 = gratuit."))
-    .transform(Number)
-    .refine((v) => v <= 1_000_000_000, "Ce prix est trop élevé."),
+  price: priceText,
   currency: z.enum(codes<Currency>(CURRENCIES), "Choisissez une monnaie."),
   category: marketCategorySchema,
   condition: z.union([z.literal("").transform(() => null), z.enum(codes<Condition>(CONDITIONS))]),
   country,
   city: z.string().trim().min(2, "Indiquez la ville.").max(LIMITS.name, "60 caractères maximum."),
 });
+const amount = (max: number, message: string) =>
+  z
+    .string()
+    .transform((v) => v.replace(/\s/g, ""))
+    .pipe(z.string().regex(/^\d{0,7}$/, message))
+    .transform((v) => (v === "" ? null : Number(v)))
+    .refine((v) => v === null || v <= max, message);
+const tierFields = Object.fromEntries([1, 2, 3].flatMap((n) => [[`tier_quantity_${n}`, z.string().trim().max(14).default("")], [`tier_price_${n}`, z.string().trim().max(14).default("")]]));
+/** Annonce ou produit de boutique : sans « page_id », la base ignore le stock et la vente en gros. */
+export const listingSchema = listingFields
+  .extend({
+    page_id: z.union([z.literal("").transform(() => null), z.uuid()]).default(null),
+    stock: amount(1_000_000, "Écrivez un nombre entier, ou laissez vide.").default(null),
+    min_quantity: amount(100_000, "Écrivez un nombre entier.").transform((v) => v || 1).default(1),
+    resale: z.literal("on").optional().transform(Boolean),
+    ...tierFields,
+  })
+  .transform((v, ctx) => {
+    const fields = v as Record<string, unknown>;
+    const tiers: Tier[] = [];
+    let [quantity, price] = [v.min_quantity, v.price];
+    for (const n of [1, 2, 3]) {
+      const [q, p] = [fields[`tier_quantity_${n}`] as string, fields[`tier_price_${n}`] as string];
+      delete fields[`tier_quantity_${n}`];
+      delete fields[`tier_price_${n}`];
+      if (!q && !p) continue;
+      const tier = { quantity: Number(q.replace(/\s/g, "") || NaN), price: priceText.safeParse(p).data ?? NaN };
+      if (!(tier.quantity > quantity && tier.quantity <= 999_999 && Number.isInteger(tier.quantity) && tier.price < price && tier.price > 0)) {
+        ctx.addIssue({ code: "custom", path: ["tiers"], message: `Lot ${n} : la quantité doit augmenter et le prix par pièce doit baisser.` });
+        return z.NEVER;
+      }
+      tiers.push(tier);
+      ({ quantity, price } = tier);
+    }
+    return { ...v, tiers };
+  });
+export const shopSchema = z.object({
+  /** Page transformée en boutique ; vide = nouvelle boutique. */
+  page: z.union([z.literal("").transform(() => null), z.uuid()]).default(null),
+  name: z.string().trim().max(LIMITS.name, "60 caractères maximum.").default(""),
+  bio: z.string().trim().max(LIMITS.bio, "300 caractères maximum.").default(""),
+  country: z.union([z.literal("").transform(() => null), country]).default(null),
+  city: z.string().trim().min(2, "Indiquez la ville.").max(LIMITS.name, "60 caractères maximum."),
+  address: z.string().trim().max(160, "160 caractères maximum."),
+  hours: z.string().trim().max(120, "120 caractères maximum."),
+  delivery: z.string().trim().max(500, "500 caractères maximum."),
+});
+export const planSchema = z.enum(codes<Plan>(PLANS));
+export const cartSchema = z.object({ listing: z.uuid(), quantity: z.int("Écrivez une quantité.").min(0).max(100_000, "Cette quantité est trop grande.") });
+export const resellSchema = z.object({ listing: z.uuid(), price: priceText });
+export const orderSchema = z.object({
+  listings: z.array(z.uuid()).min(1).max(50),
+  total: z.int().min(0),
+  recipient: z.string().trim().min(2, "Indiquez le nom de la personne qui reçoit.").max(80, "80 caractères maximum."),
+  phone: z.string().trim().regex(/^\+?[\d\s.-]{8,20}$/, "Écrivez un numéro de téléphone."),
+  address: z.string().trim().min(5, "Indiquez la ville, le quartier et un repère.").max(300, "300 caractères maximum."),
+  note: z.string().trim().max(500, "500 caractères maximum."),
+});
+export const orderUpdateSchema = z.object({ id: z.uuid(), status: z.enum(["accepted", "refused", "shipped", "cancelled", "delivered"]), answer: z.string().trim().max(300, "300 caractères maximum.") });
 export const listingMediaSchema = z
   .array(z.object({ path: z.string().max(200), width: z.int().min(1).max(10000), height: z.int().min(1).max(10000) }))
   .min(1)
@@ -330,6 +390,8 @@ export const paymentSettingsSchema = z
     orange_code: ussd,
     moov_code: ussd,
     badge: price,
+    shop_month: price,
+    shop_year: price,
     price_1: price,
     price_3: price,
     price_7: price,
@@ -337,7 +399,8 @@ export const paymentSettingsSchema = z
     price_30: price,
   })
   .superRefine((v, ctx) => {
-    if (!v.enabled && !v.badge) return;
+    if (Boolean(v.shop_month) !== Boolean(v.shop_year)) ctx.addIssue({ code: "custom", path: [v.shop_month ? "shop_year" : "shop_month"], message: "Indiquez les deux prix, ou aucun." });
+    if (!v.enabled && !v.badge && !v.shop_month) return;
     const need = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
     if (!v.holder) need("holder", "Indiquez le nom du titulaire.");
     if (!v.orange && !v.moov && !v.wave) need("orange", "Indiquez au moins un numéro.");

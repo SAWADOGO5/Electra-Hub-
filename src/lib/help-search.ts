@@ -22,7 +22,7 @@ const FAMILIES = [
   "vocal audio micro voix",
   "groupe",
   "numero telephone tel contact",
-  "vendre vente vendeur annonce article marche boutique marketplace",
+  "vendre vente vendeur annonce article marche marketplace",
   "acheter achat acheteur arnaque arnaquer arnaqueur escroc escroquerie voleur",
   "avis note etoile",
   "supprimer effacer enlever retirer",

@@ -1,7 +1,7 @@
 import type { Display } from "@/lib/display";
 import type { Gem } from "@/components/ui/gems";
 import type { LogAction, Reason, TargetKind } from "@/lib/moderation";
-import type { Condition, Currency, MarketCategory } from "@/lib/market";
+import type { Condition, Currency, MarketCategory, OrderStatus, Plan, Tier } from "@/lib/market";
 import type { PageCategory } from "@/lib/pages";
 import type { AdStatus, Category, Operator, PaymentStatus } from "@/lib/promotion";
 
@@ -76,6 +76,12 @@ export type MemberPage = PageRef & About & {
   /** Retirée par la modération : seul son propriétaire la voit encore. */
   removed_at: string | null;
   owner: Pick<Person, "id" | "username">;
+  /** Une boutique : la page vend au Marché. Ces lignes sont vides sinon. */
+  is_shop: boolean;
+  city: string;
+  address: string;
+  hours: string;
+  delivery: string;
 };
 
 export type Post = {
@@ -160,7 +166,16 @@ export type Notification = {
     | "admin_payment"
     | "referral"
     | "review"
-    | "review_reply";
+    | "review_reply"
+    | "admin_shop"
+    | "shop_active"
+    | "shop_payment_missing"
+    | "shop_ending"
+    | "shop_ended"
+    | "order_new"
+    | "order_update"
+    | "order_received"
+    | "order_cancelled";
   created_at: string;
   read_at: string | null;
   post_id: string | null;
@@ -246,13 +261,17 @@ export type PaymentSettings = PaymentDetails & {
   prices: Record<string, number>;
   /** FCFA pour un an ; vide = demandes de badge fermées. */
   badge_price: number | null;
-  payments: (Payer & { id: string; badge: boolean; amount: number; operator: Operator; reference: string; status: PaymentStatus; created_at: string; username: string | null })[];
+  /** FCFA ; vides = ouverture de boutiques fermée. */
+  shop_month: number | null;
+  shop_year: number | null;
+  payments: (Payer & { id: string; badge: boolean; shop: boolean; amount: number; operator: Operator; reference: string; status: PaymentStatus; created_at: string; username: string | null })[];
 };
 export type DeclaredPayment = Payer & { id: string; operator: Operator; reference: string; created_at: string };
 export type MyAd = Ad & { note: string; post: { body: string } | null; payments: { status: PaymentStatus; reference: string }[] };
 export type AdminRequests = {
   verifications: { id: string; category: Category; evidence: string; created_at: string; amount: number | null; renewal: boolean; payment: DeclaredPayment | null; member_since: string; person: Person }[];
   verified: Person[];
+  shops: { id: string; plan: Plan; amount: number; person: Person; page: { id: string; name: string } | null; payment: DeclaredPayment }[];
   ads: (Ad & { person: Person; body: string; allowed: boolean; payment: DeclaredPayment | null; media: Pick<Media, "path" | "width" | "height" | "alt">[] })[];
 };
 
@@ -332,6 +351,48 @@ export type Listing = {
   created_at: string;
   seller: Person;
   media: Pick<Media, "path" | "width" | "height" | "position">[];
+  /** Vide pour une petite annonce : le reste ne concerne que les boutiques. */
+  page: PageRef | null;
+  /** Vide = non suivi. */
+  stock: number | null;
+  min_quantity: number;
+  tiers: Tier[];
+  /** D'autres boutiques peuvent le reprendre ; ce vendeur expédie à leurs clients. */
+  resale: boolean;
+  /** Produit repris chez un fournisseur. */
+  source_id: string | null;
+};
+export type CartLine = { listing_id: string; quantity: number; /** Vide : plus en vente. */ listing: Listing | null };
+export type ShopSubscription = {
+  id: string;
+  plan: Plan | "trial";
+  amount: number | null;
+  status: "awaiting_payment" | "active";
+  note: string;
+  ends_at: string | null;
+  payments: { status: PaymentStatus }[];
+};
+export type Order = {
+  id: string;
+  number: number;
+  status: OrderStatus;
+  created_at: string;
+  updated_at: string;
+  page_id: string | null;
+  shop_name: string;
+  currency: Currency;
+  total: number;
+  /** Vides 90 jours après la fin de la commande. */
+  recipient: string;
+  phone: string;
+  address: string;
+  note: string;
+  answer: string;
+  /** L'autre personne : l'acheteur si je vends, sinon le vendeur. */
+  person: Person;
+  /** Déjà transmise au fournisseur. */
+  forwarded: boolean;
+  items: { listing_id: string | null; title: string; quantity: number; unit_price: number; photo: string | null; supplier_price: number | null }[];
 };
 export type SellerSummary = { since: string; listings: number; reviews: number; average: number | null; not_received: number };
 export type Review = {

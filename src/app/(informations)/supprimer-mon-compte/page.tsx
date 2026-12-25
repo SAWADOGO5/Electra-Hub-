@@ -36,7 +36,7 @@ export default function DeleteAccountPage() {
           <li>votre adresse e-mail, votre mot de passe, votre date de naissance et votre numéro ;</li>
           <li>votre profil, vos photos, vos publications, vos commentaires et vos réactions ;</li>
           <li>vos conversations, pour les deux personnes, et vos messages dans les groupes ;</li>
-          <li>vos annonces du Marché, les avis écrits et reçus ;</li>
+          <li>vos annonces du Marché, votre boutique, vos commandes, les avis écrits et reçus ;</li>
           <li>les décisions de modération vous concernant.</li>
         </ul>
       </LegalSection>

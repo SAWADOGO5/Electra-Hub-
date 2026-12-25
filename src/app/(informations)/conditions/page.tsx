@@ -9,7 +9,8 @@ export default function TermsPage() {
       <LegalSection title="Le service">
         <p>
           VELORA permet de publier des textes et des photos, de suivre d&apos;autres membres et d&apos;échanger avec eux. L&apos;inscription
-          et l&apos;utilisation sont gratuites. Deux options sont payantes : la publicité et le badge de vérification.
+          et l&apos;utilisation sont gratuites. Trois options sont payantes : la publicité, le badge de
+          vérification et l&apos;abonnement d&apos;une boutique.
         </p>
         <p>
           Pendant la phase d&apos;essai, il peut s&apos;interrompre ou changer, et des données peuvent être perdues. Gardez une copie de ce qui
@@ -44,6 +45,14 @@ export default function TermsPage() {
           ou usurpation d&apos;identité n&apos;est pas remboursé automatiquement : écrivez-nous en cas de désaccord.
         </p>
       </LegalSection>
+      <LegalSection title="Boutiques">
+        <ul>
+          <li>Une boutique est ouverte un mois gratuitement, une seule fois par membre. Ensuite, elle demande un abonnement d&apos;un mois ou d&apos;un an, au prix affiché au moment du choix.</li>
+          <li>Vous payez par Mobile Money, directement auprès de votre opérateur. La durée achetée commence quand nous avons vérifié l&apos;arrivée de l&apos;argent, et s&apos;ajoute au temps restant. Rien n&apos;est prélevé automatiquement.</li>
+          <li>Sans abonnement en cours, la boutique et ses produits sont cachés, mais gardés.</li>
+          <li>Une période payée n&apos;est pas remboursée automatiquement si vous fermez la boutique ou si elle est retirée pour une infraction aux règles : écrivez-nous en cas de désaccord.</li>
+        </ul>
+      </LegalSection>
       <LegalSection title="Votre compte">
         <ul>
           <li>Vous devez avoir au moins 18 ans, ou l&apos;âge exigé par la loi de votre pays s&apos;il est plus élevé.</li>
@@ -69,6 +78,8 @@ export default function TermsPage() {
           <li>La vente se fait directement entre l&apos;acheteur et le vendeur. VELORA n&apos;est ni vendeur ni intermédiaire de paiement, et ne reçoit pas l&apos;argent.</li>
           <li>VELORA ne contrôle pas les articles avant leur mise en ligne, ne garantit pas la vente et ne peut pas rembourser un achat.</li>
           <li>Le vendeur respecte la loi de son pays, y compris pour les impôts et les autorisations de vendre.</li>
+          <li>Une commande passée dans une boutique est un accord entre l&apos;acheteur et le vendeur. Ils conviennent ensemble du paiement, de la livraison et du retour.</li>
+          <li>Un vendeur qui revend le produit d&apos;un fournisseur reste responsable de la commande envers son client.</li>
           <li>Les avis expriment l&apos;opinion de leurs auteurs. VELORA ne vérifie pas l&apos;achat, mais peut retirer un avis contraire aux règles.</li>
         </ul>
       </LegalSection>

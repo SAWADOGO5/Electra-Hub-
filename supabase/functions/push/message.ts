@@ -17,6 +17,15 @@ export const NOTIFICATION_TEXT = {
   admin_ad: "demande une publicité. À valider.",
   admin_payment: "dit avoir payé sa publicité. À vérifier.",
   admin_badge: "demande le badge vert. À examiner.",
+  admin_shop: "dit avoir payé l'abonnement de sa boutique. À vérifier.",
+  shop_active: "Votre abonnement est payé : votre boutique est ouverte.",
+  shop_payment_missing: "Le paiement de votre boutique n'a pas été retrouvé. Vérifiez le numéro de transaction.",
+  shop_ending: "Votre boutique ferme bientôt. Renouvelez l'abonnement pour la garder ouverte.",
+  shop_ended: "Votre boutique est fermée : l'abonnement est fini. Vos produits sont gardés.",
+  order_new: "a passé une commande dans votre boutique.",
+  order_update: "a répondu à votre commande.",
+  order_received: "a bien reçu sa commande.",
+  order_cancelled: "a annulé sa commande.",
   verified: "Votre compte est vérifié. Le badge apparaît à côté de votre nom.",
   verification_refused: "Votre demande de badge a été refusée.",
   unverified: "Votre badge de vérification a été retiré.",
@@ -36,6 +45,10 @@ export function notificationUrl(type: NotificationType, username: string | null 
   if (type === "admin_badge") return "/moderation?vue=badges";
   // Sans publication, le paiement concerne le badge.
   if (type === "payment_missing" && !postId) return "/verification";
+  if (type === "admin_shop") return "/moderation?vue=boutiques";
+  if (type.startsWith("shop_")) return "/marche/boutique";
+  if (type === "order_update") return "/marche/commandes";
+  if (type.startsWith("order_")) return "/marche/commandes?vue=ventes";
   if (type.startsWith("admin_")) return "/moderation?vue=publicites";
   if (type.startsWith("group_")) return "/messages";
   if (!username) return isAdNotification(type) ? "/promouvoir" : "/verification";

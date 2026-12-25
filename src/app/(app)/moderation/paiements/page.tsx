@@ -23,13 +23,14 @@ export default async function PaymentSettingsPage() {
         <h1 className="font-display text-2xl font-light">Paiements</h1>
         <p className="text-muted">
           {settings.enabled ? "Les publicités sont payantes." : "Les publicités sont gratuites tant que vous n'activez pas le paiement."}{" "}
-          {settings.badge_price ? `Le badge coûte ${priceLabel(settings.badge_price)} pour un an.` : "Les demandes de badge sont fermées : indiquez un prix pour les ouvrir."}
+          {settings.badge_price ? `Le badge coûte ${priceLabel(settings.badge_price)} pour un an.` : "Les demandes de badge sont fermées : indiquez un prix pour les ouvrir."}{" "}
+          {settings.shop_month && settings.shop_year ? `Une boutique coûte ${priceLabel(settings.shop_month)} par mois ou ${priceLabel(settings.shop_year)} par an, après un mois gratuit.` : "L'ouverture de boutiques est fermée : indiquez les prix pour l'ouvrir."}
         </p>
       </div>
       <section className="sheet space-y-5 p-4 sm:p-6">
         <div className="space-y-2 text-sm text-muted">
           <p>
-            Vos numéros sont montrés seulement au membre qui a une publicité ou un badge à payer. N&apos;écrivez jamais de code secret ici.
+            Vos numéros sont montrés seulement au membre qui a une publicité, un badge ou une boutique à payer. N&apos;écrivez jamais de code secret ici.
           </p>
           <p>
             Avant d&apos;activer : confirmez auprès de l&apos;opérateur que votre compte peut recevoir des paiements de clients, et passez
@@ -45,7 +46,7 @@ export default async function PaymentSettingsPage() {
             {settings.payments.map((p) => (
               <li key={p.id} className="space-y-0.5 py-3">
                 <p className="font-semibold">
-                  {priceLabel(p.amount)} · {PAYMENT_STATUS[p.status]}{p.badge && " · Badge"}
+                  {priceLabel(p.amount)} · {PAYMENT_STATUS[p.status]}{p.badge && " · Badge"}{p.shop && " · Boutique"}
                 </p>
                 <p className="break-all text-sm text-muted">
                   {OPERATORS[p.operator]} · {p.reference}

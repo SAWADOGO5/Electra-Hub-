@@ -9,7 +9,7 @@ export const MARKET_CATEGORIES = {
   food: "Alimentation",
   farming: "Agriculture et élevage",
   housing: "Logement et terrain",
-  services: "Services",
+  services: "Services et compétences",
   other: "Autre",
 } as const;
 export type MarketCategory = keyof typeof MARKET_CATEGORIES;
@@ -29,6 +29,25 @@ export const CURRENCIES = {
   CAD: "Dollar canadien",
 } as const;
 export type Currency = keyof typeof CURRENCIES;
+
+/** Prix baissé à partir d'une quantité ; du plus petit lot au plus grand. */
+export type Tier = { quantity: number; price: number };
+/** Même calcul que « private.unit_price » dans la base, qui décide. */
+export const unitPrice = (l: { price: number; tiers: Tier[] }, quantity: number) =>
+  l.tiers.reduce((price, t) => (quantity >= t.quantity ? Math.min(price, t.price) : price), l.price);
+
+export const PLANS = { month: "1 mois", year: "1 an" } as const;
+export type Plan = keyof typeof PLANS;
+
+export type OrderStatus = "pending" | "accepted" | "shipped" | "delivered" | "refused" | "cancelled";
+export const ORDER_STATUS: Record<OrderStatus, string> = {
+  pending: "En attente du vendeur",
+  accepted: "Acceptée",
+  shipped: "Expédiée",
+  delivered: "Reçue",
+  refused: "Refusée",
+  cancelled: "Annulée",
+};
 
 export const toOptions = (labels: Record<string, string>) => Object.entries(labels).map(([code, label]) => ({ code, label }));
 

@@ -14,7 +14,7 @@ test("Marché : vendre, contacter, donner un avis, répondre, vendu", async ({ p
   const [awa, issa] = await Promise.all([createMember("awa"), createMember("issa")]);
   const title = `Panier tressé ${awa.username.slice(-8)}`;
   await signIn(page, awa, "/marche");
-  await page.getByRole("link", { name: "Vendre" }).click();
+  await page.getByRole("link", { name: "Vendre", exact: true }).click();
   await page.getByLabel("Titre").fill(title);
   await page.getByLabel("Prix").fill("12 500");
   await page.getByLabel("Catégorie").selectOption("home");

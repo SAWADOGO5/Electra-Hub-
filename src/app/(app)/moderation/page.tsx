@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Decision, UndoButton } from "@/components/moderation/decision";
-import { Ads, Verifications } from "@/components/moderation/requests";
+import { Ads, Shops, Verifications } from "@/components/moderation/requests";
 import { PersonRow } from "@/components/profile/person-row";
 import { EmptyState } from "@/components/ui/states";
 import { timeAgo } from "@/lib/locale";
@@ -23,14 +23,15 @@ function tally(reasons: Reason[]): [Reason, number][] {
   return [...counts].sort((a, b) => b[1] - a[1]);
 }
 
-function Tabs({ active, counts }: { active: "" | "badges" | "publicites"; counts: [number, number, number] }) {
+function Tabs({ active, counts }: { active: "" | "badges" | "publicites" | "boutiques"; counts: [number, number, number, number] }) {
   const tabs = [
     ["", "Signalements", counts[0]],
     ["badges", "Badges", counts[1]],
     ["publicites", "Publicités", counts[2]],
+    ["boutiques", "Boutiques", counts[3]],
   ] as const;
   return (
-    <nav aria-label="Sections de la modération" className="flex gap-5 px-1">
+    <nav aria-label="Sections de la modération" className="flex gap-5 overflow-x-auto px-1 [&>a]:shrink-0">
       {tabs.map(([key, label, count]) => (
         <Link
           key={key}
@@ -52,11 +53,11 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
   const isAdmin = me.role === "admin";
   const { vue } = await searchParams;
   const [{ queue, suspended, history }, requests] = await Promise.all([getModeration(), isAdmin ? getAdminRequests() : null]);
-  const active = vue === "badges" || vue === "publicites" ? vue : "";
+  const active = vue === "badges" || vue === "publicites" || vue === "boutiques" ? vue : "";
   const tabs = requests && (
     <Tabs
       active={active}
-      counts={[queue.length, requests.verifications.length, requests.ads.filter((ad) => ad.status === "pending" || ad.payment).length]}
+      counts={[queue.length, requests.verifications.length, requests.ads.filter((ad) => ad.status === "pending" || ad.payment).length, requests.shops.length]}
     />
   );
   if (requests && active) {
@@ -64,7 +65,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
       <div className="space-y-4">
         <h1 className="px-1 font-display text-2xl font-light">Modération</h1>
         {tabs}
-        {active === "badges" ? <Verifications {...requests} /> : <Ads {...requests} />}
+        {active === "badges" ? <Verifications {...requests} /> : active === "boutiques" ? <Shops {...requests} /> : <Ads {...requests} />}
       </div>
     );
   }

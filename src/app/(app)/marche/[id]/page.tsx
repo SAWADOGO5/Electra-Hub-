@@ -1,7 +1,8 @@
-import { MapPin } from "lucide-react";
+import { MapPin, Store } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactForm, OwnerButtons } from "@/components/market/actions";
+import { AddToCart, ResellForm } from "@/components/market/shop-actions";
 import { Safety } from "@/components/market/safety";
 import { SellerScore } from "@/components/market/score";
 import { ItemMenu } from "@/components/posts/post-menu";
@@ -10,7 +11,7 @@ import { buttonClass } from "@/components/ui/button-class";
 import { countryName, timeAgo } from "@/lib/locale";
 import { CONDITIONS, MARKET_CATEGORIES, moneyLabel } from "@/lib/market";
 import { postImageUrl } from "@/lib/media";
-import { getListing, getSellerSummary } from "@/lib/queries";
+import { countCart, getListing, getMyShop, getSellerSummary, isShopOpen } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 export const metadata = { title: "Annonce" };
@@ -20,7 +21,13 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   if (!listing) notFound();
   const { seller } = listing;
   const isMine = seller.id === me.id;
-  const summary = await getSellerSummary(seller.id);
+  const canResell = listing.resale && !isMine && !listing.sold_at;
+  const [summary, inCart, myShop] = await Promise.all([
+    getSellerSummary(seller.id),
+    listing.page && !isMine ? countCart() : 0,
+    canResell ? getMyShop(me.id).then(async (shop) => (shop && !shop.removed_at && (await isShopOpen(me.id)) ? shop : null)) : null,
+  ]);
+  const closed = isMine && listing.page ? !(await isShopOpen(me.id)) : false;
   return (
     <div className="space-y-4">
       <Link href="/marche" className="inline-flex min-h-11 items-center px-1 text-gold">
@@ -44,7 +51,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           )}
           {listing.removed_at && !listing.pending && <p className="text-danger">Annonce retirée par la modération. Vous seul la voyez.</p>}
           <div className="space-y-1">
-            <p className="font-display text-2xl text-accent">{listing.sold_at ? "Vendu" : moneyLabel(listing.price, listing.currency)}</p>
+            <p className="font-display text-2xl text-accent">{listing.sold_at ? (listing.page ? "En pause" : "Vendu") : moneyLabel(listing.price, listing.currency)}</p>
             <h1 dir="auto" className="break-words text-xl font-semibold">
               {listing.title}
             </h1>
@@ -56,6 +63,34 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               {[MARKET_CATEGORIES[listing.category], listing.condition && CONDITIONS[listing.condition], timeAgo(listing.created_at)].filter(Boolean).join(" · ")}
             </p>
           </div>
+          {closed && <p className="text-danger">Votre boutique est fermée : vous seul voyez ce produit.</p>}
+          {listing.page && (
+            <div className="space-y-3">
+              {listing.tiers.length > 0 && (
+                <table className="w-full text-left">
+                  <caption className="pb-1 text-left font-semibold">Prix par quantité</caption>
+                  <tbody className="divide-y divide-line">
+                    {[{ quantity: listing.min_quantity, price: listing.price }, ...listing.tiers].map((t) => (
+                      <tr key={t.quantity}>
+                        <th scope="row" className="py-2 font-normal">
+                          À partir de {t.quantity}
+                        </th>
+                        <td className="py-2 text-right font-semibold">{moneyLabel(t.price, listing.currency)} la pièce</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              <p className="text-sm text-muted">
+                {[listing.min_quantity > 1 && `Minimum : ${listing.min_quantity}`, listing.stock !== null && (listing.stock > 0 ? `En stock : ${listing.stock}` : "Stock épuisé")].filter(Boolean).join(" · ")}
+              </p>
+              {listing.source_id && <p className="text-sm text-muted">{isMine ? "Produit repris chez un fournisseur, qui l'expédie à votre client." : "Produit expédié par un fournisseur de cette boutique."}</p>}
+              <Link href={`/pages/${listing.page.id}?vue=boutique`} className={buttonClass("line", "w-full")}>
+                <Store className="size-5" aria-hidden />
+                <span className="truncate">Boutique {listing.page.name}</span>
+              </Link>
+            </div>
+          )}
           {listing.description && (
             <p dir="auto" className="whitespace-pre-wrap break-words leading-relaxed">
               {listing.description}
@@ -78,14 +113,17 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               <Link href={`/marche/${listing.id}/modifier`} className={buttonClass("line")}>
                 Modifier
               </Link>
-              <OwnerButtons id={listing.id} sold={Boolean(listing.sold_at)} />
+              <OwnerButtons id={listing.id} sold={Boolean(listing.sold_at)} product={Boolean(listing.page)} />
             </div>
           ) : (
             <>
               {!listing.sold_at && (
                 <>
+                  {listing.page && listing.stock !== 0 && <AddToCart listing={listing} inCart={inCart} />}
                   <Safety />
-                  <ContactForm listing={listing.id} />
+                  <ContactForm listing={listing.id} quiet={Boolean(listing.page)} />
+                  {myShop && <ResellForm listing={listing.id} price={listing.price} currency={listing.currency} />}
+                  {canResell && !myShop && <p className="text-sm text-muted">Ce vendeur accepte la revente : les membres qui ont une boutique ouverte peuvent reprendre ce produit.</p>}
                 </>
               )}
               <div className="flex flex-wrap items-center justify-between border-t border-line pt-2 text-sm text-muted">

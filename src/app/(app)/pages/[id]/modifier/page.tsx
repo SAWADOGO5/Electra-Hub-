@@ -32,7 +32,7 @@ export default async function EditPagePage({ params }: { params: Promise<{ id: s
         </SettingsSection>
       )}
       <SettingsSection title="Supprimer la page">
-        <p className="text-sm text-muted">La page, ses publications et ses abonnements sont effacés. Votre profil ne change pas.</p>
+        <p className="text-sm text-muted">La page, ses publications, ses abonnements{page.is_shop && " et les produits de la boutique"} sont effacés. Votre profil ne change pas.</p>
         <DeletePageButton id={page.id} name={page.name} />
       </SettingsSection>
     </div>

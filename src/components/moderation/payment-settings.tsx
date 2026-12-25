@@ -18,6 +18,8 @@ export function PaymentSettingsForm({ settings }: { settings: PaymentSettings })
     orange_code: settings.orange_code,
     moov_code: settings.moov_code,
     badge: String(settings.badge_price ?? ""),
+    shop_month: String(settings.shop_month ?? ""),
+    shop_year: String(settings.shop_year ?? ""),
     ...Object.fromEntries(DAYS.map((n) => [`price_${n}`, String(settings.prices[n] ?? "")])),
   });
   const bind = (name: string) => ({
@@ -64,6 +66,14 @@ export function PaymentSettingsForm({ settings }: { settings: PaymentSettings })
         inputMode="numeric"
         {...bind("badge")}
       />
+      <fieldset>
+        <legend className="mb-2 text-lg font-semibold">Abonnement des boutiques, en FCFA</legend>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="1 mois" inputMode="numeric" {...bind("shop_month")} />
+          <Field label="1 an" inputMode="numeric" {...bind("shop_year")} />
+        </div>
+        <p className="mt-1.5 text-sm text-muted">Laissez les deux vides pour fermer l&apos;ouverture de boutiques.</p>
+      </fieldset>
       {state.message && <Notice tone={state.ok ? "success" : "error"}>{state.message}</Notice>}
       <SubmitButton>Enregistrer</SubmitButton>
     </form>

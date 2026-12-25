@@ -83,11 +83,12 @@ const VIEWS = [
 ] as const;
 export type MediaView = "photos" | "reels";
 export const mediaView = (value: unknown): MediaView | null => (value === "photos" || value === "reels" ? value : null);
+const SHOP_VIEW = ["boutique", "Boutique"] as const;
 
-export function ProfileTabs({ base, active }: { base: string; active: MediaView | null }) {
+export function ProfileTabs({ base, active, shop = false }: { base: string; active: MediaView | "boutique" | null; shop?: boolean }) {
   return (
     <nav aria-label="Publications" className="-mx-1 mt-4 flex gap-1 overflow-x-auto">
-      {VIEWS.map(([view, label]) => {
+      {(shop ? [SHOP_VIEW, ...VIEWS] : VIEWS).map(([view, label]) => {
         const on = (active ?? "") === view;
         return (
           <Link

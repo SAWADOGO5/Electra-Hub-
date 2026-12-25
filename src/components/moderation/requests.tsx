@@ -6,6 +6,7 @@ import { WithLinks } from "@/components/ui/with-links";
 import { countryName, formatCount, timeAgo } from "@/lib/locale";
 import { paymentProofUrl, postImageUrl } from "@/lib/media";
 import { buttonClass } from "@/components/ui/button-class";
+import { PLANS } from "@/lib/market";
 import { adStatusLabel, CATEGORIES, daysLabel, OPERATORS, phoneLabel, priceLabel } from "@/lib/promotion";
 import type { AdminRequests, DeclaredPayment } from "@/lib/types";
 import { RequestDecision, StopButton } from "./request-decision";
@@ -93,6 +94,42 @@ export function Verifications({ verifications, verified }: Pick<AdminRequests, "
           </ul>
         </section>
       )}
+    </div>
+  );
+}
+
+export function Shops({ shops }: Pick<AdminRequests, "shops">) {
+  return (
+    <div className="space-y-4">
+      <Link href="/moderation/paiements" className={buttonClass("line", "w-full")}>
+        Prix de l&apos;abonnement et historique des paiements
+      </Link>
+      {shops.length === 0 && (
+        <div className="sheet">
+          <EmptyState title="Aucun paiement de boutique">Les abonnements payés par les vendeurs apparaîtront ici.</EmptyState>
+        </div>
+      )}
+      <ul className="space-y-4">
+        {shops.map((s) => (
+          <li key={s.id} className="sheet space-y-4 p-4 sm:p-5">
+            <p className="text-sm text-muted">
+              Abonnement boutique · {PLANS[s.plan]} · {priceLabel(s.amount)}
+            </p>
+            <ul className="-mx-4 -mt-3">
+              <PersonRow person={s.person} />
+            </ul>
+            {s.page && (
+              <Link href={`/pages/${s.page.id}?vue=boutique`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">
+                Voir la boutique « {s.page.name} »
+              </Link>
+            )}
+            <Declared payment={s.payment} amount={s.amount}>
+              « Paiement reçu » prolonge la boutique de {PLANS[s.plan]}.
+            </Declared>
+            <RequestDecision target="shop_payment" id={s.payment.id} name={`@${s.person.username}`} />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

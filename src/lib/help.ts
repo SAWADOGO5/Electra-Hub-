@@ -117,10 +117,39 @@ export const HELP: HelpEntry[] = [
   },
   {
     question: "Comment vendre un article ?",
-    words: "telephone voiture boutique",
+    words: "telephone voiture",
     link: { href: "/marche/vendre", label: "Vendre un article" },
     answer:
       "Touchez l'icône de magasin en bas de l'écran, ou Menu, puis « Marché ». Touchez « Vendre », ajoutez de une à quatre photos, écrivez le titre, le prix et la ville, puis touchez « Mettre en vente ». C'est gratuit, à partir de 18 ans. Pour changer le prix, marquer l'article comme vendu ou supprimer l'annonce, ouvrez « Mes annonces » et touchez l'article.",
+  },
+  {
+    question: "Comment ouvrir ma boutique ?",
+    words: "creer magasin entreprise service competence vendre produit abonnement",
+    web: true,
+    link: { href: "/marche/boutique", label: "Ouvrir Ma boutique" },
+    answer:
+      "Ouvrez « Marché », puis touchez « Ma boutique ». Écrivez le nom, la ville et la livraison, puis touchez « Ouvrir ma boutique ». Le premier mois est gratuit. Ensuite, la boutique demande un abonnement d'un mois ou d'un an : le prix s'affiche sur la page. Payez avec Orange Money, Moov Money ou Wave et envoyez la capture d'écran. Rien n'est prélevé automatiquement. Sans abonnement, vos produits sont gardés mais cachés. Les petites annonces restent gratuites.",
+  },
+  {
+    question: "Comment ajouter des produits ou des services à ma boutique ?",
+    words: "stock gros quantite lot prix produit boutique",
+    link: { href: "/marche/boutique", label: "Ouvrir Ma boutique" },
+    answer:
+      "Dans « Marché », touchez « Ma boutique », puis « Ajouter un produit ». Ajoutez les photos, le titre et le prix, puis touchez « Mettre en vente ». Pour un service, choisissez la catégorie « Services et compétences » et laissez le stock vide. Pour la vente en gros, écrivez une quantité minimale et un prix plus bas à partir d'une quantité. Vos produits apparaissent dans votre boutique et dans le Marché.",
+  },
+  {
+    question: "Comment commander dans une boutique ?",
+    words: "panier commande commander acheter livraison colis suivre",
+    link: { href: "/marche/commandes", label: "Ouvrir Commandes" },
+    answer:
+      "Sur le produit, choisissez la quantité et touchez « Ajouter au panier ». Ouvrez « Panier », touchez « Commander », écrivez l'adresse de livraison et envoyez. Le vendeur accepte ou refuse : vous recevez une notification. VELORA ne reçoit pas l'argent : convenez du paiement avec le vendeur, de préférence à la réception. Quand le colis arrive, ouvrez « Commandes » et touchez « J'ai reçu ma commande ».",
+  },
+  {
+    question: "Comment revendre le produit d'un fournisseur (dropshipping) ?",
+    words: "revente revendre revendeur fournisseur dropshipping dropship",
+    link: { href: "/marche?vue=revente", label: "Voir les produits à revendre" },
+    answer:
+      "Il faut une boutique ouverte. Dans « Marché », touchez « À revendre », ouvrez un produit, écrivez votre prix et touchez « Ajouter à ma boutique ». Quand un client commande, acceptez, puis touchez « Commander au fournisseur » : il reçoit l'adresse de votre client et expédie. Vous payez le fournisseur directement. Vérifiez d'abord ses avis et ses délais : votre client compte sur vous.",
   },
   {
     question: "Comment acheter sans me faire arnaquer ?",
@@ -234,7 +263,7 @@ export const HELP: HelpEntry[] = [
     words: "prix payer payant cout abonnement",
     web: true,
     answer:
-      "Oui. S'inscrire, publier, discuter, faire des stories et des réels, créer une page et vendre au Marché est gratuit. Deux options sont payantes : la publicité et le badge vert.",
+      "Oui. S'inscrire, publier, discuter, faire des stories et des réels, créer une page, acheter et publier une petite annonce au Marché est gratuit. Trois options sont payantes : la publicité, le badge vert et l'abonnement d'une boutique, dont le premier mois est gratuit.",
   },
   {
     question: "Comment obtenir le badge vert ?",

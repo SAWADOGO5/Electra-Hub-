@@ -15,7 +15,7 @@ const START: ActionState = { ok: false };
 const STEP = "text-lg font-semibold";
 
 /** Le membre s'identifie, paie depuis son téléphone, puis envoie la capture. L'administrateur vérifie ensuite. */
-export function PaymentForm({ userId, targetId, badge = false, amount, details }: { userId: string; /** Publicité ou demande de badge. */ targetId: string; badge?: boolean; amount: number; details: PaymentDetails }) {
+export function PaymentForm({ userId, targetId, kind = "ad", amount, details }: { userId: string; /** Publicité, demande de badge ou abonnement de boutique. */ targetId: string; kind?: "ad" | "badge" | "shop"; amount: number; details: PaymentDetails }) {
   const available = (Object.keys(OPERATORS) as Operator[]).filter((o) => details[o]);
   const [operator, setOperator] = useState<Operator>(available[0] ?? "orange");
   const [photoError, setPhotoError] = useState("");
@@ -143,7 +143,9 @@ export function PaymentForm({ userId, targetId, badge = false, amount, details }
 
       {state.message && <Notice>{state.message}</Notice>}
       <SubmitButton>Envoyer</SubmitButton>
-      <p className="text-sm text-muted">{badge
+      <p className="text-sm text-muted">{kind === "shop"
+          ? "Une personne vérifie le paiement, puis la durée achetée s'ajoute à votre abonnement. Rien n'est prélevé automatiquement."
+          : kind === "badge"
           ? "Une personne examine vos preuves et le paiement, puis donne le badge pour un an. Si la demande est refusée, l'argent reçu vous est renvoyé."
           : "Une personne vérifie la publicité et le paiement, puis la publicité commence. Si elle est refusée, l'argent reçu vous est renvoyé."}</p>
     </form>

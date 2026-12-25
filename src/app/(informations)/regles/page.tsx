@@ -48,6 +48,10 @@ export default function RulesPage() {
           <li>des placements d&apos;argent, des prêts ou des jeux d&apos;argent.</li>
         </ul>
         <p>
+          Dans une boutique, un service se montre avec une photo de votre propre travail. Un produit repris chez un fournisseur garde les photos du
+          fournisseur, avec son accord. N&apos;acceptez que les commandes que vous pouvez livrer, et ne prenez jamais l&apos;adresse d&apos;un client pour autre chose.
+        </p>
+        <p>
           Une annonce qui nomme clairement un produit interdit est refusée. Si un mot laisse un doute, l&apos;annonce reste cachée jusqu&apos;à ce
           qu&apos;une personne de l&apos;équipe la lise. Ce contrôle ne voit pas tout : signalez ce qui vous paraît illégal.
         </p>

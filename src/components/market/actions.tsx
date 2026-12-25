@@ -8,7 +8,7 @@ import type { ActionState, MarketContact } from "@/lib/types";
 import { LIMITS } from "@/lib/validation";
 
 /** Lance une action et garde son message d'erreur. Une redirection ne renvoie rien. */
-function useAction() {
+export function useAction() {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const run = (action: () => Promise<ActionState>, then?: () => void) =>
@@ -21,14 +21,14 @@ function useAction() {
   return { pending, error, run };
 }
 
-export function OwnerButtons({ id, sold }: { id: string; sold: boolean }) {
+export function OwnerButtons({ id, sold, product = false }: { id: string; sold: boolean; product?: boolean }) {
   const { pending, error, run } = useAction();
   return (
     <>
       <Button variant={sold ? "line" : "gold"} disabled={pending} onClick={() => run(() => setSold(id, !sold))}>
-        {sold ? "Remettre en vente" : "Marquer comme vendu"}
+        {sold ? "Remettre en vente" : product ? "Mettre en pause" : "Marquer comme vendu"}
       </Button>
-      <Button variant="danger" disabled={pending} onClick={() => window.confirm("Supprimer définitivement cette annonce ?") && run(() => deleteListing(id))}>
+      <Button variant="danger" disabled={pending} onClick={() => window.confirm(product ? "Supprimer définitivement ce produit ? Il disparaît aussi des boutiques qui le revendent." : "Supprimer définitivement cette annonce ?") && run(() => deleteListing(id))}>
         Supprimer
       </Button>
       {error && <Notice>{error}</Notice>}
@@ -36,7 +36,7 @@ export function OwnerButtons({ id, sold }: { id: string; sold: boolean }) {
   );
 }
 
-export function ContactForm({ listing }: { listing: string }) {
+export function ContactForm({ listing, quiet = false }: { listing: string; quiet?: boolean }) {
   const { pending, error, run } = useAction();
   const [body, setBody] = useState("Bonjour, est-ce toujours disponible ?");
   return (
@@ -49,7 +49,7 @@ export function ContactForm({ listing }: { listing: string }) {
     >
       <TextArea label="Votre message au vendeur" name="body" rows={2} dir="auto" required maxLength={LIMITS.contact} value={body} onChange={(e) => setBody(e.target.value)} />
       {error && <Notice>{error}</Notice>}
-      <Button type="submit" pending={pending}>
+      <Button type="submit" variant={quiet ? "line" : "gold"} pending={pending}>
         Contacter le vendeur
       </Button>
     </form>

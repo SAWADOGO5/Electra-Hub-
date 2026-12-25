@@ -3,11 +3,11 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { groupCodeSchema, MESSAGES_PAGE } from "@/lib/validation";
 import type { Category, PaymentStatus } from "@/lib/promotion";
-import type { AdminRequests, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, MemberPage, MyStats, Message, Moderation, MyAd, Notification, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary, Story, StoryAuthor } from "@/lib/types";
+import type { AdminRequests, CartLine, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, MemberPage, MyStats, Message, Moderation, MyAd, Notification, Order, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary, ShopSubscription, Story, StoryAuthor } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
-const MEMBER_PAGE = "id,name,category,bio,country,language,skills,services,links,avatar_path,cover_path,followers_count,posts_count,created_at,removed_at,owner:profiles!pages_owner_id_fkey(id,username)";
+const MEMBER_PAGE = "id,name,category,bio,country,language,skills,services,links,avatar_path,cover_path,followers_count,posts_count,created_at,removed_at,is_shop,city,address,hours,delivery,owner:profiles!pages_owner_id_fkey(id,username)";
 const SHARED = `id,body,created_at,link_url,link_title,link_source,author:profiles!posts_author_id_fkey(${PERSON}),page:pages(id,name,avatar_path),media:post_media(path,width,height,alt,position,video_path,video_seconds)`;
 const POST = `${SHARED},visibility,reactions_count,comments_count,shares_count,removed_at,edited_at,pinned_at,trashed_at,comments_from,can_comment,is_share,original(${SHARED}),my_reaction,reaction_counts,is_saved`;
 
@@ -498,14 +498,14 @@ export async function getDevices(): Promise<Device[]> {
   return data as Device[];
 }
 
-const LISTING = `id,title,description,price,currency,category,condition,country,city,sold_at,removed_at,pending,created_at,seller:profiles!listings_seller_id_fkey(${PERSON}),media:listing_media(path,width,height,position)`;
+const LISTING = `id,title,description,price,currency,category,condition,country,city,sold_at,removed_at,pending,created_at,stock,min_quantity,tiers,resale,source_id,page:pages(id,name,avatar_path),seller:profiles!listings_seller_id_fkey(${PERSON}),media:listing_media(path,width,height,position)`;
 const toListings = (rows: unknown) =>
   (rows as Listing[]).filter((l) => l.seller).map((l) => ({ ...l, media: [...l.media].sort((a, b) => a.position - b.position) }));
 
 const MARKET_PAGE = 20;
-export type MarketFilter = { query?: string; category?: string | null; country?: string | null; seller?: string };
+export type MarketFilter = { query?: string; category?: string | null; country?: string | null; seller?: string; page?: string; kind?: "gros" | "revente" | null };
 /** Les plus récentes d'abord. Sans « seller », les articles vendus sont exclus. */
-export async function getListings({ query = "", category, country, seller }: MarketFilter, before: Cursor | null = null): Promise<Page<Listing>> {
+export async function getListings({ query = "", category, country, seller, page, kind }: MarketFilter, before: Cursor | null = null): Promise<Page<Listing>> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .rpc("market_listings", {
@@ -515,6 +515,8 @@ export async function getListings({ query = "", category, country, seller }: Mar
       p_seller: seller ?? null,
       p_before: before?.at ?? null,
       p_before_id: before?.id ?? null,
+      p_page: page ?? null,
+      p_kind: kind ?? null,
     })
     .select(LISTING);
   if (error) throw new Error("Marché indisponible");
@@ -529,6 +531,78 @@ export async function getListing(id: string): Promise<Listing | null> {
   const { data, error } = await supabase.from("listings").select(LISTING).eq("id", id).maybeSingle();
   if (error) throw new Error("Annonce indisponible");
   return data ? (toListings([data])[0] ?? null) : null;
+}
+
+/** Boutiques ouvertes, les plus suivies d'abord. */
+export async function getShops(query: string, country: string | null): Promise<MemberPage[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("market_shops", { p_query: query, p_country: country }).select(MEMBER_PAGE);
+  if (error) throw new Error("Boutiques indisponibles");
+  return data as unknown as MemberPage[];
+}
+
+export async function getMyShop(me: string): Promise<MemberPage | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("pages").select(MEMBER_PAGE).eq("owner_id", me).eq("is_shop", true).maybeSingle();
+  if (error) throw new Error("Boutique indisponible");
+  return data as unknown as MemberPage | null;
+}
+
+export async function isShopOpen(owner: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("is_shop_open", { p_owner: owner });
+  if (error) throw new Error("Boutique indisponible");
+  return data as boolean;
+}
+
+/** FCFA, ou null quand l'ouverture de boutiques est fermée. */
+export async function getShopPrices(): Promise<{ month: number; year: number } | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_prices");
+  if (error) throw new Error("Prix indisponible");
+  return data as { month: number; year: number } | null;
+}
+
+/** Mon abonnement à payer, s'il y en a un, et la dernière période ouverte. */
+export async function getMySubscription(me: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("shop_subscriptions")
+    .select("id,plan,amount,status,note,ends_at,payments:ad_payments(status)")
+    .eq("user_id", me)
+    .order("ends_at", { ascending: false, nullsFirst: true })
+    .limit(2);
+  if (error) throw new Error("Abonnement indisponible");
+  const rows = data as unknown as ShopSubscription[];
+  return { due: rows.find((s) => s.status === "awaiting_payment") ?? null, current: rows.find((s) => s.status === "active") ?? null };
+}
+
+export async function getCart(): Promise<CartLine[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("cart_items").select(`listing_id,quantity,listing:listings(${LISTING})`).order("created_at");
+  if (error) throw new Error("Panier indisponible");
+  return (data as unknown as CartLine[]).map((line) => ({ ...line, listing: line.listing ? (toListings([line.listing])[0] ?? null) : null }));
+}
+
+export async function countCart(): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase.from("cart_items").select("listing_id", { count: "exact", head: true });
+  return count ?? 0;
+}
+
+/** Commandes reçues qui attendent ma réponse. */
+export async function countNewOrders(me: string): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("seller_id", me).eq("status", "pending");
+  return count ?? 0;
+}
+
+/** Vingt commandes, la plus récente d'abord ; « before » est le numéro de la dernière affichée. */
+export async function getOrders(selling: boolean, before: number | null): Promise<Order[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_orders", { p_selling: selling, p_before: before });
+  if (error) throw new Error("Commandes indisponibles");
+  return data as Order[];
 }
 
 /** Vide si le vendeur est bloqué ou suspendu. */
