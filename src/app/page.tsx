@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { JsonLd } from "@/components/market/json-ld";
 import { LegalLinks } from "@/components/legal/legal";
 import { Wordmark } from "@/components/ui/brand";
 import { buttonClass } from "@/components/ui/button-class";
+import { PUBLIC_URL } from "@/lib/env";
 import { FEATURES } from "@/lib/features";
 
 const NEXT = ["Moments", "Shorts", "Appels", "Studio", "Espace pro"];
@@ -32,6 +34,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const { compte } = await searchParams;
   return (
     <main className="overflow-hidden">
+      <JsonLd data={{ "@type": "WebSite", name: "VELORA", url: `${PUBLIC_URL}/`, inLanguage: "fr" }} />
+      <JsonLd data={{ "@type": "Organization", name: "VELORA", url: `${PUBLIC_URL}/`, logo: `${PUBLIC_URL}/icons/velora-512.png` }} />
       {compte === "supprime" && (
         <p role="status" className="bg-gold px-4 py-3 text-center text-night">
           Votre compte et vos données ont été supprimés.
@@ -71,6 +75,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               </div>
             ))}
           </dl>
+          <Link href="/boutiques" className={buttonClass("line", "mt-10")}>
+            Voir les boutiques
+          </Link>
         </div>
       </section>
 

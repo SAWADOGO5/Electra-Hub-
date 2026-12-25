@@ -7,7 +7,7 @@ import { buttonClass } from "@/components/ui/button-class";
 
 const TEXT = "Rejoins-moi sur VELORA, le réseau social né en Afrique et ouvert au monde :";
 
-export function ShareInvite({ url, label = "Votre lien d'invitation", text = TEXT }: { url: string; label?: string; text?: string }) {
+export function ShareInvite({ url, label = "Votre lien d'invitation", text = TEXT, send = "Inviter par WhatsApp" }: { url: string; label?: string; text?: string; send?: string }) {
   const [copied, setCopied] = useState(false);
   const canShare = useSyncExternalStore(
     () => () => {},
@@ -23,7 +23,7 @@ export function ShareInvite({ url, label = "Votre lien d'invitation", text = TEX
       <div className="flex flex-wrap gap-2">
         <a href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noopener noreferrer" className={buttonClass()}>
           <MessageCircle className="size-5" aria-hidden />
-          Inviter par WhatsApp
+          {send}
         </a>
         <Button
           variant="line"

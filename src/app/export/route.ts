@@ -23,7 +23,7 @@ export async function GET() {
     }
   }
 
-  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, notifications, verifications, sponsorships, adPayments, devices, messages, invited, invitedBy, adDays, groups, listings, marketContacts, reviews, stories, storyViews, postViews, pages, followedPages, shopSubscriptions, cart, purchases, sales, quoteRequests, quotes] = await Promise.all([
+  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, listingSaves, notifications, verifications, sponsorships, adPayments, devices, messages, invited, invitedBy, adDays, groups, listings, marketContacts, reviews, stories, storyViews, postViews, pages, followedPages, shopSubscriptions, cart, purchases, sales, quoteRequests, quotes] = await Promise.all([
     supabase.auth.getUser(),
     all("profile_private", "birth_date,ads_by_country,message_requests,invite_code,phone,theme,text_size,high_contrast,reduce_motion,data_saver,sounds,post_visibility,post_comments,notify_reactions,notify_comments,notify_follows,notify_shares,notify_messages", "user_id", ["user_id"]),
     all("posts", "id,page_id,body,visibility,comments_from,created_at,edited_at,pinned_at,trashed_at,removed_at,is_share,shared_post_id,link_url,link_title,link_source,media:post_media(path,alt,video_path,video_seconds)", "author_id", ["created_at", "id"]),
@@ -34,6 +34,7 @@ export async function GET() {
     all("blocks", "blocked_id,created_at", "blocker_id", ["blocked_id"]),
     all("reports", "post_id,comment_id,profile_id,message_id,listing_id,review_id,story_id,page_id,request_id,reason,outcome,created_at", "reporter_id", ["created_at", "id"]),
     all("saves", "post_id,created_at", "user_id", ["post_id"]),
+    all("listing_saves", "listing_id,created_at", "user_id", ["listing_id"]),
     all("notifications", "type,actor_id,post_id,comment_id,created_at,read_at", "user_id", ["created_at", "id"]),
     all("verification_requests", "category,evidence,status,note,amount,ends_at,created_at,decided_at", "user_id", ["created_at", "id"]),
     all("sponsorships", "post_id,country,days,status,note,starts_at,ends_at,reach,amount,free_days,created_at", "user_id", ["created_at", "id"]),
@@ -50,7 +51,7 @@ export async function GET() {
     all("stories", "id,body,color,visibility,media_path,created_at,expires_at", "author_id", ["created_at", "id"]),
     all("story_views", "story_id,seen_at", "viewer_id", ["story_id"]),
     all("post_views", "post_id,seen_at", "viewer_id", ["post_id"]),
-    all("pages", "id,name,category,bio,country,language,skills,services,links,is_shop,city,address,hours,delivery,avatar_path,cover_path,followers_count,removed_at,created_at", "owner_id", ["created_at", "id"]),
+    all("pages", "id,name,category,bio,country,language,skills,services,links,is_shop,city,address,hours,delivery,on_web,avatar_path,cover_path,followers_count,removed_at,created_at", "owner_id", ["created_at", "id"]),
     all("page_followers", "page_id,created_at", "user_id", ["page_id"]),
     all("shop_subscriptions", "plan,amount,status,note,starts_at,ends_at,created_at", "user_id", ["created_at", "id"]),
     all("cart_items", "listing_id,quantity,created_at", "user_id", ["listing_id"]),
@@ -73,6 +74,7 @@ export async function GET() {
     blocks,
     reports,
     saves,
+    saved_listings: listingSaves,
     notifications,
     verification_requests: verifications,
     sponsorships,

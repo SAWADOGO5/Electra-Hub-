@@ -9,10 +9,17 @@ import "./globals.css";
 const body = Hanken_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
 const title = Jost({ subsets: ["latin", "latin-ext"], variable: "--font-title", display: "swap" });
 
+const TITLE = "VELORA · Réseau social africain, Marché et boutiques en ligne";
+const DESCRIPTION =
+  "VELORA, le réseau social né d'une vision africaine et ouvert au monde : publications, messages, groupes, Marché et boutiques. Inscription gratuite, léger sur votre forfait.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "VELORA · Le réseau social né en Afrique", template: "%s · VELORA" },
-  description: "VELORA, le réseau social né d'une vision africaine et ouvert au monde : publications, messages, groupes et Marché. Gratuit, léger sur votre forfait.",
+  title: { default: TITLE, template: "%s · VELORA" },
+  description: DESCRIPTION,
+  openGraph: { siteName: "VELORA", locale: "fr_FR", type: "website", title: TITLE, description: DESCRIPTION, images: "/icons/velora-512.png" },
+  // Code public donné par Google Search Console, à coller dans les réglages de Vercel.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   applicationName: "VELORA",
   appleWebApp: { capable: true, title: "VELORA", statusBarStyle: "default" },
   icons: { icon: "/icons/velora-192.png", apple: "/icons/velora-apple-180.png" },

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { admin, createMember, type Member } from "../helpers";
+import { admin, createMember, visitor, type Member } from "../helpers";
 
 let chef: Member, awa: Member, issa: Member, fanta: Member;
 const PRICES = { 1: 500, 3: 1200, 7: 2500, 14: 4500, 30: 9000 };
@@ -212,5 +212,68 @@ describe("produits et commandes", () => {
     expect(await sees(issa, kept)).toBe(false);
     expect((await act("restore")).error).toBeNull();
     expect([await sees(issa, kept), await sees(issa, before)]).toEqual([true, false]);
+  });
+});
+
+describe("favoris et vitrine publique", () => {
+  it("garde les favoris privés et n'accepte que des articles visibles", async () => {
+    const { data: shop } = await openShop(awa);
+    const id = await product(awa, shop);
+    const save = (m: Member, listing_id = id) => m.db.from("listing_saves").insert({ user_id: m.id, listing_id });
+    expect((await save(issa)).error).toBeNull();
+    expect((await save(issa)).error?.code).toBe("23505");
+    expect((await issa.db.from("listing_saves").insert({ user_id: fanta.id, listing_id: id })).error).not.toBeNull();
+    for (const m of [awa, fanta]) expect((await m.db.from("listing_saves").select("listing_id")).data).toEqual([]);
+    expect((await visitor().from("listing_saves").select("listing_id")).error).not.toBeNull();
+    await setEnd(awa, -1);
+    // Boutique fermée : le favori reste, mais l'article n'est plus lisible ; personne d'autre ne peut l'ajouter.
+    expect((await issa.db.from("listing_saves").select("listing_id,listing:listings(id)")).data).toEqual([{ listing_id: id, listing: null }]);
+    expect((await save(fanta)).error).not.toBeNull();
+    expect((await issa.db.from("listing_saves").delete().eq("listing_id", id).select("listing_id")).data).toHaveLength(1);
+  });
+
+  it("ne montre à un visiteur que la boutique ouverte dont le vendeur l'a choisi", async () => {
+    const { data: shop } = await openShop(awa, "Vitrine");
+    const id = await product(awa, shop, { stock: 3 });
+    const small = await product(awa, null);
+    const path = (await admin.from("listing_media").select("path").eq("listing_id", id).single()).data!.path as string;
+    const smallPath = (await admin.from("listing_media").select("path").eq("listing_id", small).single()).data!.path as string;
+    const web = visitor();
+    const seen = async () => {
+      const index = (await web.rpc("web_index")).data as { shops: string[]; products: string[] };
+      const inList = ((await web.rpc("web_shops")).data as { id: string }[]).some((s) => s.id === shop);
+      const results = [index.shops.includes(shop), index.products.includes(id), inList, (await web.rpc("web_shop", { p_id: shop })).data !== null,
+        (await web.rpc("web_product", { p_id: id })).data !== null, (await web.storage.from("post-media").download(path)).error === null];
+      expect(new Set(results).size).toBe(1);
+      return results[0];
+    };
+    const setWeb = (m: Member, on_web: boolean) => m.db.from("pages").update({ on_web }).eq("id", shop).select("id");
+    expect(await seen()).toBe(false);
+    expect((await setWeb(issa, true)).data).toEqual([]);
+    expect((await setWeb(awa, true)).data).toHaveLength(1);
+    expect(await seen()).toBe(true);
+
+    // Ni le nom du membre, ni son compte ; la petite annonce et les tables restent fermées.
+    const all = JSON.stringify([(await web.rpc("web_shop", { p_id: shop })).data, (await web.rpc("web_product", { p_id: id })).data]);
+    expect(all).not.toContain(awa.username);
+    expect(all).not.toMatch(/owner|seller/);
+    expect((await web.rpc("web_product", { p_id: small })).data).toBeNull();
+    expect((await web.storage.from("post-media").download(smallPath)).error).not.toBeNull();
+    for (const table of ["pages", "listings", "listing_media", "profiles"]) expect((await web.from(table).select("*").limit(1)).error).not.toBeNull();
+
+    await admin.from("listings").update({ removed_at: new Date().toISOString() }).eq("id", id);
+    expect([(await web.rpc("web_product", { p_id: id })).data, (await web.storage.from("post-media").download(path)).data]).toEqual([null, null]);
+    await admin.from("listings").update({ removed_at: null }).eq("id", id);
+    await setEnd(awa, -1);
+    expect(await seen()).toBe(false);
+    await setEnd(awa, 5);
+    expect(await seen()).toBe(true);
+    await setWeb(awa, false);
+    expect(await seen()).toBe(false);
+  });
+
+  it("enregistre le choix dès l'ouverture", async () => {
+    const { data: shop } = await issa.db.rpc("open_shop", { p_page: null, p_shop: { name: "Ouverte", country: "BF", city: "Bobo", on_web: true } });
+    expect((await visitor().rpc("web_shop", { p_id: shop })).data).toMatchObject({ name: "Ouverte", products: [] });
   });
 });

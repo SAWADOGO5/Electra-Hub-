@@ -1,4 +1,4 @@
-import { Car, FileText, House, Laptop, MapPin, MessageSquareText, Package, Plus, Search, Shapes, Shirt, ShoppingCart, Sofa, Store, Tag, Utensils, Wheat, Wrench, type LucideIcon } from "lucide-react";
+import { Car, FileText, Heart, House, Laptop, MapPin, MessageSquareText, Package, Plus, Search, Shapes, Shirt, ShoppingCart, Sofa, Store, Tag, Utensils, Wheat, Wrench, type LucideIcon } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
 import { ListingGrid } from "@/components/market/listing-grid";
@@ -59,6 +59,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
     ["/marche/boutique", Store, "Ma boutique"],
     ["/marche/devis", FileText, "Demandes de devis"],
     ["/marche/panier", ShoppingCart, `Panier${cart ? ` (${cart})` : ""}`],
+    ["/marche/favoris", Heart, "Favoris"],
     [orders ? "/marche/commandes?vue=ventes" : "/marche/commandes", Package, `Commandes${orders ? ` (${orders})` : ""}`],
     ["/marche/mes-annonces", Tag, "Mes annonces"],
     ["/marche/avis", MessageSquareText, "Donner un avis"],

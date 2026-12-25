@@ -3,15 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactForm, OwnerButtons } from "@/components/market/actions";
 import { AddToCart, ResellForm } from "@/components/market/shop-actions";
+import { SaveListing } from "@/components/market/save-listing";
 import { Safety } from "@/components/market/safety";
 import { SellerScore } from "@/components/market/score";
 import { ItemMenu } from "@/components/posts/post-menu";
+import { ShareInvite } from "@/components/profile/share-invite";
 import { Avatar, PersonName } from "@/components/profile/avatar";
 import { buttonClass } from "@/components/ui/button-class";
+import { SITE_URL } from "@/lib/env";
 import { countryName, timeAgo } from "@/lib/locale";
 import { CONDITIONS, MARKET_CATEGORIES, moneyLabel } from "@/lib/market";
 import { postImageUrl } from "@/lib/media";
-import { countCart, getListing, getMyShop, getSellerSummary, isShopOpen } from "@/lib/queries";
+import { countCart, getListing, getMyShop, getSellerSummary, isListingSaved, isShopOpen } from "@/lib/queries";
 import { requireMember } from "@/lib/session";
 
 export const metadata = { title: "Annonce" };
@@ -22,12 +25,14 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const { seller } = listing;
   const isMine = seller.id === me.id;
   const canResell = listing.resale && !isMine && !listing.sold_at;
-  const [summary, inCart, myShop] = await Promise.all([
+  const [summary, inCart, myShop, saved, open] = await Promise.all([
     getSellerSummary(seller.id),
     listing.page && !isMine ? countCart() : 0,
     canResell ? getMyShop(me.id).then(async (shop) => (shop && !shop.removed_at && (await isShopOpen(me.id)) ? shop : null)) : null,
+    isMine ? false : isListingSaved(listing.id),
+    isMine && listing.page ? isShopOpen(me.id) : true,
   ]);
-  const closed = isMine && listing.page ? !(await isShopOpen(me.id)) : false;
+  const closed = !open;
   return (
     <div className="space-y-4">
       <Link href="/marche" className="inline-flex min-h-11 items-center px-1 text-gold">
@@ -108,6 +113,15 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               )}
             </span>
           </Link>
+          {!isMine && <SaveListing id={listing.id} saved={saved} />}
+          {listing.page?.on_web && open && !listing.sold_at && !listing.removed_at && (
+            <details className="rounded-xl border border-line p-3">
+              <summary className="min-h-8 cursor-pointer font-semibold">Partager ce produit</summary>
+              <div className="pt-3">
+                <ShareInvite url={`${SITE_URL}/produit/${listing.id}`} label="Lien public, lisible sans compte" text={`${listing.title}, sur VELORA :`} send="Envoyer par WhatsApp" />
+              </div>
+            </details>
+          )}
           {isMine ? (
             <div className="flex flex-wrap gap-2">
               <Link href={`/marche/${listing.id}/modifier`} className={buttonClass("line")}>

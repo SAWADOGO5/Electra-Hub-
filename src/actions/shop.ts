@@ -39,9 +39,9 @@ export async function saveShop(_: ActionState, form: FormData): Promise<ActionSt
   const me = await requireMember();
   const parsed = shopSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
-  const { city, address, hours, delivery } = parsed.data;
+  const { city, address, hours, delivery, on_web } = parsed.data;
   const supabase = await createClient();
-  const { data, error } = await supabase.from("pages").update({ city, address, hours, delivery }).eq("owner_id", me.id).eq("is_shop", true).select("id");
+  const { data, error } = await supabase.from("pages").update({ city, address, hours, delivery, on_web }).eq("owner_id", me.id).eq("is_shop", true).select("id");
   if (error) return { ok: false, message: friendlyError(error) };
   if (!data.length) return { ok: false, message: friendlyError({ message: "page_gone" }) };
   revalidatePath("/", "layout");
@@ -157,4 +157,16 @@ export async function acceptQuote(input: unknown): Promise<ActionState> {
   const result = await call("accept_quote", { p_quote: quote, p_total: total, p_recipient: recipient, p_phone: phone, p_address: address, p_note: note });
   if (!result.ok) return result;
   redirect("/marche/commandes");
+}
+
+export async function saveListing(id: string, saved: boolean): Promise<ActionState> {
+  const me = await requireMember();
+  if (!z.uuid().safeParse(id).success) return refused;
+  const supabase = await createClient();
+  const mine = { user_id: me.id, listing_id: id };
+  const { error } = saved ? await supabase.from("listing_saves").insert(mine) : await supabase.from("listing_saves").delete().match(mine);
+  // 23505 : déjà en favori (double appui), le résultat voulu est atteint.
+  if (error && error.code !== "23505") return { ok: false, message: friendlyError(error) };
+  revalidatePath("/marche", "layout");
+  return { ok: true };
 }

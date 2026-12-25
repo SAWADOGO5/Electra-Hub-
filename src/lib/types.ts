@@ -82,6 +82,8 @@ export type MemberPage = PageRef & About & {
   address: string;
   hours: string;
   delivery: string;
+  /** Visible sans compte et par Google, si le vendeur l'a choisi. */
+  on_web: boolean;
 };
 
 export type Post = {
@@ -354,7 +356,7 @@ export type Listing = {
   seller: Person;
   media: Pick<Media, "path" | "width" | "height" | "position">[];
   /** Vide pour une petite annonce : le reste ne concerne que les boutiques. */
-  page: PageRef | null;
+  page: (PageRef & { on_web: boolean }) | null;
   /** Vide = non suivi. */
   stock: number | null;
   min_quantity: number;
@@ -451,3 +453,9 @@ export type Cursor = { at: string; id: string };
 
 /** Réponse uniforme de toutes les actions serveur. */
 export type ActionState = { ok: boolean; message?: string; fields?: Record<string, string> };
+
+/** Ce qu'un visiteur sans compte peut voir (fonctions « web_… » de la base). */
+export type WebProduct = Pick<Listing, "id" | "title" | "price" | "currency" | "tiers" | "min_quantity" | "stock" | "city"> & { photos: Pick<Media, "path" | "width" | "height">[] };
+export type WebShopRef = Pick<MemberPage, "id" | "name" | "bio" | "avatar_path" | "city" | "country">;
+export type WebShop = WebShopRef & Pick<MemberPage, "address" | "hours" | "delivery"> & { products: WebProduct[] };
+export type WebProductDetails = WebProduct & Pick<Listing, "description" | "category" | "condition" | "country"> & { shop: Pick<MemberPage, "id" | "name" | "avatar_path" | "delivery"> };

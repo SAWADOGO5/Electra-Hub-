@@ -1,4 +1,4 @@
-# Google voit seulement les pages publiques, jamais les contenus des membres.
+# Google voit seulement les pages publiques et les boutiques qui l'ont choisi, jamais les contenus des membres.
 User-agent: *
 Allow: /$
 Allow: /installer$
@@ -9,6 +9,10 @@ Allow: /conditions$
 Allow: /confidentialite$
 Allow: /supprimer-mon-compte$
 Allow: /protection-des-enfants$
+Allow: /boutiques$
+Allow: /boutique/
+Allow: /produit/
+Allow: /media/
 Allow: /_next/
 Allow: /icons/
 Allow: /manifest.webmanifest$

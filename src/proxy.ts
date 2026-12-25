@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isConfigured, STORE_COOKIE, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
+import { isConfigured, PUBLIC_URL, STORE_COOKIE, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
 const PUBLIC_PATHS = [
   "/",
@@ -15,7 +15,11 @@ const PUBLIC_PATHS = [
   "/installer",
   "/supprimer-mon-compte",
   "/protection-des-enfants",
+  "/boutiques",
 ];
+/** Vitrines lisibles sans compte ; la base ne renvoie que les boutiques qui l'ont choisi. « /media » vérifie chaque photo. */
+const PUBLIC_PREFIXES = ["/boutique/", "/produit/", "/media/"];
+const isPublic = (path: string) => PUBLIC_PATHS.includes(path) || PUBLIC_PREFIXES.some((prefix) => path.startsWith(prefix));
 const GUEST_ONLY = ["/", "/connexion", "/inscription"];
 
 const dev = process.env.NODE_ENV === "development";
@@ -52,6 +56,8 @@ export async function proxy(request: NextRequest) {
   const response = await route(request);
   if (store) response.cookies.set(STORE_COOKIE, "play", { httpOnly: true, secure: !dev, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365 });
   response.headers.set("Content-Security-Policy", csp);
+  const { pathname } = request.nextUrl;
+  if (isPublic(pathname) && !pathname.startsWith("/media/")) response.headers.append("Link", `<${PUBLIC_URL}${pathname}>; rel="canonical"`);
   return response;
 }
 
@@ -91,7 +97,7 @@ async function route(request: NextRequest) {
     return redirect;
   };
 
-  if (!signedIn && !PUBLIC_PATHS.includes(pathname)) {
+  if (!signedIn && !isPublic(pathname)) {
     return redirectTo(`/connexion?suite=${encodeURIComponent(pathname)}`);
   }
   if (signedIn && GUEST_ONLY.includes(pathname) && request.method === "GET") return redirectTo("/fil");

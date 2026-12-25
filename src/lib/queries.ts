@@ -7,7 +7,7 @@ import type { AdminRequests, CartLine, Comment, Conversation, ConversationState,
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
-const MEMBER_PAGE = "id,name,category,bio,country,language,skills,services,links,avatar_path,cover_path,followers_count,posts_count,created_at,removed_at,is_shop,city,address,hours,delivery,owner:profiles!pages_owner_id_fkey(id,username)";
+const MEMBER_PAGE = "id,name,category,bio,country,language,skills,services,links,avatar_path,cover_path,followers_count,posts_count,created_at,removed_at,is_shop,city,address,hours,delivery,on_web,owner:profiles!pages_owner_id_fkey(id,username)";
 const SHARED = `id,body,created_at,link_url,link_title,link_source,author:profiles!posts_author_id_fkey(${PERSON}),page:pages(id,name,avatar_path),media:post_media(path,width,height,alt,position,video_path,video_seconds)`;
 const POST = `${SHARED},visibility,reactions_count,comments_count,shares_count,removed_at,edited_at,pinned_at,trashed_at,comments_from,can_comment,is_share,original(${SHARED}),my_reaction,reaction_counts,is_saved`;
 
@@ -498,7 +498,7 @@ export async function getDevices(): Promise<Device[]> {
   return data as Device[];
 }
 
-const LISTING = `id,title,description,price,currency,category,condition,country,city,sold_at,removed_at,pending,created_at,stock,min_quantity,tiers,resale,source_id,page:pages(id,name,avatar_path),seller:profiles!listings_seller_id_fkey(${PERSON}),media:listing_media(path,width,height,position)`;
+const LISTING = `id,title,description,price,currency,category,condition,country,city,sold_at,removed_at,pending,created_at,stock,min_quantity,tiers,resale,source_id,page:pages(id,name,avatar_path,on_web),seller:profiles!listings_seller_id_fkey(${PERSON}),media:listing_media(path,width,height,position)`;
 const toListings = (rows: unknown) =>
   (rows as Listing[]).filter((l) => l.seller).map((l) => ({ ...l, media: [...l.media].sort((a, b) => a.position - b.position) }));
 
@@ -523,6 +523,31 @@ export async function getListings({ query = "", category, country, seller, page,
   const rows = data as unknown as Listing[];
   const last = rows.at(-1);
   return { items: toListings(rows), next: rows.length === MARKET_PAGE && last ? { at: last.created_at, id: last.id } : null };
+}
+
+/** Favoris : les plus récemment ajoutés d'abord. « hidden » : articles que le vendeur ou la modération a retirés. */
+export async function getSavedListings(before: Cursor | null = null): Promise<Page<Listing> & { hidden: number }> {
+  const supabase = await createClient();
+  let query = supabase
+    .from("listing_saves")
+    .select(`created_at,listing_id,listing:listings(${LISTING})`)
+    .order("created_at", { ascending: false })
+    .order("listing_id", { ascending: false })
+    .limit(MARKET_PAGE);
+  if (before) query = query.or(`created_at.lt."${before.at}",and(created_at.eq."${before.at}",listing_id.lt.${before.id})`);
+  const { data, error } = await query;
+  if (error) throw new Error("Favoris indisponibles");
+  const rows = data as unknown as { created_at: string; listing_id: string; listing: Listing | null }[];
+  const items = toListings(rows.flatMap(({ listing }) => (listing ? [listing] : [])));
+  const last = rows.at(-1);
+  return { items, hidden: rows.length - items.length, next: rows.length === MARKET_PAGE && last ? { at: last.created_at, id: last.listing_id } : null };
+}
+
+export async function isListingSaved(id: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("listing_saves").select("listing_id").eq("listing_id", id).maybeSingle();
+  if (error) throw new Error("Favoris indisponibles");
+  return Boolean(data);
 }
 
 export async function getListing(id: string): Promise<Listing | null> {

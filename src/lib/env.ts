@@ -12,8 +12,11 @@ export const SITE_URL = (
   "http://localhost:3000"
 ).replace(/\/$/, "");
 
+/** Adresse unique indiquée à Google : les autres adresses de VELORA montrent les mêmes pages. */
+export const PUBLIC_URL = "https://veloraafrica.vercel.app";
+
 /** Toutes les adresses de VELORA : un lien partagé avec l'une ou l'autre reste dans l'application. */
-export const OWN_ORIGINS = [new URL(SITE_URL).origin, "https://veloraafrica.vercel.app", "https://velora-khaki-three.vercel.app"];
+export const OWN_ORIGINS = [new URL(SITE_URL).origin, PUBLIC_URL, "https://velora-khaki-three.vercel.app"];
 
 /**
  * Clé de site Cloudflare Turnstile (« je ne suis pas un robot »). Publique par nature ;

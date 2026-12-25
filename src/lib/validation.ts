@@ -293,6 +293,8 @@ export const shopSchema = z.object({
   address: z.string().trim().max(160, "160 caractères maximum."),
   hours: z.string().trim().max(120, "120 caractères maximum."),
   delivery: z.string().trim().max(500, "500 caractères maximum."),
+  /** Case « Visible sur Google » : absente quand elle n'est pas cochée. */
+  on_web: z.literal("on").optional().transform(Boolean),
 });
 export const planSchema = z.enum(codes<Plan>(PLANS));
 export const cartSchema = z.object({ listing: z.uuid(), quantity: z.int("Écrivez une quantité.").min(0).max(100_000, "Cette quantité est trop grande.") });

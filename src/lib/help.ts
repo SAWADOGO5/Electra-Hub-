@@ -145,6 +145,20 @@ export const HELP: HelpEntry[] = [
       "Sur le produit, choisissez la quantité et touchez « Ajouter au panier ». Ouvrez « Panier », touchez « Commander », écrivez l'adresse de livraison et envoyez. Le vendeur accepte ou refuse : vous recevez une notification. VELORA ne reçoit pas l'argent : convenez du paiement avec le vendeur, de préférence à la réception. Quand le colis arrive, ouvrez « Commandes » et touchez « J'ai reçu ma commande ».",
   },
   {
+    question: "Comment garder un produit en favori ?",
+    words: "favoris favori coeur garder enregistrer produit retrouver",
+    link: { href: "/marche/favoris", label: "Ouvrir Favoris" },
+    answer:
+      "Ouvrez le produit dans « Marché » et touchez « Ajouter aux favoris ». Pour le retrouver, ouvrez « Marché », puis « Favoris ». Vous seul voyez cette liste.",
+  },
+  {
+    question: "Comment montrer ma boutique sur Google ?",
+    words: "google internet recherche referencement public lien site visible",
+    link: { href: "/marche/boutique", label: "Ouvrir Ma boutique" },
+    answer:
+      "Ouvrez « Marché », puis « Ma boutique ». Dans « Informations de la boutique », cochez « Visible sur Google » et touchez « Enregistrer ». Votre boutique et ses produits ont alors un lien public, que vous pouvez envoyer par WhatsApp. Google visite ces pages quand il le décide : cela peut prendre plusieurs jours ou semaines, et VELORA ne peut pas garantir la place dans les résultats.",
+  },
+  {
     question: "Comment demander un devis ?",
     words: "devis demande prix fournisseur chercher cherche comparer grossiste rfq",
     link: { href: "/marche/devis/nouveau", label: "Demander un devis" },

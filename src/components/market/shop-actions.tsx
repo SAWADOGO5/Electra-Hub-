@@ -18,9 +18,19 @@ function ShopFields({ shop, errors }: { shop?: MemberPage; errors: Record<string
   return (
     <>
       <Field label="Ville" name="city" required maxLength={60} placeholder="Ouagadougou" defaultValue={shop?.city} error={errors.city} />
-      <Field label="Adresse ou repère (facultatif)" name="address" maxLength={160} placeholder="Marché de Gounghin, allée 3" hint="Tous les membres peuvent la lire. N'écrivez pas l'adresse de votre maison." defaultValue={shop?.address} error={errors.address} />
+      <Field label="Adresse ou repère (facultatif)" name="address" maxLength={160} placeholder="Marché de Gounghin, allée 3" hint="Tous les membres peuvent la lire, et tout le monde si vous cochez « Visible sur Google ». N'écrivez pas l'adresse de votre maison." defaultValue={shop?.address} error={errors.address} />
       <Field label="Horaires (facultatif)" name="hours" maxLength={120} placeholder="Lundi à samedi, 8 h à 18 h" defaultValue={shop?.hours} error={errors.hours} />
       <TextArea label="Livraison et paiement (facultatif)" name="delivery" rows={3} maxLength={500} dir="auto" placeholder="Livraison à Ouagadougou : 1 000 FCFA. Paiement à la réception." defaultValue={shop?.delivery} error={errors.delivery} />
+      <div className="rounded-xl border border-line p-4">
+        <label className="flex min-h-8 items-center gap-3 font-semibold">
+          <input type="checkbox" name="on_web" defaultChecked={shop?.on_web} aria-describedby="on_web-hint" className="size-5 shrink-0 accent-[var(--gold)]" />
+          Visible sur Google
+        </label>
+        <p id="on_web-hint" className="pl-8 text-sm text-muted">
+          Tout le monde, même sans compte, peut voir le nom, le logo, la présentation, l&apos;adresse, les horaires, la livraison et les produits de la boutique. Votre nom de membre et vos publications
+          n&apos;y sont pas. Vous pouvez décocher quand vous voulez ; Google met parfois quelques semaines à l&apos;oublier.
+        </p>
+      </div>
     </>
   );
 }

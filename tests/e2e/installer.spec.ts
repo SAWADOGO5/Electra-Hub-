@@ -40,6 +40,8 @@ test("Google : pages publiques listées et lisibles, espace des membres fermé",
   const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]!).pathname);
   expect(paths).toContain("/installer");
   for (const path of paths) {
+    // Une vitrine publiée par un autre test peut être dans la liste : elle est permise par « /boutique/ » ou « /produit/ ».
+    if (/^\/(boutique|produit)\//.test(path)) continue;
     expect(robots).toContain(`Allow: ${path}$`);
     expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(200);
   }

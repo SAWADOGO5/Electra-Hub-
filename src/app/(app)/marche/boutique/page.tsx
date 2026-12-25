@@ -3,8 +3,10 @@ import Link from "next/link";
 import { ListingGrid } from "@/components/market/listing-grid";
 import { OpenShopForm, PlanButtons, ShopForm } from "@/components/market/shop-actions";
 import { PaymentForm } from "@/components/promotion/payment";
+import { ShareInvite } from "@/components/profile/share-invite";
 import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/states";
+import { SITE_URL } from "@/lib/env";
 import { countries } from "@/lib/locale";
 import { PLANS, type Plan } from "@/lib/market";
 import { priceLabel } from "@/lib/promotion";
@@ -111,6 +113,23 @@ export default async function MyShopPage() {
           )}
         </div>
       </section>
+
+      {open && !shop.removed_at && (
+        <section className="sheet space-y-3 p-4 sm:p-5">
+          <h2 className="font-display text-xl">Ma boutique sur Internet</h2>
+          {shop.on_web ? (
+            <>
+              <p className="text-muted">Tout le monde peut ouvrir ce lien, même sans compte. Envoyez-le à vos clients. Google choisit seul quand il affiche une page.</p>
+              <ShareInvite url={`${SITE_URL}/boutique/${shop.id}`} label="Lien public de ma boutique" text={`Ma boutique ${shop.name}, sur VELORA :`} send="Envoyer par WhatsApp" />
+              <Link href={`/boutique/${shop.id}`} className={buttonClass("line")}>
+                Voir la page publique
+              </Link>
+            </>
+          ) : (
+            <p className="text-muted">Seuls les membres de VELORA voient votre boutique. Pour que Google puisse la trouver, cochez « Visible sur Google » plus bas, puis touchez « Enregistrer ».</p>
+          )}
+        </section>
+      )}
 
       {items.length > 0 ? (
         <ListingGrid items={items} />

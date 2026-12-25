@@ -121,6 +121,9 @@ export default function PrivacyPage() {
           <li>Une annonce est visible par tous les membres de VELORA, même si votre compte est privé : photos, texte, prix, ville, nom et date d&apos;arrivée sur VELORA.</li>
           <li>Le texte des annonces est contrôlé automatiquement pour refuser les produits interdits. Une annonce douteuse est lue par une personne avant d&apos;être visible.</li>
           <li>Une boutique est visible par tous les membres : nom, ville, adresse, horaires, livraison et produits.</li>
+          <li>Si le vendeur coche « Visible sur Google », ces mêmes informations sont lisibles par tout le monde, même sans compte, et par les moteurs de recherche. La case n&apos;est jamais cochée d&apos;avance. Quand il la décoche, la page se ferme aussitôt ; un moteur de recherche peut garder une copie quelque temps.</li>
+          <li>Vos profils, publications, messages et petites annonces ne sont jamais montrés aux moteurs de recherche.</li>
+          <li>Vos produits favoris ne sont vus que par vous. Le vendeur ne sait pas que vous avez gardé son produit.</li>
           <li>Votre panier n&apos;est vu que par vous. Quand vous commandez, le vendeur reçoit le nom, le numéro, l&apos;adresse et la note que vous écrivez. S&apos;il fait expédier par un fournisseur membre de VELORA, ce fournisseur les reçoit aussi. Ces informations sont effacées 90 jours après la fin de la commande.</li>
           <li>Une demande de devis est visible par tous les membres avec votre nom, votre ville et votre budget si vous l&apos;écrivez. Les devis reçus ne sont vus que par vous et par la boutique qui les envoie. Une demande finie depuis 90 jours est effacée avec ses devis.</li>
           <li>Un avis est public avec votre nom. Il reste visible si le vendeur vous bloque ou supprime son annonce. Vous pouvez le modifier ou le supprimer.</li>
