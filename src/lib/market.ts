@@ -49,6 +49,16 @@ export const ORDER_STATUS: Record<OrderStatus, string> = {
   cancelled: "Annulée",
 };
 
+export type QuoteRequestStatus = "open" | "closed" | "expired" | "pending" | "removed";
+export const REQUEST_STATUS: Record<QuoteRequestStatus, string> = {
+  open: "Ouverte",
+  closed: "Fermée",
+  expired: "Terminée",
+  pending: "En vérification",
+  removed: "Retirée par la modération",
+};
+export const quotesLabel = (n: number) => (n === 0 ? "Aucun devis" : n === 1 ? "1 devis reçu" : `${n} devis reçus`);
+
 export const toOptions = (labels: Record<string, string>) => Object.entries(labels).map(([code, label]) => ({ code, label }));
 
 export function moneyLabel(price: number, currency: Currency): string {

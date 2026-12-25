@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { groupCodeSchema, MESSAGES_PAGE } from "@/lib/validation";
 import type { Category, PaymentStatus } from "@/lib/promotion";
-import type { AdminRequests, CartLine, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, MemberPage, MyStats, Message, Moderation, MyAd, Notification, Order, PaymentDetails, PaymentSettings, Person, Post, Referral, Review, SellerSummary, ShopSubscription, Story, StoryAuthor } from "@/lib/types";
+import type { AdminRequests, CartLine, Comment, Conversation, ConversationState, Cursor, Device, Group, GroupDetails, GroupPreview, Listing, MarketContact, Media, MemberPage, MyStats, Message, Moderation, MyAd, Notification, Order, PaymentDetails, PaymentSettings, Person, Post, Referral, QuoteRequest, Review, SellerSummary, ShopSubscription, Story, StoryAuthor } from "@/lib/types";
 
 export const PAGE_SIZE = 10;
 const PERSON = "id,username,display_name,avatar_path,is_verified";
@@ -603,6 +603,24 @@ export async function getOrders(selling: boolean, before: number | null): Promis
   const { data, error } = await supabase.rpc("my_orders", { p_selling: selling, p_before: before });
   if (error) throw new Error("Commandes indisponibles");
   return data as Order[];
+}
+
+export type QuoteView = "open" | "mine" | "sent";
+type QuoteFilter = { query?: string; category?: string | null; country?: string | null; before?: string | null };
+
+/** Vingt demandes de devis, la plus récente d'abord ; « before » est la date de la dernière affichée. */
+export async function getQuoteRequests(view: QuoteView, filter: QuoteFilter): Promise<QuoteRequest[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("quote_board", { p_view: view, p_query: filter.query ?? "", p_category: filter.category ?? null, p_country: filter.country ?? null, p_before: filter.before ?? null });
+  if (error) throw new Error("Demandes de devis indisponibles");
+  return data as QuoteRequest[];
+}
+
+export async function getQuoteRequest(id: string): Promise<QuoteRequest | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("quote_board", { p_view: "one", p_id: id });
+  if (error) throw new Error("Demande de devis indisponible");
+  return (data as QuoteRequest[])[0] ?? null;
 }
 
 /** Vide si le vendeur est bloqué ou suspendu. */

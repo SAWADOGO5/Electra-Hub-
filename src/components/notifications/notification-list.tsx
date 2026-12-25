@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Gift, Heart, Megaphone, MessageCircle, Package, Share2, Star, Store, UserRoundCheck, UserRoundPlus, Wallet, type LucideIcon } from "lucide-react";
+import { BadgeCheck, FileText, Gift, Heart, Megaphone, MessageCircle, Package, Share2, Star, Store, UserRoundCheck, UserRoundPlus, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { markNotificationsRead } from "@/actions/notifications";
@@ -25,6 +25,8 @@ const MARK: Partial<Record<Notification["type"], [LucideIcon, Gem]>> = {
   order_update: [Package, "sapphire"],
   order_received: [Package, "emerald"],
   order_cancelled: [Package, "ruby"],
+  quote_request: [FileText, "amethyst"],
+  quote_new: [FileText, "emerald"],
   admin_shop: [Store, "emerald"],
   admin_ad: [Megaphone, "amber"],
   admin_payment: [Wallet, "emerald"],

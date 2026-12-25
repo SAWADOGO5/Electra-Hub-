@@ -14,6 +14,7 @@ test("boutique : ouvrir, ajouter un produit, commander, livrer, s'abonner", asyn
   test.setTimeout(90_000);
   const [chef, awa, issa] = await Promise.all([createMember("chef"), createMember("awa"), createMember("issa")]);
   await admin.from("user_roles").insert({ user_id: chef.id, role: "admin" });
+  // Réglages communs à toute la base : parcours.spec.ts garde les mêmes prix de boutique.
   const { data: settings } = await chef.db.rpc("admin_payment_settings");
   await chef.db.rpc("save_payment_settings", {
     p_enabled: settings.enabled, p_holder: settings.holder || "Titulaire Test", p_orange: settings.orange ?? "70000000", p_moov: settings.moov ?? "",

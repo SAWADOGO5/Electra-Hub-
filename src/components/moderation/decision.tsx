@@ -77,7 +77,7 @@ export function Decision({ username, suggested, removed, held, ...target }: Targ
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="line" pending={pending} onClick={() => run("dismiss")}>
-          {held ? "Autoriser l'annonce" : "Rien à signaler"}
+          {held ? target.kind === "request" ? "Autoriser la demande" : "Autoriser l'annonce" : "Rien à signaler"}
         </Button>
         {canRemove && (
           <Button variant="danger" pending={pending} onClick={() => run("remove", "Retirer ce contenu ? Seul son auteur pourra encore le voir.", { reason })}>

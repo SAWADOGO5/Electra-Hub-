@@ -1,7 +1,7 @@
 import type { Display } from "@/lib/display";
 import type { Gem } from "@/components/ui/gems";
 import type { LogAction, Reason, TargetKind } from "@/lib/moderation";
-import type { Condition, Currency, MarketCategory, OrderStatus, Plan, Tier } from "@/lib/market";
+import type { Condition, Currency, MarketCategory, OrderStatus, Plan, QuoteRequestStatus, Tier } from "@/lib/market";
 import type { PageCategory } from "@/lib/pages";
 import type { AdStatus, Category, Operator, PaymentStatus } from "@/lib/promotion";
 
@@ -175,7 +175,9 @@ export type Notification = {
     | "order_new"
     | "order_update"
     | "order_received"
-    | "order_cancelled";
+    | "order_cancelled"
+    | "quote_request"
+    | "quote_new";
   created_at: string;
   read_at: string | null;
   post_id: string | null;
@@ -395,6 +397,34 @@ export type Order = {
   items: { listing_id: string | null; title: string; quantity: number; unit_price: number; photo: string | null; supplier_price: number | null }[];
 };
 export type SellerSummary = { since: string; listings: number; reviews: number; average: number | null; not_received: number };
+export type Quote = {
+  id: string;
+  /** Par pièce, dans la monnaie de la demande. */
+  price: number;
+  message: string;
+  updated_at: string;
+  ordered: boolean;
+  person: Person;
+  shop: PageRef;
+  summary: SellerSummary | null;
+};
+export type QuoteRequest = {
+  id: string;
+  title: string;
+  description: string;
+  quantity: number;
+  budget: number | null;
+  currency: Currency;
+  category: MarketCategory;
+  country: string;
+  city: string;
+  created_at: string;
+  expires_at: string;
+  status: QuoteRequestStatus;
+  person: Person;
+  /** Tous les devis si la demande est à moi, sinon le mien seulement. */
+  quotes: Quote[];
+};
 export type Review = {
   id: string;
   title: string;

@@ -26,6 +26,8 @@ export const NOTIFICATION_TEXT = {
   order_update: "a répondu à votre commande.",
   order_received: "a bien reçu sa commande.",
   order_cancelled: "a annulé sa commande.",
+  quote_request: "demande un devis au Marché.",
+  quote_new: "a répondu à votre demande de devis.",
   verified: "Votre compte est vérifié. Le badge apparaît à côté de votre nom.",
   verification_refused: "Votre demande de badge a été refusée.",
   unverified: "Votre badge de vérification a été retiré.",
@@ -47,6 +49,8 @@ export function notificationUrl(type: NotificationType, username: string | null 
   if (type === "payment_missing" && !postId) return "/verification";
   if (type === "admin_shop") return "/moderation?vue=boutiques";
   if (type.startsWith("shop_")) return "/marche/boutique";
+  if (type === "quote_request") return "/marche/devis";
+  if (type === "quote_new") return "/marche/devis?vue=miennes";
   if (type === "order_update") return "/marche/commandes";
   if (type.startsWith("order_")) return "/marche/commandes?vue=ventes";
   if (type.startsWith("admin_")) return "/moderation?vue=publicites";

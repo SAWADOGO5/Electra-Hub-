@@ -1,4 +1,4 @@
-import { Car, House, Laptop, MapPin, MessageSquareText, Package, Plus, Search, Shapes, Shirt, ShoppingCart, Sofa, Store, Tag, Utensils, Wheat, Wrench, type LucideIcon } from "lucide-react";
+import { Car, FileText, House, Laptop, MapPin, MessageSquareText, Package, Plus, Search, Shapes, Shirt, ShoppingCart, Sofa, Store, Tag, Utensils, Wheat, Wrench, type LucideIcon } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
 import { ListingGrid } from "@/components/market/listing-grid";
@@ -57,6 +57,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
   };
   const shortcuts = [
     ["/marche/boutique", Store, "Ma boutique"],
+    ["/marche/devis", FileText, "Demandes de devis"],
     ["/marche/panier", ShoppingCart, `Panier${cart ? ` (${cart})` : ""}`],
     [orders ? "/marche/commandes?vue=ventes" : "/marche/commandes", Package, `Commandes${orders ? ` (${orders})` : ""}`],
     ["/marche/mes-annonces", Tag, "Mes annonces"],
@@ -153,6 +154,13 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
           <EmptyState title={inShops ? "Aucune boutique trouvée" : filtered ? "Aucune annonce trouvée" : "Aucune annonce pour l'instant"}>
             {filtered ? "Essayez un autre mot, une autre catégorie ou tous les pays." : inShops ? "Ouvrez la première avec « Ma boutique »." : "Soyez la première personne à vendre ici."}
           </EmptyState>
+          {!inShops && filtered && (
+            <p className="pb-6 text-center">
+              <Link href={`/marche/devis/nouveau${query ? `?titre=${encodeURIComponent(query)}` : ""}`} className={buttonClass("line")}>
+                Demander un devis aux boutiques
+              </Link>
+            </p>
+          )}
         </div>
       )}
       {next && (

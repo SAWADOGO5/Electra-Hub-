@@ -83,7 +83,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
           {queue.map((item) => {
             const reasons = tally(item.reasons);
             // Une annonce cachée et encore à traiter attend une autorisation.
-            const held = item.kind === "listing" && item.removed;
+            const held = (item.kind === "listing" || item.kind === "request") && item.removed;
             return (
               <li key={item.id} className="sheet space-y-4 p-4 sm:p-5">
                 {item.reasons.includes("child_safety") && <p className="font-semibold text-danger">Prioritaire : la sécurité d&apos;un enfant est en jeu</p>}
@@ -98,7 +98,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
                   <p className="text-sm text-danger">
                     {[
                       item.author_suspended && "Compte déjà suspendu",
-                      held ? "Annonce cachée en attendant votre décision" : item.removed && "Contenu déjà retiré",
+                      held ? `${item.kind === "request" ? "Demande" : "Annonce"} cachée en attendant votre décision` : item.removed && "Contenu déjà retiré",
                       item.author_removed > 0 && `${item.author_removed} sanction${item.author_removed > 1 ? "s" : ""} auparavant`,
                     ]
                       .filter(Boolean)

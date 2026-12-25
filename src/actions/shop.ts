@@ -8,7 +8,7 @@ import { requireMember } from "@/lib/session";
 import { isStoreApp } from "@/lib/store";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
-import { cartSchema, fieldErrors, orderSchema, orderUpdateSchema, planSchema, resellSchema, shopSchema } from "@/lib/validation";
+import { acceptQuoteSchema, cartSchema, fieldErrors, orderSchema, orderUpdateSchema, planSchema, quoteRequestSchema, quoteSchema, resellSchema, shopSchema } from "@/lib/validation";
 
 const refused: ActionState = { ok: false, message: friendlyError(null) };
 const STORE_REFUSAL: ActionState = { ok: false, message: "Cette action n'est pas disponible dans cette version de l'application." };
@@ -97,4 +97,64 @@ export async function resellListing(input: unknown): Promise<ActionState> {
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/", "layout");
   redirect(`/marche/${data as string}`);
+}
+
+/** Publie ce que je cherche ; les boutiques répondent avec leur prix. */
+export async function requestQuote(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireMember();
+  const parsed = quoteRequestSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("request_quote", { p_request: parsed.data });
+  if (error) return { ok: false, message: friendlyError(error) };
+  revalidatePath("/", "layout");
+  redirect(`/marche/devis/${data as string}`);
+}
+
+export async function setRequestOpen(id: unknown, open: boolean): Promise<ActionState> {
+  await requireMember();
+  const parsed = z.uuid().safeParse(id);
+  return parsed.success ? call("set_quote_request_open", { p_id: parsed.data, p_open: open === true }) : refused;
+}
+
+/** Supprime ma demande et les devis reçus. Une commande déjà passée reste. */
+export async function deleteRequest(id: unknown): Promise<ActionState> {
+  const me = await requireMember();
+  const parsed = z.uuid().safeParse(id);
+  if (!parsed.success) return refused;
+  const supabase = await createClient();
+  const { error } = await supabase.from("quote_requests").delete().eq("id", parsed.data).eq("buyer_id", me.id);
+  if (error) return { ok: false, message: friendlyError(error) };
+  revalidatePath("/", "layout");
+  redirect("/marche/devis?vue=miennes");
+}
+
+/** Envoie mon devis, ou le change. */
+export async function sendQuote(input: unknown): Promise<ActionState> {
+  await requireMember();
+  const parsed = quoteSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
+  return call("send_quote", { p_request: parsed.data.request, p_price: parsed.data.price, p_message: parsed.data.message });
+}
+
+export async function deleteQuote(id: unknown): Promise<ActionState> {
+  const me = await requireMember();
+  const parsed = z.uuid().safeParse(id);
+  if (!parsed.success) return refused;
+  const supabase = await createClient();
+  const { error } = await supabase.from("quotes").delete().eq("id", parsed.data).eq("seller_id", me.id);
+  if (error) return { ok: false, message: friendlyError(error) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Transforme un devis en commande : la boutique la reçoit et la confirme. */
+export async function acceptQuote(input: unknown): Promise<ActionState> {
+  await requireMember();
+  const parsed = acceptQuoteSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Vérifiez les informations signalées.", fields: fieldErrors(parsed.error) };
+  const { quote, total, recipient, phone, address, note } = parsed.data;
+  const result = await call("accept_quote", { p_quote: quote, p_total: total, p_recipient: recipient, p_phone: phone, p_address: address, p_note: note });
+  if (!result.ok) return result;
+  redirect("/marche/commandes");
 }

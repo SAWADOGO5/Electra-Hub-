@@ -79,6 +79,7 @@ export default function TermsPage() {
           <li>VELORA ne contrôle pas les articles avant leur mise en ligne, ne garantit pas la vente et ne peut pas rembourser un achat.</li>
           <li>Le vendeur respecte la loi de son pays, y compris pour les impôts et les autorisations de vendre.</li>
           <li>Une commande passée dans une boutique est un accord entre l&apos;acheteur et le vendeur. Ils conviennent ensemble du paiement, de la livraison et du retour.</li>
+          <li>Un devis engage la boutique qui l&apos;envoie. L&apos;accepter crée une commande, que la boutique confirme. Une demande de devis n&apos;oblige pas à acheter.</li>
           <li>Un vendeur qui revend le produit d&apos;un fournisseur reste responsable de la commande envers son client.</li>
           <li>Les avis expriment l&apos;opinion de leurs auteurs. VELORA ne vérifie pas l&apos;achat, mais peut retirer un avis contraire aux règles.</li>
         </ul>

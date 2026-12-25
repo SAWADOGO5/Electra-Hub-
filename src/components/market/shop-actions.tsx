@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { choosePlan, openShop, placeOrder, resellListing, saveShop, setCart } from "@/actions/shop";
+import { acceptQuote, choosePlan, openShop, placeOrder, resellListing, saveShop, setCart } from "@/actions/shop";
 import { useAction } from "@/components/market/actions";
 import { Button, SubmitButton } from "@/components/ui/button";
 import { buttonClass } from "@/components/ui/button-class";
@@ -151,8 +151,8 @@ export function CartQuantity({ listing, title, quantity, min, max }: { listing: 
   );
 }
 
-/** Une commande par boutique : c'est le vendeur qui livre et qui reçoit l'argent. */
-export function OrderForm({ listings, total, currency, name }: { listings: string[]; total: number; currency: Currency; name: string }) {
+/** Une commande par boutique : c'est le vendeur qui livre et qui reçoit l'argent. Vient du panier (« listings ») ou d'un devis accepté (« quote »). */
+export function OrderForm({ listings, quote, total, currency, name }: { listings?: string[]; quote?: string; total: number; currency: Currency; name: string }) {
   const { pending, run } = useAction();
   const [state, setState] = useState<ActionState>(START);
   const [open, setOpen] = useState(false);
@@ -160,7 +160,7 @@ export function OrderForm({ listings, total, currency, name }: { listings: strin
   if (!open)
     return (
       <Button className="w-full" onClick={() => setOpen(true)}>
-        Commander : {moneyLabel(total, currency)}
+        {quote ? "Accepter ce devis" : "Commander"} : {moneyLabel(total, currency)}
       </Button>
     );
   return (
@@ -170,7 +170,7 @@ export function OrderForm({ listings, total, currency, name }: { listings: strin
         e.preventDefault();
         const form = Object.fromEntries(new FormData(e.currentTarget));
         run(async () => {
-          const result = await placeOrder({ ...form, listings, total });
+          const result = await (quote ? acceptQuote({ ...form, quote, total }) : placeOrder({ ...form, listings, total }));
           if (result) setState(result);
           return result;
         });

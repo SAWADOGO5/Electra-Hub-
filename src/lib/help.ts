@@ -145,6 +145,13 @@ export const HELP: HelpEntry[] = [
       "Sur le produit, choisissez la quantité et touchez « Ajouter au panier ». Ouvrez « Panier », touchez « Commander », écrivez l'adresse de livraison et envoyez. Le vendeur accepte ou refuse : vous recevez une notification. VELORA ne reçoit pas l'argent : convenez du paiement avec le vendeur, de préférence à la réception. Quand le colis arrive, ouvrez « Commandes » et touchez « J'ai reçu ma commande ».",
   },
   {
+    question: "Comment demander un devis ?",
+    words: "devis demande prix fournisseur chercher cherche comparer grossiste rfq",
+    link: { href: "/marche/devis/nouveau", label: "Demander un devis" },
+    answer:
+      "Ouvrez « Marché », puis « Demandes de devis » et « Demander un devis ». Écrivez ce que vous cherchez, la quantité et la ville. C'est gratuit, à partir de 18 ans. Les boutiques ouvertes répondent avec leur prix pendant 30 jours, et vous seul voyez leurs devis. Pour choisir, touchez « Accepter ce devis » et écrivez l'adresse de livraison : cela crée une commande. Vous payez la boutique directement. Pour répondre à une demande, il faut une boutique ouverte.",
+  },
+  {
     question: "Comment revendre le produit d'un fournisseur (dropshipping) ?",
     words: "revente revendre revendeur fournisseur dropshipping dropship",
     link: { href: "/marche?vue=revente", label: "Voir les produits à revendre" },

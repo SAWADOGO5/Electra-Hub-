@@ -297,13 +297,29 @@ export const shopSchema = z.object({
 export const planSchema = z.enum(codes<Plan>(PLANS));
 export const cartSchema = z.object({ listing: z.uuid(), quantity: z.int("Écrivez une quantité.").min(0).max(100_000, "Cette quantité est trop grande.") });
 export const resellSchema = z.object({ listing: z.uuid(), price: priceText });
-export const orderSchema = z.object({
-  listings: z.array(z.uuid()).min(1).max(50),
+const delivery = z.object({
   total: z.int().min(0),
   recipient: z.string().trim().min(2, "Indiquez le nom de la personne qui reçoit.").max(80, "80 caractères maximum."),
   phone: z.string().trim().regex(/^\+?[\d\s.-]{8,20}$/, "Écrivez un numéro de téléphone."),
   address: z.string().trim().min(5, "Indiquez la ville, le quartier et un repère.").max(300, "300 caractères maximum."),
   note: z.string().trim().max(500, "500 caractères maximum."),
+});
+export const orderSchema = delivery.extend({ listings: z.array(z.uuid()).min(1).max(50) });
+export const acceptQuoteSchema = delivery.extend({ quote: z.uuid() });
+export const quoteRequestSchema = z.object({
+  title: z.string().trim().min(3, "Dites en quelques mots ce que vous cherchez.").max(LIMITS.title, "80 caractères maximum."),
+  description: z.string().trim().max(LIMITS.listing, "2 000 caractères maximum."),
+  quantity: amount(100_000, "Écrivez un nombre entier, 100 000 au maximum.").transform((v) => v || 1),
+  budget: z.union([z.string().trim().length(0).transform(() => null), priceText.refine((v) => v > 0)], "Écrivez un montant en chiffres, ou laissez vide."),
+  currency: z.enum(codes<Currency>(CURRENCIES), "Choisissez une monnaie."),
+  category: marketCategorySchema,
+  country,
+  city: z.string().trim().min(2, "Indiquez la ville.").max(LIMITS.name, "60 caractères maximum."),
+});
+export const quoteSchema = z.object({
+  request: z.uuid(),
+  price: priceText.refine((v) => v > 0, "Écrivez votre prix en chiffres."),
+  message: z.string().trim().min(1, "Écrivez un court message : délai, livraison, qualité.").max(1000, "1 000 caractères maximum."),
 });
 export const orderUpdateSchema = z.object({ id: z.uuid(), status: z.enum(["accepted", "refused", "shipped", "cancelled", "delivered"]), answer: z.string().trim().max(300, "300 caractères maximum.") });
 export const listingMediaSchema = z
@@ -330,12 +346,12 @@ export const invitationSchema = z.string().regex(/^[0-9a-f]{10}$/);
 export const reactionSchema = z.enum(["like", "love", "care", "fire", "bravo", "party", "laugh", "wow", "thanks", "support", "sad", "angry"]);
 const reasonSchema = z.enum(Object.keys(REASONS) as [Reason, ...Reason[]]);
 export const reportSchema = z.object({
-  target: z.enum(["post_id", "comment_id", "profile_id", "message_id", "listing_id", "review_id", "story_id", "page_id"]),
+  target: z.enum(["post_id", "comment_id", "profile_id", "message_id", "listing_id", "review_id", "story_id", "page_id", "request_id"]),
   id: z.uuid(),
   reason: reasonSchema,
 });
 export const moderationSchema = z.object({
-  kind: z.enum(["post", "comment", "profile", "message", "listing", "review", "story", "page"]),
+  kind: z.enum(["post", "comment", "profile", "message", "listing", "review", "story", "page", "request"]),
   id: z.uuid(),
   action: z.enum(["dismiss", "remove", "restore", "suspend", "unsuspend"]),
   reason: reasonSchema.nullable(),

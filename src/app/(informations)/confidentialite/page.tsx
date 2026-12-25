@@ -122,10 +122,11 @@ export default function PrivacyPage() {
           <li>Le texte des annonces est contrôlé automatiquement pour refuser les produits interdits. Une annonce douteuse est lue par une personne avant d&apos;être visible.</li>
           <li>Une boutique est visible par tous les membres : nom, ville, adresse, horaires, livraison et produits.</li>
           <li>Votre panier n&apos;est vu que par vous. Quand vous commandez, le vendeur reçoit le nom, le numéro, l&apos;adresse et la note que vous écrivez. S&apos;il fait expédier par un fournisseur membre de VELORA, ce fournisseur les reçoit aussi. Ces informations sont effacées 90 jours après la fin de la commande.</li>
+          <li>Une demande de devis est visible par tous les membres avec votre nom, votre ville et votre budget si vous l&apos;écrivez. Les devis reçus ne sont vus que par vous et par la boutique qui les envoie. Une demande finie depuis 90 jours est effacée avec ses devis.</li>
           <li>Un avis est public avec votre nom. Il reste visible si le vendeur vous bloque ou supprime son annonce. Vous pouvez le modifier ou le supprimer.</li>
           <li>Nous retenons quels vendeurs vous avez contactés depuis une annonce, pour vous permettre de donner un avis. Vous seul voyez cette liste.</li>
           <li>Déclarer « J&apos;ai payé, mais je n&apos;ai rien reçu » prévient aussi l&apos;équipe de modération.</li>
-          <li>Supprimer votre compte efface vos annonces, votre boutique, vos commandes, les avis que vous avez écrits et ceux que vous avez reçus.</li>
+          <li>Supprimer votre compte efface vos annonces, votre boutique, vos commandes, vos demandes de devis et vos devis, les avis que vous avez écrits et ceux que vous avez reçus.</li>
         </ul>
       </LegalSection>
       <LegalSection title="Invitations">

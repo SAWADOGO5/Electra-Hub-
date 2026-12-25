@@ -352,7 +352,7 @@ test("badge de vérification et publication sponsorisée", async ({ page }) => {
   await admin.from("user_roles").insert({ user_id: chef.id, role: "admin" });
   // Une seule publicité s'affiche par fil : on retire celles laissées par d'autres essais.
   await admin.from("sponsorships").delete().neq("user_id", awa.id);
-  await chef.db.rpc("save_payment_settings", { p_enabled: false, p_holder: "Titulaire Test", p_orange: "70000000", p_moov: "", p_prices: {}, p_badge: 15000 });
+  await chef.db.rpc("save_payment_settings", { p_enabled: false, p_holder: "Titulaire Test", p_orange: "70000000", p_moov: "", p_prices: {}, p_badge: 15000, p_shop_month: 2500, p_shop_year: 25000 });
   const text = `Promo tissus ${randomUUID()}`;
   await createPost(awa, text);
 

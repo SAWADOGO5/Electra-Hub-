@@ -23,7 +23,7 @@ export async function GET() {
     }
   }
 
-  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, notifications, verifications, sponsorships, adPayments, devices, messages, invited, invitedBy, adDays, groups, listings, marketContacts, reviews, stories, storyViews, postViews, pages, followedPages, shopSubscriptions, cart, purchases, sales] = await Promise.all([
+  const [user, privateInfo, posts, comments, reactions, following, followers, blocks, reports, saves, notifications, verifications, sponsorships, adPayments, devices, messages, invited, invitedBy, adDays, groups, listings, marketContacts, reviews, stories, storyViews, postViews, pages, followedPages, shopSubscriptions, cart, purchases, sales, quoteRequests, quotes] = await Promise.all([
     supabase.auth.getUser(),
     all("profile_private", "birth_date,ads_by_country,message_requests,invite_code,phone,theme,text_size,high_contrast,reduce_motion,data_saver,sounds,post_visibility,post_comments,notify_reactions,notify_comments,notify_follows,notify_shares,notify_messages", "user_id", ["user_id"]),
     all("posts", "id,page_id,body,visibility,comments_from,created_at,edited_at,pinned_at,trashed_at,removed_at,is_share,shared_post_id,link_url,link_title,link_source,media:post_media(path,alt,video_path,video_seconds)", "author_id", ["created_at", "id"]),
@@ -32,7 +32,7 @@ export async function GET() {
     all("follows", "following_id,status,created_at", "follower_id", ["following_id"]),
     all("follows", "follower_id,status,created_at", "following_id", ["follower_id"]),
     all("blocks", "blocked_id,created_at", "blocker_id", ["blocked_id"]),
-    all("reports", "post_id,comment_id,profile_id,message_id,listing_id,review_id,story_id,page_id,reason,outcome,created_at", "reporter_id", ["created_at", "id"]),
+    all("reports", "post_id,comment_id,profile_id,message_id,listing_id,review_id,story_id,page_id,request_id,reason,outcome,created_at", "reporter_id", ["created_at", "id"]),
     all("saves", "post_id,created_at", "user_id", ["post_id"]),
     all("notifications", "type,actor_id,post_id,comment_id,created_at,read_at", "user_id", ["created_at", "id"]),
     all("verification_requests", "category,evidence,status,note,amount,ends_at,created_at,decided_at", "user_id", ["created_at", "id"]),
@@ -57,6 +57,8 @@ export async function GET() {
     all("orders", `seller_id,${ORDER}`, "buyer_id", ["number"]),
     // Les coordonnées du client ne sont pas les données du vendeur.
     all("orders", "number,shop_name,currency,total,status,answer,created_at,closed_at,items:order_items(title,quantity,unit_price)", "seller_id", ["number"]),
+    all("quote_requests", "id,title,description,quantity,budget,currency,category,country,city,closed_at,removed_at,expires_at,created_at", "buyer_id", ["created_at", "id"]),
+    all("quotes", "request_id,price,message,ordered_at,created_at,updated_at", "seller_id", ["created_at", "id"]),
   ]);
 
   const content = {
@@ -93,6 +95,8 @@ export async function GET() {
     cart,
     purchases,
     sales,
+    quote_requests: quoteRequests,
+    quotes_sent: quotes,
   };
   return new Response(JSON.stringify(content, null, 2), {
     headers: {
